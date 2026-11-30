@@ -14,7 +14,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
-- None
+- `SwapDelimiter` no longer trims the delimiters, so they can be or contain whitespace characters
 
 ### Remove
 

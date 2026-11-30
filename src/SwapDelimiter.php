@@ -32,7 +32,6 @@ use function stream_get_meta_data;
 use function strlen;
 use function strpos;
 use function substr;
-use function trim;
 
 use const PSFS_FEED_ME;
 use const PSFS_PASS_ON;
@@ -144,8 +143,8 @@ final class SwapDelimiter extends php_user_filter
         }
 
         [$this->search, $this->replace] = match ($mode) {
-            self::MODE_READ => [trim($mb_separator), trim($separator)],
-            self::MODE_WRITE => [trim($separator), trim($mb_separator)],
+            self::MODE_READ => [$mb_separator, $separator],
+            self::MODE_WRITE => [$separator, $mb_separator],
             default => ['', ''],
         };
 
