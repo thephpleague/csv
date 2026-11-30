@@ -21,6 +21,7 @@ use function fclose;
 use function fgetcsv;
 use function fread;
 use function fwrite;
+use function implode;
 use function rewind;
 use function str_repeat;
 use function stream_get_contents;
@@ -63,6 +64,38 @@ CSV;
 
         $writer->insertOne(['observeedOn' => '2023-10-01', 'temperature' => '18', 'place' => 'Yamoussokro']);
         self::assertSame('2023-10-01💩18💩Yamoussokro'."\n", $writer->toString());
+    }
+
+    #[Test]
+    #[DataProvider('provideDelimitersWithWhitespace')]
+    public function it_keeps_the_whitespace_of_the_delimiters(string $inputDelimiter, string $delimiter): void
+    {
+        $record = ['a', 'b c', 'd'];
+        $document = implode($inputDelimiter, $record)."\n";
+
+        $reader = Reader::fromString($document);
+        $reader->setDelimiter($delimiter);
+        SwapDelimiter::addTo($reader, $inputDelimiter);
+
+        self::assertSame($record, $reader->nth(0));
+
+        $writer = Writer::fromString();
+        $writer->setDelimiter($delimiter);
+        SwapDelimiter::addTo($writer, $inputDelimiter);
+        $writer->insertOne(['a', 'bc', 'd']);
+
+        self::assertSame(implode($inputDelimiter, ['a', 'bc', 'd'])."\n", $writer->toString());
+    }
+
+    /**
+     * @return iterable<string, array{inputDelimiter: string, delimiter: string}>
+     */
+    public static function provideDelimitersWithWhitespace(): iterable
+    {
+        yield 'a tab as the CSV delimiter' => ['inputDelimiter' => '||', 'delimiter' => "\t"];
+        yield 'an input delimiter made of tabs' => ['inputDelimiter' => "\t\t", 'delimiter' => ','];
+        yield 'an input delimiter surrounded by spaces' => ['inputDelimiter' => ' | ', 'delimiter' => "\x02"];
+        yield 'an input delimiter ending with a space' => ['inputDelimiter' => '; ', 'delimiter' => "\x02"];
     }
 
     #[Test]
