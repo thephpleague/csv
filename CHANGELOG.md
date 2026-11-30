@@ -2,7 +2,7 @@
 
 All Notable changes to `Csv` will be documented in this file
 
-## [Next](https://github.com/thephpleague/csv/compare/9.30.1..master) - TBD
+## [9.30.2](https://github.com/thephpleague/csv/compare/9.30.0..9.30.1) - 2026-11-30
 
 ### Added
 
@@ -14,7 +14,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
-- `SwapDelimiter` no longer trims the delimiters, so they can be or contain whitespace characters
+- `SwapDelimiter` no longer trims the delimiters, so they can be or contain whitespace characters [#622](https://github.com/thephpleague/csv/pull/622) by [Asimminx](https://github.com/Asimmimx)
 
 ### Remove
 
