@@ -113,7 +113,7 @@ final class CastToDate implements TypeCasting
                 ($this->class)::createFromFormat($this->format, $value, $this->timezone) :
                 new ($this->class)($value, $this->timezone);
             if (false === $date) {
-                throw TypeCastingFailed::dueToInvalidValue($value, $this->class);
+                throw TypeCastingFailed::dueToInvalidValue($value, $this->class, info: $this->info);
             }
         } catch (Throwable $exception) {
             if ($exception instanceof TypeCastingFailed) {
