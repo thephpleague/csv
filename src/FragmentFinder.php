@@ -167,8 +167,9 @@ class FragmentFinder
 
         return array_map(
             fn (array $selection) => (new Statement())
-                ->offset($selection['start'])
-                ->limit($selection['length'])
+                ->where(fn (array $record, int $offset): bool =>
+                    $offset >= $selection['start'] &&
+                    (-1 === $selection['length'] || $offset < $selection['start'] + $selection['length']))
                 ->select(...$selection['columns'])
                 ->process($tabularData),
             $selections

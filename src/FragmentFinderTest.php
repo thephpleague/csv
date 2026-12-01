@@ -26,4 +26,28 @@ final class FragmentFinderTest extends TestCase
 
         self::assertSame(['a'], $found->first());
     }
+
+    public function test_cell_selection_uses_the_same_rows_as_row_selection_with_a_header(): void
+    {
+        $reader = Reader::fromString("date,temperature,place\n2011-01-01,1,Galway\n2011-01-02,-1,Galway\n2011-01-03,0,Galway\n2011-01-01,6,Berkeley\n")
+            ->setHeaderOffset(0);
+        $finder = new FragmentFinder();
+
+        self::assertSame(
+            [3 => ['date' => '2011-01-03', 'temperature' => '0', 'place' => 'Galway']],
+            iterator_to_array($finder->findFirstOrFail('row=4', $reader)->getRecords())
+        );
+        self::assertSame(
+            [3 => ['date' => '2011-01-03']],
+            iterator_to_array($finder->findFirstOrFail('cell=4,1', $reader)->getRecords())
+        );
+        self::assertSame(
+            [2 => ['temperature' => '-1'], 3 => ['temperature' => '0']],
+            iterator_to_array($finder->findFirstOrFail('cell=3,2-4,2', $reader)->getRecords())
+        );
+        self::assertSame(
+            [3 => ['place' => 'Galway'], 4 => ['place' => 'Berkeley']],
+            iterator_to_array($finder->findFirstOrFail('cell=4,3-*', $reader)->getRecords())
+        );
+    }
 }
