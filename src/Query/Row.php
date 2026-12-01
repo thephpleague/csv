@@ -94,17 +94,18 @@ final readonly class Row
                 continue;
             }
             $offset = $key;
+            $fields = $row;
             if (is_int($offset)) {
                 if (!array_is_list($row)) {
-                    $row = $arrValues;
+                    $fields = $arrValues;
                 }
 
                 if ($offset < 0) {
-                    $offset += count($row);
+                    $offset += count($fields);
                 }
             }
 
-            $res[$key] = array_key_exists($offset, $row) ? $row[$offset] : throw QueryException::dueToUnknownColumn($key, $row);
+            $res[$key] = array_key_exists($offset, $fields) ? $fields[$offset] : throw QueryException::dueToUnknownColumn($key, $row);
         }
 
         return [] !== $res ? $res : throw QueryException::dueToMissingColumn();
