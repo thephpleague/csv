@@ -149,14 +149,18 @@ class XMLConverter
         /** @var XMLDocument|DOMDocument $document */
         $document = self::newXmlDocument(XMLDocument::class);
         $document->appendChild($this->import($records, $document));
+        $document->formatOutput = $formatOutput;
+        if ($document instanceof DOMDocument) {
+            $document->encoding = strtoupper($encoding);
+        } else {
+            $document->charset = $encoding;
+        }
+
         if (null !== $filename) {
             HttpHeaders::forFileDownload($filename, 'application/xml; charset='.strtolower($encoding));
         }
 
-        $document->formatOutput = $formatOutput;
         if ($document instanceof DOMDocument) {
-            $document->encoding = strtoupper($encoding);
-
             return $document->save('php://output');
         }
 
