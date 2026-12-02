@@ -15,6 +15,7 @@ All Notable changes to `Csv` will be documented in this file
 ### Fixed
 
 - `SwapDelimiter` no longer trims the delimiters, so they can be or contain whitespace characters [#622](https://github.com/thephpleague/csv/pull/622) by [Asimminx](https://github.com/Asimmimx)
+- `CastToDate` now includes the property and record field information in the `TypeCastingFailed` exception when the value does not match the `format` option [#625](https://github.com/thephpleague/csv/pull/625) by [samipuro](https://github.com/samipuro)
 
 ### Remove
 

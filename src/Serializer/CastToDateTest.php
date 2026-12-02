@@ -98,6 +98,20 @@ final class CastToDateTest extends TestCase
         (new CastToDate(new ReflectionProperty($object::class, 'dateTimeInterface')))->toVariable('DateClass');
     }
 
+    public function testItShouldThrowIfNoConversionIsPossibleWithASpecificFormat(): void
+    {
+        $object = new class () {
+            public ?DateTimeInterface $dateTimeInterface = null;
+        };
+
+        $this->expectException(TypeCastingFailed::class);
+        $this->expectExceptionMessageMatches('/Casting the property `'.preg_quote($object::class, '/').'::dateTimeInterface` using the record field `dateTimeInterface` failed;/');
+
+        $cast = new CastToDate(new ReflectionProperty($object::class, 'dateTimeInterface'));
+        $cast->setOptions(format: 'Y-m-d');
+        $cast->toVariable('DateClass');
+    }
+
     public function testItCShouldThrowIfTheOptionsAreInvalid(): void
     {
         $this->expectException(MappingFailed::class);
