@@ -546,6 +546,16 @@ CSV;
         self::assertSame("foo\\\\bar\n", $csv->toString());
     }
 
+    public function test_escape_only_escapes_the_delimiter_once(): void
+    {
+        $csv = Writer::fromString();
+        $csv->setDelimiter('|');
+        $csv->setQuoting(Quoting::EscapeOnly);
+        $csv->insertOne(['foo|bar', 'foo\\|bar', "foo\r\nbar"]);
+
+        self::assertSame("foo\\|bar|foo\\\\\\|bar|foo\\r\\nbar\n", $csv->toString());
+    }
+
     public function test_quoting_escape_only_requires_a_non_empty_escape_character(): void
     {
         $this->expectException(InvalidArgument::class);
