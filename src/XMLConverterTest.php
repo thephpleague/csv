@@ -125,6 +125,16 @@ final class XMLConverterTest extends TestCase
         self::assertStringContainsString('<csv><row><cell name="foo">bar</cell></row></csv>', $output);
     }
 
+    public function testDownloadUsesTheGivenEncoding(): void
+    {
+        ob_start();
+        (new XMLConverter())->download([['name' => 'café']], encoding: 'utf-16le');
+        $output = (string) ob_get_clean();
+
+        self::assertStringContainsString(mb_convert_encoding('<?xml version="1.0" encoding="UTF-16LE"?>', 'UTF-16LE', 'UTF-8'), $output);
+        self::assertStringContainsString(mb_convert_encoding('<cell>café</cell>', 'UTF-16LE', 'UTF-8'), $output);
+    }
+
     public function testToXMLWithFormatter(): void
     {
         $csv = Reader::from(__DIR__.'/../test_files/prenoms.csv', 'r')
