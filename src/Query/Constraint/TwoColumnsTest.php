@@ -37,6 +37,15 @@ final class TwoColumnsTest extends QueryTestCase
         self::assertCount(5, $result);
     }
 
+    #[Test]
+    public function it_can_filter_the_tabular_data_using_a_list_mixing_column_offsets_and_column_names(): void
+    {
+        $predicate = TwoColumns::filterOn('City', 'IN', [4, 'Country']);
+        $result = $this->stmt->where($predicate)->process($this->document);
+
+        self::assertCount(5, $result);
+    }
+
     public function it_will_throw_if_the_column_does_not_exist(): void
     {
         $predicate = TwoColumns::filterOn('City', '=', 'Dakar');
