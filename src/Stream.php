@@ -219,24 +219,23 @@ final class Stream implements SeekableIterator
      */
     public function setCsvControl(string $delimiter = ',', string $enclosure = '"', string $escape = '\\'): void
     {
-        [$this->delimiter, $this->enclosure, $this->escape] = $this->filterControl($delimiter, $enclosure, $escape, __METHOD__);
+        self::validateCsvControl($delimiter, $enclosure, $escape, __METHOD__);
+
+        $this->delimiter = $delimiter;
+        $this->enclosure = $enclosure;
+        $this->escape = $escape;
     }
 
     /**
-     * Filters CSV control characters.
+     * Validates CSV control characters.
      *
-     * @throws InvalidArgument If the CSV control character is not exactly one character.
-     *
-     * @return array{0:string, 1:string, 2:string}
+     * @throws InvalidArgument If a CSV control character is not exactly one character.
      */
-    private function filterControl(string $delimiter, string $enclosure, string $escape, string $caller): array
+    private static function validateCsvControl(string $delimiter, string $enclosure, string $escape, string $caller): void
     {
-        return match (true) {
-            1 !== strlen($delimiter) => throw InvalidArgument::dueToInvalidDelimiterCharacter($delimiter, $caller),
-            1 !== strlen($enclosure) => throw InvalidArgument::dueToInvalidEnclosureCharacter($enclosure, $caller),
-            1 !== strlen($escape) && '' !== $escape => throw InvalidArgument::dueToInvalidEscapeCharacter($escape, $caller),
-            default => [$delimiter, $enclosure, $escape],
-        };
+        1 === strlen($delimiter) || throw InvalidArgument::dueToInvalidDelimiterCharacter($delimiter, $caller);
+        1 === strlen($enclosure) || throw InvalidArgument::dueToInvalidEnclosureCharacter($enclosure, $caller);
+        1 === strlen($escape) || '' === $escape || throw InvalidArgument::dueToInvalidEscapeCharacter($escape, $caller);
     }
 
     /**
@@ -270,12 +269,9 @@ final class Stream implements SeekableIterator
      */
     public function fputcsv(array $fields, string $delimiter = ',', string $enclosure = '"', string $escape = '\\', string $eol = "\n"): int|false
     {
-        return match (true) {
-            1 !== strlen($delimiter) => throw InvalidArgument::dueToInvalidDelimiterCharacter($delimiter, __METHOD__),
-            1 !== strlen($enclosure) => throw InvalidArgument::dueToInvalidEnclosureCharacter($enclosure, __METHOD__),
-            1 !== strlen($escape) && '' !== $escape => throw InvalidArgument::dueToInvalidEscapeCharacter($escape, __METHOD__),
-            default => fputcsv($this->stream, $fields, $delimiter, $enclosure, $escape, $eol),
-        };
+        self::validateCsvControl($delimiter, $enclosure, $escape, __METHOD__);
+
+        return fputcsv($this->stream, $fields, $delimiter, $enclosure, $escape, $eol);
     }
 
     /**
