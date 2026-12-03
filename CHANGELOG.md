@@ -2,7 +2,27 @@
 
 All Notable changes to `Csv` will be documented in this file
 
-## [9.30.2](https://github.com/thephpleague/csv/compare/9.30.0..9.30.1) - 2026-11-30
+## [Next](https://github.com/thephpleague/csv/compare/9.30.1..master) - TBD
+
+### Added
+
+- optional `$header` argument to `first()`, `last()` and `nth()` methods to be inline with the other positional methods.
+
+### Deprecated 
+
+- None
+
+### Fixed
+
+- Apply `XMLConverter::download` encoding with `Dom\XMLDocument` - [#627](https://github.com/thephpleague/csv/pull/627) by [Asimminx](https://github.com/Asimmimx)
+- Fix `Quoting::EscapeOnly` writing a doubled escape before the delimiter [#626](https://github.com/thephpleague/csv/pull/626) by [Asimminx](https://github.com/Asimmimx)
+- Fix `Quoting::NonNumeric` handling of numeric values containing control characters.
+
+### Remove
+
+- None
+
+## [9.30.1](https://github.com/thephpleague/csv/compare/9.30.0..9.30.1) - 2026-11-30
 
 ### Added
 

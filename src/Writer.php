@@ -22,6 +22,7 @@ use function array_map;
 use function implode;
 use function is_numeric;
 use function str_replace;
+use function strtr;
 
 use const STREAM_FILTER_WRITE;
 
@@ -30,6 +31,17 @@ use const STREAM_FILTER_WRITE;
  */
 class Writer extends AbstractCsv implements TabularDataWriter
 {
+    /**
+     * The following characters can never be present inside a numeric field.
+     *
+     * “\0” (ASCII 0 (0x00)), the NUL-byte.
+     * “\t” (ASCII 9 (0x09)), a tab.
+     * “\n” (ASCII 10 (0x0A)), a new line (line feed).
+     * “\v” (ASCII 11 (0x0B)), a vertical tab.
+     * “\f” (ASCII 12 (0x0C)), a form feed.
+     * “\r” (ASCII 13 (0x0D)), a carriage return.
+     */
+    protected const string REGEXP_FORBIDDEN_NUMERIC_CHARACTERS = '/[\x00\t\n\r\v\f]/';
     protected const int STREAM_FILTER_MODE = STREAM_FILTER_WRITE;
     /** @var array<Closure(array): bool> callable collection to validate the record before insertion. */
     protected array $validators = [];
@@ -169,11 +181,9 @@ class Writer extends AbstractCsv implements TabularDataWriter
     final protected function quoteNonNumeric(array $record): array
     {
         return array_map(
-            fn ($item): string => is_numeric($item)
-                ? (string) $item
-                : $this->enclosure
-                .str_replace($this->enclosure, $this->enclosure.$this->enclosure, (string) $item)
-                .$this->enclosure,
+            fn ($item): string => !is_numeric($item) || 1 === preg_match(self::REGEXP_FORBIDDEN_NUMERIC_CHARACTERS, (string) $item)
+                ? $this->enclosure.str_replace($this->enclosure, $this->enclosure.$this->enclosure, (string) $item).$this->enclosure
+                : (string) $item,
             $record
         );
     }

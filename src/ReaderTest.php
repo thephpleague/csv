@@ -165,6 +165,7 @@ EOF;
 
         $res = (new Statement())->process($csv);
         self::assertEquals($csv->nth(3), $res->nth(3));
+        self::assertEquals($csv->nth(3, ['first', 'last']), $res->nth(3, ['first', 'last']));
         self::assertEquals($csv->fetchColumn('firstname'), $res->fetchColumn('firstname'));
         self::assertEquals($csv->fetchColumn(1), $res->fetchColumn(1));
         self::assertEquals($csv->fetchPairs('lastname', 0), $res->fetchPairs('lastname', 0));
@@ -522,6 +523,11 @@ CSV;
             'column 2' => 'cell12',
             'column 3' => 'cell13',
         ], $csv->first());
+        self::assertSame([
+            'col1' => 'cell11',
+            'col2' => 'cell12',
+            'col3' => 'cell13',
+        ], $csv->first(['col1', 'col2', 'col3']));
 
         $csv->includeEmptyRecords();
 

@@ -343,6 +343,11 @@ final class WriterTest extends TestCase
             ['', 0, 'hello', ''],
             "\"\",0,\"hello\",\"\"\n",
         ];
+
+        yield 'numeric values with forbidden control characters' => [
+            ['', "0\0", "1\t", "2\n", "3\r", "4\v", "5\f", '   6', ''],
+            "\"\",\"0\0\",\"1\t\",\"2\n\",\"3\r\",\"4\v\",\"5\f\",   6,\"\"\n",
+        ];
     }
 
     public function test_insert_record_with_custom_delimiter_and_enclosure(): void

@@ -646,9 +646,11 @@ abstract class TabularDataReaderTestCase extends TestCase
 
         $tabularData = $this->tabularDataWithHeader();
         $last = $tabularData->last();
+        $lastWithHeader = $tabularData->last(['Date', 'Temperature', 'Place']);
         $objLast = $tabularData->lastAsObject($weather::class);
 
         self::assertSame(['date' => '2011-01-03', 'temperature' => '5', 'place' => 'Berkeley'], $last);
+        self::assertSame(['Date' => '2011-01-03', 'Temperature' => '5', 'Place' => 'Berkeley'], $lastWithHeader);
         self::assertInstanceOf($weather::class, $objLast);
         self::assertEquals(new DateTimeImmutable('2011-01-03'), $objLast->date);
         self::assertSame(5, $objLast->temperature);

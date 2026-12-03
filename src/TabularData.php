@@ -20,13 +20,13 @@ use League\Csv\Schema\Schema;
 
 /**
  * @template T of object
- * @method array nth(int $nth) Returns the nth record from the tabular data.
+ * @method array nth(int $nth, array $header = []) Returns the nth record from the tabular data.
  * @method array nthInferred(int $nth, ?Inspector $inspector = null, array $header = []) Returns the nth record as a typed array.
  * @method T|null nthAsObject(int $nth, class-string<T> $className, array $header = []) Returns the nth record as an instance of the specified class, or null if no record exists.
- * @method array first() Returns the first record from the tabular data.
+ * @method array first(array $header = []) Returns the first record from the tabular data.
  * @method array firstInferred(?Inspector $inspector = null, array $header = []) Returns the first record as a typed array.
  * @method T|null firstAsObject(class-string<T> $className, array $header = []) Returns the first record as an instance of the specified class, or null if no record exists.
- * @method array last() Returns the last record from the tabular data.
+ * @method array last(array $header = []) Returns the last record from the tabular data.
  * @method array lastInferred(?Inspector $inspector = null, array $header = []) Returns the last record as a typed array.
  * @method T|null lastAsObject(class-string<T> $className, array $header = []) Returns the last record as an instance of the specified class, or null if no record exists.
  * @method mixed value(int|string $column = 0) Returns a value from the first record of the tabular data.
