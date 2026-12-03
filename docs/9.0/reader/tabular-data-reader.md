@@ -171,12 +171,13 @@ $records = $csv->inferRecords($inspector);
 
 ### value, first, last, nth, firstAsObject, lastAsObject, nthAsObject, firstInferred, lastInferred, nthInferred
 
-<p class="message-notice"><code>firstInferred and lastInferred and nthInferred</code> were added in version <code>9.29.0</code>.</p>
-<p class="message-notice"><code>firstAsObject and nthAsObject</code> were added in version <code>9.14.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
-<p class="message-notice"><code>first and nth</code> were added in version <code>9.9.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
+<p class="message-notice"><code>first</code>, <code>last</code> and <code>nth</code> get the optional <code>$header</code> argument like all the other methods in <code>9.31.0</code>.</p>
+<p class="message-notice"><code>firstInferred</code> and <code>lastInferred</code> and <code>nthInferred</code> were added in version <code>9.29.0</code>.</p>
+<p class="message-notice"><code>firstAsObject</code> and <code>nthAsObject</code> were added in version <code>9.14.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
+<p class="message-notice"><code>first</code> and <code>nth</code> were added in version <code>9.9.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
 <p class="message-notice"><code>value</code> was added in version <code>9.12.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
-<p class="message-notice"><code>last and lastAsObject</code> was added in version <code>9.23.0</code> for <code>Buffer</code>.</p>
-<p class="message-notice"><code>last and lastAsObject</code> was added in version <code>9.24.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
+<p class="message-notice"><code>last</code> and <code>lastAsObject</code> was added in version <code>9.23.0</code> for <code>Buffer</code>.</p>
+<p class="message-notice"><code>last</code> and <code>lastAsObject</code> was added in version <code>9.24.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
 
 You may access any record using its offset starting at `0` in the collection using the `nth` method.
 if no record is found, an empty `array` is returned.
