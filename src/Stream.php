@@ -270,11 +270,12 @@ final class Stream implements SeekableIterator
      */
     public function fputcsv(array $fields, string $delimiter = ',', string $enclosure = '"', string $escape = '\\', string $eol = "\n"): int|false
     {
-        return fputcsv(
-            $this->stream,
-            $fields,
-            ...[...$this->filterControl($delimiter, $enclosure, $escape, __METHOD__), $eol]
-        );
+        return match (true) {
+            1 !== strlen($delimiter) => throw InvalidArgument::dueToInvalidDelimiterCharacter($delimiter, __METHOD__),
+            1 !== strlen($enclosure) => throw InvalidArgument::dueToInvalidEnclosureCharacter($enclosure, __METHOD__),
+            1 !== strlen($escape) && '' !== $escape => throw InvalidArgument::dueToInvalidEscapeCharacter($escape, __METHOD__),
+            default => fputcsv($this->stream, $fields, $delimiter, $enclosure, $escape, $eol),
+        };
     }
 
     /**
