@@ -203,7 +203,7 @@ class XMLConverter
      *
      * @return ($document is DOMDocument ? DOMElement : Element)
      */
-    protected function recordToElement(DOMDocument|XMLDocument $document, array $record, int $offset): DOMElement|Element
+    protected function recordToElement(DOMDocument|XMLDocument $document, array $record, int|string $offset): DOMElement|Element
     {
         $node = $document->createElement($this->record_name);
         false !== $node || throw new DOMException('The record could not be created.');
