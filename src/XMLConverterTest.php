@@ -164,6 +164,29 @@ final class XMLConverterTest extends TestCase
     }
 
     #[Test]
+    public function it_can_import_records_with_string_offsets(): void
+    {
+        $records = [
+            'alice' => ['name' => 'Alice'],
+            'bob' => ['name' => 'Bob'],
+        ];
+
+        $converter = (new XMLConverter())
+            ->rootElement('users')
+            ->recordElement('user', 'id')
+            ->fieldElement(null);
+
+        /** @var DOMDocument|XMLDocument $dom */
+        $dom = class_exists(XMLDocument::class) ? XMLDocument::createEmpty() : new DOMDocument(encoding: 'UTF-8');
+        $dom->appendChild($converter->import($records, $dom));
+
+        $generatedXml = (string) $dom->saveXML();
+
+        self::assertStringContainsString('<user id="alice"><name>Alice</name></user>', $generatedXml);
+        self::assertStringContainsString('<user id="bob"><name>Bob</name></user>', $generatedXml);
+    }
+
+    #[Test]
     public function it_can_use_the_document_header_as_cell_name(): void
     {
         $csv = Reader::from(__DIR__.'/../test_files/prenoms.csv', 'r')
