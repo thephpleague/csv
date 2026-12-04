@@ -55,7 +55,7 @@ final class EnumField extends FieldEvaluator implements Field
 
         parent::__construct($confidenceThreshold);
 
-        $this->find = (new ReflectionEnum($enumClass))->isBacked() /* @phpstan-ignore-line */
+        $this->find = (new ReflectionEnum($enumClass))->isBacked()
             ? self::findBackedEnum(...)
             : self::findEnum(...);
     }
