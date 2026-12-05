@@ -15,7 +15,7 @@ jobs:
         with:
             fetch-depth: 0
 
-      - uses: github/super-linter/slim@2da136927bd4a73596db63044b504547c62cb854 # v9.0.0
+      - uses: github/super-linter/slim@ecccb5e80af583b5e3d19585e7aba30a221dfbeb # v9.0.0
         env:
           DEFAULT_BRANCH: master
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
