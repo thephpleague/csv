@@ -83,7 +83,7 @@ public AbstractCsv::addStreamFilter(string $filtername, mixed $params = null): s
 public AbstractCsv::appendStreamFilterOnRead(string $filtername, mixed $params = null): self
 public AbstractCsv::prependStreamFilterOnRead(string $filtername, mixed $params = null): self
 public AbstractCsv::appendStreamFilterOnWrite(string $filtername, mixed $params = null): self
-public AbstractCsv::prependStreamFilterOnReadWrite(string $filtername, mixed $params = null): self
+public AbstractCsv::prependStreamFilterOnWrite(string $filtername, mixed $params = null): self
 public AbstractCsv::hasStreamFilter(string $filtername): bool
 ```
 
