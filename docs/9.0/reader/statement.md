@@ -257,10 +257,10 @@ $data = [
 
 $criteria = Query\Constraint\Criteria::xany(
     Query\Constraint\Column::filterOn('volume', 'gt', 80),
-    fn (mixed $record, int|string $key) => Query\Row::from($record)->field('edition') < 6
+    fn (mixed $record, int|string $key) => Query\Row::from($record)->value('edition') < 6
 );
 
-$filteredData = array_filter($data, $criteria, ARRAY_FILTER_USE_BOTH));
+$filteredData = array_filter($data, $criteria, ARRAY_FILTER_USE_BOTH);
 //Filtering an array using the XOR logical operator
 ```
 
@@ -281,7 +281,7 @@ use League\Csv\Statement;
 
 $reader = Reader::from('/path/to/file.csv');
 $records = (new Statement())
-    ->orderBy(fn (mixed $rA, mixed $rB): int => strcmp(Query\Row::from($rB)->field(1) ?? '', Query\Row::from($rA)->field(1) ?? '')))
+    ->orderBy(fn (mixed $rA, mixed $rB): int => strcmp(Query\Row::from($rB)->value(1) ?? '', Query\Row::from($rA)->value(1) ?? ''))
     ->process($reader);
 // $records is a League\Csv\ResultSet instance
 ```
