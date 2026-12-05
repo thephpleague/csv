@@ -753,6 +753,21 @@ SQL;
     }
 
     #[Test]
+    public function it_uses_the_header_mapper_when_inferring_the_nth_record(): void
+    {
+        $buffer = new Buffer(['date', 'temperature', 'place']);
+        $buffer->insert(
+            ['2011-01-01', '1', 'Galway'],
+            ['2011-01-02', '-1', 'Galway'],
+        );
+
+        self::assertSame(
+            ['observedOn' => '2011-01-02', 'degrees' => -1, 'city' => 'Galway'],
+            $buffer->nthInferred(1, null, ['observedOn', 'degrees', 'city'])
+        );
+    }
+
+    #[Test]
     public function it_fails_to_update_a_record_with_no_record(): void
     {
         $buffer = new Buffer();
