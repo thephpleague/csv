@@ -124,4 +124,16 @@ final class CastToFloatTest extends TestCase
 
         (new CastToFloat(new ReflectionProperty($object::class, 'nullableFloat')))->toVariable('00foobar');
     }
+
+    public function testItFailsToConvertNonScalarValueToFloat(): void
+    {
+        $object = new class () {
+            public ?float $nullableFloat = null;
+        };
+
+        $this->expectException(TypeCastingFailed::class);
+        $this->expectExceptionMessageMatches('/Unable to cast the given data `array` to a `float`\.$/');
+
+        (new CastToFloat(new ReflectionProperty($object::class, 'nullableFloat')))->toVariable(['1.5']);
+    }
 }
