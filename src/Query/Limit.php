@@ -34,7 +34,7 @@ final readonly class Limit
      * @deprecated Since version 9.25.0
      * @codeCoverageIgnore
      */
-    #[Deprecated(message:'use League\Csv\JsonConverter::__construct() instead', since:'league/csv:9.25.0')]
+    #[Deprecated(message:'use League\Csv\Query\Limit::__construct() instead', since:'league/csv:9.25.0')]
     public static function new(int $offset, int $length): self
     {
         return new self($offset, $length);
