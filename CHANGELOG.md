@@ -21,6 +21,7 @@ All Notable changes to `Csv` will be documented in this file
 - Fix: Quadratic time in Reader::last() on a CSV ending with many empty lines reported by [g4lb](https://github.com/g4lb)
 - `nthInferred`, `ResultSet::firstInferred` and `ResultSet::lastInferred` read the record with the `$header` argument, they no longer return `null` values when the header is changed.
 - Fix `CastToFloat` reporting `int` as the target type when the value is not a scalar [#634](https://github.com/thephpleague/csv/pull/634) by [samipuro](https://github.com/samipuro)
+- Fix the `Limit::new()` deprecation message pointing to `JsonConverter::__construct()` instead of `Limit::__construct()` [#635](https://github.com/thephpleague/csv/pull/635) by [samipuro](https://github.com/samipuro)
 
 ### Remove
 
