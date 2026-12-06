@@ -225,12 +225,12 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
     public function firstInferred(?Inspector $inspector = null, array $header = []): array
     {
-        return $this->inferSchema($inspector, $header)->format($this->first());
+        return $this->inferSchema($inspector, $header)->format($this->first($header));
     }
 
     public function lastInferred(?Inspector $inspector = null, array $header = []): array
     {
-        return $this->inferSchema($inspector, $header)->format($this->last());
+        return $this->inferSchema($inspector, $header)->format($this->last($header));
     }
 
     /**
@@ -240,7 +240,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
      */
     public function nthInferred(int $nth, ?Inspector $inspector = null, array $header = []): array
     {
-        return $this->inferSchema($inspector, $header)->format($this->nth($nth));
+        return $this->inferSchema($inspector, $header)->format($this->nth($nth, $header));
     }
 
     public function valueInferred(int|string $column = 0, ?Inspector $inspector = null, array $header = []): mixed

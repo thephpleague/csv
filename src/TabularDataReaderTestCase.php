@@ -547,6 +547,23 @@ abstract class TabularDataReaderTestCase extends TestCase
     }
 
     /***************************
+     * TabularDataReader::*Inferred
+     ****************************/
+
+    public function testInferredPositionalMethodsUseTheHeaderMapper(): void
+    {
+        $header = ['observedOn', 'degrees', 'city'];
+        $records = iterator_to_array($this->tabularDataWithHeader()->inferRecords(null, $header), false);
+
+        self::assertSame(1, $records[0]['degrees']);
+        self::assertSame('Berkeley', $records[5]['city']);
+        self::assertEquals($records[0], $this->tabularDataWithHeader()->firstInferred(null, $header));
+        self::assertEquals($records[5], $this->tabularDataWithHeader()->lastInferred(null, $header));
+        self::assertEquals($records[1], $this->tabularDataWithHeader()->nthInferred(1, null, $header));
+        self::assertSame(1, $this->tabularDataWithHeader()->valueInferred('degrees', null, $header));
+    }
+
+    /***************************
      * TabularDataReader::getRecordsAsOject
      ****************************/
 

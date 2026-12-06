@@ -419,7 +419,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
      */
     public function nthInferred(int $nth, ?Inspector $inspector = null, array $header = []): array
     {
-        return $this->inferSchema($inspector, $header)->format($this->nth($nth));
+        return $this->inferSchema($inspector, $header)->format($this->nth($nth, $header));
     }
 
     public function valueInferred(int|string $column = 0, ?Inspector $inspector = null, array $header = []): mixed

@@ -19,6 +19,7 @@ All Notable changes to `Csv` will be documented in this file
 - Fix `Quoting::EscapeOnly` writing a doubled escape before the delimiter [#626](https://github.com/thephpleague/csv/pull/626) by [Asimminx](https://github.com/Asimmimx)
 - Fix `Quoting::NonNumeric` handling of numeric values containing control characters.
 - Fix: Quadratic time in Reader::last() on a CSV ending with many empty lines reported by [g4lb](https://github.com/g4lb)
+- `nthInferred`, `ResultSet::firstInferred` and `ResultSet::lastInferred` read the record with the `$header` argument, they no longer return `null` values when the header is changed.
 
 ### Remove
 
