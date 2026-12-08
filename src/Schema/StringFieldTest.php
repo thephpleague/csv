@@ -38,7 +38,7 @@ final class StringFieldTest extends TestCase
     {
         return [
             ['hello', 'hello'],
-            [' world ', 'world'],
+            [' world ', ' world '],
             ['', null],
             ['123', '123'],
         ];

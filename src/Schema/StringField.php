@@ -17,7 +17,6 @@ use BackedEnum;
 use Stringable;
 
 use function is_string;
-use function trim;
 
 final class StringField extends FieldEvaluator implements Field
 {
@@ -117,8 +116,6 @@ final class StringField extends FieldEvaluator implements Field
         if (!is_string($value)) {
             return null;
         }
-
-        $value = trim($value);
 
         return match (true) {
             '' === $value => null,

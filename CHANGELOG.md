@@ -14,7 +14,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
-- None
+- `StringField` should preserve whitespaces.
 
 ### Remove
 
