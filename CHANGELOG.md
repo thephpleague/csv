@@ -2,7 +2,7 @@
 
 All Notable changes to `Csv` will be documented in this file
 
-## [Next](https://github.com/thephpleague/csv/compare/9.31.0..master) - TBD
+## [9.31.1](https://github.com/thephpleague/csv/compare/9.31.0..9.31.1) - 2026-12-09
 
 ### Added
 
