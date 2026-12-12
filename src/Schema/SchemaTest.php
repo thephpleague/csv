@@ -15,8 +15,11 @@ namespace League\Csv\Schema;
 
 use Iterator;
 use IteratorAggregate;
+use League\Csv\Reader;
 use PHPUnit\Framework\TestCase;
 use ValueError;
+
+use function iterator_to_array;
 
 final class SchemaTest extends TestCase
 {
@@ -167,6 +170,67 @@ final class SchemaTest extends TestCase
 
         self::assertSame('custom(string)', $schema->get(0)->name());
         self::assertSame('custom(numeric)', $schema->get(1)->name());
+    }
+
+    public function testParseFindsTheFieldsByNameOnceAFieldIsRemoved(): void
+    {
+        $reader = Reader::fromString("id,name,age\n1,john,25\n2,jane,30");
+        $reader->setHeaderOffset(0);
+        $schema = $reader->inferSchema();
+
+        self::assertSame([
+            ['name' => 'john', 'age' => 25],
+            ['name' => 'jane', 'age' => 30],
+        ], iterator_to_array($schema->remove('id')->parse($reader), false));
+
+        self::assertSame([
+            ['age' => '25', 'name' => 'john'],
+            ['age' => '30', 'name' => 'jane'],
+        ], iterator_to_array((new Schema(['age' => new StringField(), 'name' => new StringField()]))->parse($reader), false));
+    }
+
+    public function testParseFindsTheFieldsByOffsetWithoutHeader(): void
+    {
+        $reader = Reader::fromString("1,john,25\n2,jane,30");
+
+        self::assertSame([
+            [1 => 'john', 2 => 25],
+            [1 => 'jane', 2 => 30],
+        ], iterator_to_array($reader->inferSchema()->remove(0)->parse($reader), false));
+
+        self::assertSame(
+            [[2 => '25'], [2 => '30']],
+            iterator_to_array((new Schema([2 => new StringField()]))->parse($reader), false)
+        );
+    }
+
+    public function testParseUsesTheHeaderGivenForTheInference(): void
+    {
+        $reader = Reader::fromString("id,name,age\n1,john,25\n2,jane,30");
+        $reader->setHeaderOffset(0);
+        $header = [2 => 'years', 1 => 'first_name'];
+        $expected = [
+            ['years' => 25, 'first_name' => 'john'],
+            ['years' => 30, 'first_name' => 'jane'],
+        ];
+
+        self::assertSame($expected, iterator_to_array($reader->inferRecords(null, $header), false));
+        self::assertSame($expected, iterator_to_array($reader->inferSchema(null, $header)->parse($reader), false));
+        self::assertSame(
+            [['first_name' => 'john'], ['first_name' => 'jane']],
+            iterator_to_array($reader->inferSchema(null, $header)->remove('years')->parse($reader), false)
+        );
+    }
+
+    public function testParseUsesTheFieldsPositionWithAnotherHeader(): void
+    {
+        $reader = Reader::fromString("1,john\n2,jane");
+        $schema = new Schema(['id' => new StringField(), 'name' => new StringField()]);
+
+        self::assertSame([
+            ['id' => '1', 'name' => 'john'],
+            ['id' => '2', 'name' => 'jane'],
+        ], iterator_to_array($schema->parse($reader), false));
     }
 
     public function testHasWithNumericIndex(): void

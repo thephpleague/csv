@@ -20,12 +20,16 @@ use League\Csv\MapIterator;
 use League\Csv\TabularData;
 use ValueError;
 
+use function array_diff;
 use function array_diff_key;
+use function array_filter;
 use function array_flip;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
 use function count;
+use function is_int;
+use function strval;
 
 /**
  * @implements IteratorAggregate<array-key, Field>
@@ -35,7 +39,11 @@ final readonly class Schema implements Countable, IteratorAggregate
     /** @var array<array-key, Field> */
     private array $fields;
 
-    public function __construct(iterable $fields = [])
+    /**
+     * @param iterable<array-key, Field> $fields
+     * @param array<int, string> $header the header used to name the fields if it differs from the tabular data header
+     */
+    public function __construct(iterable $fields = [], private array $header = [])
     {
         $newFields = [];
         foreach ($fields as $key => $value) {
@@ -50,7 +58,7 @@ final readonly class Schema implements Countable, IteratorAggregate
     {
         self::assertNoDuplicate($this->fields, $name);
 
-        return new self([...$this->fields, ...[$name => $field]]);
+        return new self([...$this->fields, ...[$name => $field]], $this->header);
     }
 
     public function replace(int|string $name, Field $field): self
@@ -60,14 +68,14 @@ final readonly class Schema implements Countable, IteratorAggregate
         $fields = $this->fields;
         $fields[$name] = $field;
 
-        return new self($fields);
+        return new self($fields, $this->header);
     }
 
     public function remove(int|string ...$names): self
     {
         return [] === $names
             ? $this
-            : new self(array_diff_key($this->fields, array_flip($names)));
+            : new self(array_diff_key($this->fields, array_flip($names)), $this->header);
     }
 
     private static function assertNoDuplicate(array $data, string|int $key): void
@@ -146,9 +154,25 @@ final readonly class Schema implements Countable, IteratorAggregate
      */
     public function parse(TabularData $tabularData): Iterator
     {
-        $header = array_map(fn (int|string $field) => (string) $field, $this->names());
+        return MapIterator::fromIterable($tabularData->getRecords($this->recordHeader($tabularData)), $this->format(...));
+    }
 
-        return MapIterator::fromIterable($tabularData->getRecords($header), $this->format(...));
+    /**
+     * Returns the header needed to find the fields in the records.
+     *
+     * @return array<int, string>
+     */
+    private function recordHeader(TabularData $tabularData): array
+    {
+        $names = $this->names();
+        $header = $tabularData->getHeader();
+
+        return match (true) {
+            [] !== $this->header => $this->header,
+            [] === $header && $names === array_filter($names, is_int(...)),
+            [] !== $header && [] === array_diff($names, $header) => [],
+            default => array_map(strval(...), $names),
+        };
     }
 
     public function format(array $row): array
