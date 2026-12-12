@@ -592,6 +592,23 @@ SQL;
     }
 
     #[Test]
+    public function it_can_insert_records_with_numeric_field_names(): void
+    {
+        $reader = Reader::fromString("name,2024,2025\njohn,1,2\njane,3,4");
+        $reader->setHeaderOffset(0);
+
+        $buffer = new Buffer(['name', '2024', '2025']);
+        $buffer->insert(...$reader);
+        $buffer->insert(['2025' => '6', 'name' => 'jack', '2024' => '5']);
+
+        self::assertSame([
+            ['name' => 'john', '2024' => '1', '2025' => '2'],
+            ['name' => 'jane', '2024' => '3', '2025' => '4'],
+            ['name' => 'jack', '2024' => '5', '2025' => '6'],
+        ], [...$buffer->getRecords()]);
+    }
+
+    #[Test]
     public function it_can_delete_the_buffer_records_using_a_closure(): void
     {
         $buffer = new Buffer(['date', 'temperature', 'place']);

@@ -2,6 +2,24 @@
 
 All Notable changes to `Csv` will be documented in this file
 
+## [Next](https://github.com/thephpleague/csv/compare/9.31.1..master) - TBD
+
+### Added
+
+- None
+
+### Deprecated
+
+- None
+
+### Fixed
+
+- `Buffer::insert` accepts associative records with numeric field names like `2025`, and `Schema::append` keeps these names.
+
+### Remove
+
+- None
+
 ## [9.31.1](https://github.com/thephpleague/csv/compare/9.31.0..9.31.1) - 2026-12-09
 
 ### Added

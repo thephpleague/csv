@@ -42,6 +42,7 @@ use function array_keys;
 use function array_map;
 use function array_push;
 use function array_reduce;
+use function array_replace;
 use function array_unique;
 use function array_values;
 use function count;
@@ -49,8 +50,10 @@ use function in_array;
 use function is_int;
 use function is_string;
 use function sort;
+use function strval;
 
 use const ARRAY_FILTER_USE_KEY;
+use const SORT_STRING;
 
 final class Buffer implements TabularData
 {
@@ -83,7 +86,7 @@ final class Buffer implements TabularData
             $header !== array_unique($header) => throw SyntaxError::dueToDuplicateHeaderColumnNames($header),
             default => $header,
         };
-        sort($header);
+        sort($header, SORT_STRING);
         $this->sortedHeader = $header;
         $this->nullRecord = array_fill_keys($this->header, null);
     }
@@ -519,7 +522,7 @@ final class Buffer implements TabularData
         return $this->validateRecord(match (true) {
             [] === $this->header => !array_is_list($record) ? array_values($record) : $record,
             array_is_list($record) => array_combine($this->header, $record),
-            default => [...$this->nullRecord, ...$record],
+            default => array_replace($this->nullRecord, $record),
         });
     }
 
@@ -533,8 +536,8 @@ final class Buffer implements TabularData
             return count($record) === count($this->header);
         }
 
-        $keys = array_keys($record);
-        sort($keys);
+        $keys = array_map(strval(...), array_keys($record)); // PHP converts numeric column names to integers
+        sort($keys, SORT_STRING);
 
         return $keys === $this->sortedHeader;
     }
