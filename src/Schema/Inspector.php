@@ -120,6 +120,6 @@ final readonly class Inspector
             }
         }
 
-        return new Schema($result);
+        return new Schema($result, $header);
     }
 }
