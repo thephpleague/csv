@@ -233,6 +233,31 @@ final class SchemaTest extends TestCase
         ], iterator_to_array($schema->parse($reader), false));
     }
 
+    public function testParseIgnoresTheEmptyColumnsOfTheHeader(): void
+    {
+        $reader = Reader::fromString("id,name,,\n1,john,,");
+        $reader->setHeaderOffset(0);
+        $schema = new Schema(['name' => new StringField(), 'id' => new StringField()]);
+
+        self::assertSame([['name' => 'john', 'id' => '1']], iterator_to_array($schema->parse($reader), false));
+    }
+
+    public function testParseUsesTheFieldsPositionWithNumericNames(): void
+    {
+        $reader = Reader::fromString('10.5,11.2');
+        $schema = new Schema([2024 => new StringField(), 2025 => new StringField()]);
+
+        self::assertSame([[2024 => '10.5', 2025 => '11.2']], iterator_to_array($schema->parse($reader), false));
+    }
+
+    public function testParseUsesTheFieldsPositionOnceAFieldIsAppended(): void
+    {
+        $reader = Reader::fromString('12,john,25');
+        $schema = $reader->inferSchema(null, ['id', 'name'])->append('age', new StringField());
+
+        self::assertSame([['id' => 12, 'name' => 'john', 'age' => '25']], iterator_to_array($schema->parse($reader), false));
+    }
+
     public function testHasWithNumericIndex(): void
     {
         $schema = new Schema([

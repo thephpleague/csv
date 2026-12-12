@@ -24,9 +24,11 @@ use function array_diff;
 use function array_diff_key;
 use function array_filter;
 use function array_flip;
+use function array_intersect;
 use function array_key_exists;
 use function array_keys;
 use function array_map;
+use function array_unique;
 use function count;
 use function is_int;
 use function strval;
@@ -168,11 +170,30 @@ final readonly class Schema implements Countable, IteratorAggregate
         $header = $tabularData->getHeader();
 
         return match (true) {
-            [] !== $this->header => $this->header,
-            [] === $header && $names === array_filter($names, is_int(...)),
-            [] !== $header && [] === array_diff($names, $header) => [],
+            [] !== $this->header && [] === array_diff($names, $this->header) => $this->header,
+            // the other columns are left out, their names can be empty or duplicated
+            [] !== $header && [] === array_diff($names, $header) => array_unique(array_intersect($header, $names)),
+            [] === $header && $this->areOffsets($names, $tabularData) => [],
             default => array_map(strval(...), $names),
         };
+    }
+
+    /**
+     * Tells whether the names are offsets of the records, and not numeric names like 2025.
+     *
+     * @param array<array-key> $names
+     */
+    private function areOffsets(array $names, TabularData $tabularData): bool
+    {
+        if ($names !== array_filter($names, is_int(...))) {
+            return false;
+        }
+
+        foreach ($tabularData->getRecords() as $record) {
+            return [] === array_diff($names, array_keys($record));
+        }
+
+        return false;
     }
 
     public function format(array $row): array
