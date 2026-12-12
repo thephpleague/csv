@@ -50,7 +50,7 @@ final readonly class Schema implements Countable, IteratorAggregate
     {
         self::assertNoDuplicate($this->fields, $name);
 
-        return new self([...$this->fields, ...[$name => $field]]);
+        return new self($this->fields + [$name => $field]);
     }
 
     public function replace(int|string $name, Field $field): self

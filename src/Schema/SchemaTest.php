@@ -156,6 +156,14 @@ final class SchemaTest extends TestCase
         ], $result);
     }
 
+    public function testAppendKeepsNumericNames(): void
+    {
+        $schema = (new Schema(['name' => $this->field('string'), '2024' => $this->field('numeric')]))
+            ->append('2025', $this->field('numeric'));
+
+        self::assertSame(['name', 2024, 2025], $schema->names());
+    }
+
     public function testGetByNumericIndex(): void
     {
         $fields = [
