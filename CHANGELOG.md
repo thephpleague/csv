@@ -2,6 +2,24 @@
 
 All Notable changes to `Csv` will be documented in this file
 
+## [Next](https://github.com/thephpleague/csv/compare/9.31.1..master) - TBD
+
+### Added
+
+- None
+
+### Deprecated
+
+- None
+
+### Fixed
+
+- `Buffer::update` updates the fields by offset when the buffer has a header, and no longer sets the fields missing from a list to `null`.
+
+### Remove
+
+- None
+
 ## [9.31.1](https://github.com/thephpleague/csv/compare/9.31.0..9.31.1) - 2026-12-09
 
 ### Added

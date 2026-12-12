@@ -32,8 +32,10 @@ use SQLite3Result;
 
 use function array_combine;
 use function array_diff;
+use function array_diff_key;
 use function array_fill_keys;
 use function array_filter;
+use function array_intersect_key;
 use function array_is_list;
 use function array_key_exists;
 use function array_key_first;
@@ -545,18 +547,27 @@ final class Buffer implements TabularData
     private function filterUpdateRecord(array $record): array
     {
         [] !== $record || throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
-        if (array_is_list($record)) {
-            return $this->rowToRecord($record, $this->header);
+        $offsets = array_keys($record);
+        if ([] === $this->header) {
+            return $offsets === array_filter($offsets, is_int(...)) ? $record : throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
         }
 
-        $keys = array_keys($record);
+        if (!array_is_list($record) && [] === array_diff($offsets, $this->header)) {
+            return $record;
+        }
 
-        return match (true) {
-            $keys === array_filter($keys, is_int(...)) => $record,
-            $keys !== array_filter($keys, is_string(...)),
-            [] !== array_diff($keys, $this->header) => throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record),
-            default => $record,
-        };
+        if (array_is_list($record)) {
+            $record = array_intersect_key($record, $this->header);
+        }
+
+        [] === array_diff_key($record, $this->header) || throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
+
+        $recordByName = [];
+        foreach ($record as $offset => $value) {
+            $recordByName[$this->header[$offset]] = $value;
+        }
+
+        return $recordByName;
     }
 
     /**

@@ -592,6 +592,47 @@ SQL;
     }
 
     #[Test]
+    public function it_can_update_the_buffer_using_the_field_offsets_on_a_buffer_with_header(): void
+    {
+        $buffer = new Buffer(['date', 'temperature', 'place']);
+        $buffer->insert(
+            ['2011-01-01', '1', 'Galway'],
+            ['2011-01-02', '-1', 'Berkeley'],
+            ['2011-01-03', '0', 'Galway'],
+        );
+
+        self::assertSame(1, $buffer->update(Offset::filterOn('=', 0), [2 => 'bujumbura']));
+        self::assertSame(1, $buffer->update(Offset::filterOn('=', 1), [2 => 'bujumbura', 0 => '2025-02-08']));
+        self::assertSame(1, $buffer->update(Offset::filterOn('=', 2), ['2025-02-08']));
+        self::assertSame([
+            ['date' => '2011-01-01', 'temperature' => '1', 'place' => 'bujumbura'],
+            ['date' => '2025-02-08', 'temperature' => '-1', 'place' => 'bujumbura'],
+            ['date' => '2025-02-08', 'temperature' => '0', 'place' => 'Galway'],
+        ], [...$buffer->getRecords()]);
+    }
+
+    #[Test]
+    public function it_can_update_the_buffer_using_numeric_field_names(): void
+    {
+        $buffer = new Buffer(['name', '2024', '2025']);
+        $buffer->insert(['john', '1', '2']);
+
+        self::assertSame(1, $buffer->update(Offset::filterOn('=', 0), ['name' => 'jane', '2025' => '3']));
+        self::assertSame(['name' => 'jane', '2024' => '1', '2025' => '3'], $buffer->first());
+    }
+
+    #[Test]
+    public function it_fails_to_update_the_buffer_using_an_unknown_field_offset(): void
+    {
+        $buffer = new Buffer(['date', 'temperature', 'place']);
+        $buffer->insert(['2011-01-01', '1', 'Galway']);
+
+        $this->expectException(CannotInsertRecord::class);
+
+        $buffer->update(Offset::filterOn('=', 0), [3 => 'bujumbura']);
+    }
+
+    #[Test]
     public function it_can_delete_the_buffer_records_using_a_closure(): void
     {
         $buffer = new Buffer(['date', 'temperature', 'place']);
