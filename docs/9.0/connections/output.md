@@ -85,6 +85,32 @@ foreach ($reader->chunk(1024) as $chunk) {
 }
 ```
 
+### Processing complete records in batches
+
+`chunk()` reads a number of bytes at a time. A chunk can end inside a quoted field, even just after a line break
+within that field. With the [sample CSV containing a quoted multiline field][multiline-sample], `chunk(115)`
+ends the first chunk after the line break within the `Notes` field of request `ML-102`. The next chunk starts
+with `Follow up tomorrow`, the rest of that note.
+
+Use [`chunkBy()`](/9.0/reader/tabular-data-reader/#chunkby) when the next step needs complete CSV records.
+Download the sample as `csv-notes-multiline.csv` to run this example.
+
+```php
+use League\Csv\Reader;
+
+$reader = Reader::fromPath('csv-notes-multiline.csv')->setEscape('')->setHeaderOffset(0);
+foreach ($reader->chunkBy(2) as $batch) {
+    echo implode(', ', [...$batch->fetchColumn('Request ID')]), PHP_EOL;
+}
+
+// ML-101, ML-102
+// ML-103
+```
+
+Each batch contains complete parsed records, including the line break in the note for `ML-102`.
+
+[multiline-sample]: https://spreadsheettoapp.ai/examples/csv-notes-multiline.csv
+
 ## Downloading the document
 
 <p class="message-warning">Starting with version <code>9.18.0</code>, the <code>download()</code> method replaces the deprecated <code>output()</code> method.</p>
