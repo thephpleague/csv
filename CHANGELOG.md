@@ -2,6 +2,24 @@
 
 All Notable changes to `Csv` will be documented in this file
 
+## [Next](https://github.com/thephpleague/csv/compare/9.31.1...master)
+
+### Added
+
+- None
+
+### Deprecated
+
+- None
+
+### Fixed
+
+- `ResultSet::fetchColumn()` and `ResultSet::fetchPairs()` now apply the header to indexed rows.
+
+### Remove
+
+- None
+
 ## [9.31.1](https://github.com/thephpleague/csv/compare/9.31.0..9.31.1) - 2026-12-09
 
 ### Added
