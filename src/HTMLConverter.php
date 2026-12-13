@@ -195,6 +195,10 @@ class HTMLConverter
 
     private static function filterAttributeNme(string $attribute_name): bool
     {
+        if ('' === $attribute_name) {
+            return true;
+        }
+
         try {
             $document = self::supportsModernDom() ? XmlDocument::createEmpty() : new DOMDocument('1.0');
             $div = $document->createElement('div');
