@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace League\Csv;
 
+use ArrayIterator;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -72,6 +74,44 @@ final class ResultSetTest extends TabularDataReaderTestCase
             ['2011-01-02', '8', 'Berkeley'],
             ['2011-01-03', '5', 'Berkeley'],
         ], ['date', 'temperature', 'place']);
+    }
+
+    public function testSelectionUsesOriginalPositionsAndKeepsRowKeys(): void
+    {
+        $result = new ResultSet([
+            3 => ['a', 'b', 'c', 'extra'],
+            8 => ['d'],
+        ], ['id', 'name', '2025']);
+
+        $selected = $result->select('2025', 0, 'id');
+        self::assertSame(['2025', 'id'], $selected->getHeader());
+        self::assertSame([
+            3 => [2025 => 'c', 'id' => 'a'],
+            8 => [2025 => null, 'id' => 'd'],
+        ], iterator_to_array($selected));
+        self::assertSame([3 => [2025 => 'c'], 8 => [2025 => null]], iterator_to_array($selected->selectAllExcept('id')));
+    }
+
+    public function testExcludingAllColumnsKeepsEmptyRecords(): void
+    {
+        $result = new ResultSet([2 => ['a', 'b'], 5 => ['c']], ['id', 'name']);
+        $selected = $result->selectAllExcept(0, 'name');
+
+        self::assertSame([], $selected->getHeader());
+        self::assertSame([2 => [], 5 => []], iterator_to_array($selected));
+    }
+
+    public function testSelectionRespectsAnOverriddenIterator(): void
+    {
+        $result = new class ([], ['id', 'name']) extends ResultSet {
+            public function getIterator(): Iterator
+            {
+                return new ArrayIterator([4 => ['id' => '7', 'name' => 'Jane']]);
+            }
+        };
+
+        self::assertSame([4 => ['name' => 'Jane']], iterator_to_array($result->select('name')));
+        self::assertSame([4 => ['name' => 'Jane']], iterator_to_array($result->selectAllExcept('id')));
     }
 
     public function testFetchColumnWithHeaderAndIndexedRecords(): void
