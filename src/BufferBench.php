@@ -39,6 +39,20 @@ final class BufferBench
         Buffer::from(Reader::from($path));
     }
 
+    public function benchInsertAssociativeRecords(): void
+    {
+        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+        $buffer = new Buffer(array_values($reader->getHeader()));
+        foreach ($reader as $record) {
+            $buffer->insert($record);
+        }
+
+        assert(10121 === $buffer->recordCount());
+    }
+
     #[Bench\OutputTimeUnit('seconds')]
     #[Bench\Assert('mode(variant.mem.peak) < 40000000'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchWritingAndDeletingEntries(): void

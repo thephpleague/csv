@@ -43,7 +43,6 @@ use function array_key_last;
 use function array_keys;
 use function array_map;
 use function array_push;
-use function array_reduce;
 use function array_replace;
 use function array_unique;
 use function array_values;
@@ -51,11 +50,8 @@ use function count;
 use function in_array;
 use function is_int;
 use function is_string;
-use function sort;
-use function strval;
 
 use const ARRAY_FILTER_USE_KEY;
-use const SORT_STRING;
 
 final class Buffer implements TabularData
 {
@@ -64,9 +60,7 @@ final class Buffer implements TabularData
 
     /** @var array<string>|array{} */
     private readonly array $header;
-    /** @var array<string>|array{} */
-    private readonly array $sortedHeader;
-    /** @var array<string, null> */
+    /** @var array<array-key, null> */
     private readonly array $nullRecord;
     /** @var array<int, array<mixed>> */
     private array $rows = [];
@@ -88,8 +82,6 @@ final class Buffer implements TabularData
             $header !== array_unique($header) => throw SyntaxError::dueToDuplicateHeaderColumnNames($header),
             default => $header,
         };
-        sort($header, SORT_STRING);
-        $this->sortedHeader = $header;
         $this->nullRecord = array_fill_keys($this->header, null);
     }
 
@@ -538,10 +530,8 @@ final class Buffer implements TabularData
             return count($record) === count($this->header);
         }
 
-        $keys = array_map(strval(...), array_keys($record)); // PHP converts numeric column names to integers
-        sort($keys, SORT_STRING);
-
-        return $keys === $this->sortedHeader;
+        // The template uses the same PHP array keys as the record, including numeric names.
+        return count($record) === count($this->nullRecord) && [] === array_diff_key($record, $this->nullRecord);
     }
 
     /**
@@ -580,7 +570,9 @@ final class Buffer implements TabularData
      */
     private function validateRecord(array $record): array
     {
-        $record = array_reduce($this->formatters, fn (array $record, callable $formatter): array => $formatter($record), $record);
+        foreach ($this->formatters as $formatter) {
+            $record = $formatter($record);
+        }
         foreach ($this->validators as $name => $validator) {
             true === $validator($record) || throw CannotInsertRecord::triggerOnValidation($name, $record);
         }

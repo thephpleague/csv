@@ -11,6 +11,7 @@ All Notable changes to `Csv` will be documented in this file
 ### Improved
 
 - Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
+- `Buffer::insert()` validates associative records without sorting field names for each row.
 
 ### Deprecated
 
