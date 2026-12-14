@@ -14,7 +14,12 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
+
 - `Schema::parse` finds the fields by name or by offset, so a field can be removed from or reordered in the inferred schema. `inferRecords` uses the offsets of the `$header` argument.
+- `Buffer::insert` accepts associative records with numeric field names like `2025`, and `Schema::append` keeps these names.
+- `Buffer::update` updates the fields by offset when the buffer has a header, and no longer sets the fields missing from a list to `null`.
+- `ResultSet::fetchColumn()` and `ResultSet::fetchPairs()` now apply the header to indexed rows.
+- Allow `HTMLConverter::tr('')` and `HTMLConverter::td('')` to clear previously configured attribute names.
 
 ### Remove
 

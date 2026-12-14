@@ -32,8 +32,10 @@ use SQLite3Result;
 
 use function array_combine;
 use function array_diff;
+use function array_diff_key;
 use function array_fill_keys;
 use function array_filter;
+use function array_intersect_key;
 use function array_is_list;
 use function array_key_exists;
 use function array_key_first;
@@ -42,6 +44,7 @@ use function array_keys;
 use function array_map;
 use function array_push;
 use function array_reduce;
+use function array_replace;
 use function array_unique;
 use function array_values;
 use function count;
@@ -49,8 +52,10 @@ use function in_array;
 use function is_int;
 use function is_string;
 use function sort;
+use function strval;
 
 use const ARRAY_FILTER_USE_KEY;
+use const SORT_STRING;
 
 final class Buffer implements TabularData
 {
@@ -83,7 +88,7 @@ final class Buffer implements TabularData
             $header !== array_unique($header) => throw SyntaxError::dueToDuplicateHeaderColumnNames($header),
             default => $header,
         };
-        sort($header);
+        sort($header, SORT_STRING);
         $this->sortedHeader = $header;
         $this->nullRecord = array_fill_keys($this->header, null);
     }
@@ -519,7 +524,7 @@ final class Buffer implements TabularData
         return $this->validateRecord(match (true) {
             [] === $this->header => !array_is_list($record) ? array_values($record) : $record,
             array_is_list($record) => array_combine($this->header, $record),
-            default => [...$this->nullRecord, ...$record],
+            default => array_replace($this->nullRecord, $record),
         });
     }
 
@@ -533,8 +538,8 @@ final class Buffer implements TabularData
             return count($record) === count($this->header);
         }
 
-        $keys = array_keys($record);
-        sort($keys);
+        $keys = array_map(strval(...), array_keys($record)); // PHP converts numeric column names to integers
+        sort($keys, SORT_STRING);
 
         return $keys === $this->sortedHeader;
     }
@@ -545,18 +550,27 @@ final class Buffer implements TabularData
     private function filterUpdateRecord(array $record): array
     {
         [] !== $record || throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
-        if (array_is_list($record)) {
-            return $this->rowToRecord($record, $this->header);
+        $offsets = array_keys($record);
+        if ([] === $this->header) {
+            return $offsets === array_filter($offsets, is_int(...)) ? $record : throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
         }
 
-        $keys = array_keys($record);
+        if (!array_is_list($record) && [] === array_diff($offsets, $this->header)) {
+            return $record;
+        }
 
-        return match (true) {
-            $keys === array_filter($keys, is_int(...)) => $record,
-            $keys !== array_filter($keys, is_string(...)),
-            [] !== array_diff($keys, $this->header) => throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record),
-            default => $record,
-        };
+        if (array_is_list($record)) {
+            $record = array_intersect_key($record, $this->header);
+        }
+
+        [] === array_diff_key($record, $this->header) || throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
+
+        $recordByName = [];
+        foreach ($record as $offset => $value) {
+            $recordByName[$this->header[$offset]] = $value;
+        }
+
+        return $recordByName;
     }
 
     /**
