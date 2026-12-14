@@ -2,6 +2,7 @@
 
 All Notable changes to `Csv` will be documented in this file
 
+
 ## [Next](https://github.com/thephpleague/csv/compare/9.31.1..master) - TBD
 
 ### Added
@@ -14,6 +15,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
+- `ResultSet::fetchColumn()` and `ResultSet::fetchPairs()` now apply the header to indexed rows.
 - Allow `HTMLConverter::tr('')` and `HTMLConverter::td('')` to clear previously configured attribute names.
 
 ### Remove
