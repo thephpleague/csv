@@ -54,7 +54,6 @@ use function is_string;
 use function sort;
 use function strval;
 
-use const ARRAY_FILTER_USE_KEY;
 use const SORT_STRING;
 
 final class Buffer implements TabularData
@@ -168,10 +167,12 @@ final class Buffer implements TabularData
      */
     public function getRecords(array $header = []): Iterator
     {
-        return MapIterator::fromIterable(
-            $this->rows,
-            fn (array $row): array => $this->rowToRecord($row, $this->filterHeader($header))
-        );
+        return MapIterator::fromIterable($this->rows, function (array $row) use ($header): array {
+            // Validate on first access, independently for each iterator.
+            static $validatedHeader = null;
+
+            return $this->rowToRecord($row, $validatedHeader ??= $this->filterHeader($header));
+        });
     }
 
     /**
@@ -505,13 +506,21 @@ final class Buffer implements TabularData
      */
     private function filterHeader(array $header): array
     {
-        return match (true) {
-            [] === $header => $this->header,
-            $header !== array_filter($header, is_int(...), ARRAY_FILTER_USE_KEY) => throw new SyntaxError('The header must be a list of unique column names.'),
-            $header !== array_filter($header, is_string(...)) => throw SyntaxError::dueToInvalidHeaderColumnNames(),
-            $header !== array_unique($header) => throw SyntaxError::dueToDuplicateHeaderColumnNames($header),
-            default => $header,
-        };
+        if ([] === $header || $this->header === $header) {
+            return $this->header;
+        }
+
+        foreach ($header as $key => $_) {
+            is_int($key) || throw new SyntaxError('The header must be a list of unique column names.');
+        }
+
+        foreach ($header as $name) {
+            is_string($name) || throw SyntaxError::dueToInvalidHeaderColumnNames();
+        }
+
+        $header === array_unique($header) || throw SyntaxError::dueToDuplicateHeaderColumnNames($header);
+
+        return $header;
     }
 
     /**

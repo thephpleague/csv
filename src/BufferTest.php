@@ -17,6 +17,7 @@ use League\Csv\InvalidArgument;
 use League\Csv\Query\Constraint\Column;
 use League\Csv\Query\Constraint\Offset;
 use League\Csv\Reader;
+use League\Csv\SyntaxError;
 use League\Csv\Writer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -606,7 +607,7 @@ SQL;
             ['name' => 'jane', '2024' => '3', '2025' => '4'],
             ['name' => 'jack', '2024' => '5', '2025' => '6'],
         ], [...$buffer->getRecords()]);
-    }          
+    }
 
     #[Test]
     public function it_can_update_the_buffer_using_the_field_offsets_on_a_buffer_with_header(): void
@@ -793,6 +794,37 @@ SQL;
 
         $buffer->insert(['column1', 1]);
         $buffer->update(fn (array $row, int $offset): bool => 0 === $offset, [1 => -1]);
+    }
+
+    #[Test]
+    public function it_keeps_header_mappings_local_to_each_iterator(): void
+    {
+        $buffer = new Buffer(['name', 'year']);
+        $buffer->insert(['Jane', '2025'], ['John', '2026']);
+
+        $names = $buffer->getRecords([0 => 'person']);
+        $years = $buffer->getRecords([1 => 'date']);
+        $names->rewind();
+        $years->rewind();
+        self::assertSame(['person' => 'Jane'], $names->current());
+        self::assertSame(['date' => '2025'], $years->current());
+        $names->next();
+        self::assertSame(['person' => 'John'], $names->current());
+        self::assertSame([['date' => '2025'], ['date' => '2026']], iterator_to_array($years));
+        self::assertSame(['name' => 'Jane', 'year' => '2025'], $buffer->first());
+    }
+
+    #[Test]
+    public function it_validates_a_custom_header_only_when_reading_a_row(): void
+    {
+        $buffer = new Buffer();
+        $header = ['duplicate', 'duplicate'];
+        self::assertSame([], iterator_to_array($buffer->getRecords($header)));
+        $buffer->insert(['Jane', '2025']);
+        $records = $buffer->getRecords($header);
+
+        $this->expectException(SyntaxError::class);
+        iterator_to_array($records);
     }
 
     #[Test]
