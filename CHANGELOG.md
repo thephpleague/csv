@@ -2,6 +2,24 @@
 
 All Notable changes to `Csv` will be documented in this file
 
+## [Next](https://github.com/thephpleague/csv/compare/9.31.1..master) - TBD
+
+### Added
+
+- None
+
+### Deprecated
+
+- None
+
+### Fixed
+
+- Allow `HTMLConverter::tr('')` and `HTMLConverter::td('')` to clear previously configured attribute names.
+
+### Remove
+
+- None
+
 ## [9.31.1](https://github.com/thephpleague/csv/compare/9.31.0..9.31.1) - 2026-12-09
 
 ### Added
