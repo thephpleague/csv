@@ -18,6 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 
 use function current;
 use function in_array;
+use function iterator_to_array;
 use function json_encode;
 use function next;
 use function tmpfile;
@@ -79,6 +80,24 @@ final class ResultSetTest extends TabularDataReaderTestCase
 
         self::assertSame(['john', 'jane'], [...$result->fetchColumn('firstname')]);
         self::assertSame(['doe', 'doe'], [...$result->fetchColumn(1)]);
+    }
+
+    public function testFetchColumnPreservesKeysAndSkipsMissingAndNullFields(): void
+    {
+        $result = new ResultSet([2 => [''], 3 => [], 5 => [null], 8 => ['0']]);
+
+        self::assertSame([2 => '', 8 => '0'], iterator_to_array($result->fetchColumn()));
+    }
+
+    public function testFetchPairsPreservesRepeatedKeysAndMissingValues(): void
+    {
+        $result = new ResultSet([['a', '0'], [null, 'skip'], [], ['a'], ['', '']]);
+        $pairs = [];
+        foreach ($result->fetchPairs() as $key => $value) {
+            $pairs[] = [$key, $value];
+        }
+
+        self::assertSame([['a', '0'], ['a', null], ['', '']], $pairs);
     }
 
     public function testFetchPairsWithHeaderAndIndexedRecords(): void
