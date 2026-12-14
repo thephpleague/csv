@@ -164,9 +164,7 @@ class HTMLConverter
             return $this;
         }
 
-        if (!self::filterAttributeNme($record_offset_attribute_name)) {
-            throw new DOMException('The submitted attribute name `'.$record_offset_attribute_name.'` is not valid.');
-        }
+        self::filterAttributeNme($record_offset_attribute_name) || throw new DOMException('The submitted attribute name `'.$record_offset_attribute_name.'` is not valid.');
 
         $clone = clone $this;
         $clone->offset_attr = $record_offset_attribute_name;
@@ -183,9 +181,7 @@ class HTMLConverter
             return $this;
         }
 
-        if (!self::filterAttributeNme($fieldname_attribute_name)) {
-            throw new DOMException('The submitted attribute name `'.$fieldname_attribute_name.'` is not valid.');
-        }
+        self::filterAttributeNme($fieldname_attribute_name) || throw new DOMException('The submitted attribute name `'.$fieldname_attribute_name.'` is not valid.');
 
         $clone = clone $this;
         $clone->column_attr = $fieldname_attribute_name;

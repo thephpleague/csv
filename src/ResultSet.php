@@ -586,7 +586,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
             }
 
             return [];
-        } catch (OutOfBoundsException $exception) {
+        } catch (OutOfBoundsException) {
             return [];
         }
     }
@@ -594,7 +594,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
     /**
      * @param class-string $className
      *
-     * @throws InvalidArgument
+     * @throws InvalidArgument|ReflectionException
      */
     public function nthAsObject(int $nth, string $className, array $header = []): ?object
     {
@@ -620,7 +620,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
     /**
      * @param class-string $className
      *
-     * @throws InvalidArgument
+     * @throws InvalidArgument|ReflectionException
      */
     public function firstAsObject(string $className, array $header = []): ?object
     {
@@ -630,8 +630,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
     /**
      * @param class-string $className
      *
-     * @throws SyntaxError
-     * @throws ReflectionException
+     * @throws SyntaxError|ReflectionException
      */
     public function lastAsObject(string $className, array $header = []): ?object
     {
