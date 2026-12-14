@@ -664,7 +664,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
     protected function yieldColumn(string|int $offset): Generator
     {
         yield from new MapIterator(
-            new CallbackFilterIterator($this->records, fn (array $record): bool => isset($record[$offset])),
+            new CallbackFilterIterator($this->getRecords(), fn (array $record): bool => isset($record[$offset])),
             fn (array $record) => $record[$offset]
         );
     }
@@ -716,7 +716,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
         $value = $this->getColumnIndex($value_index, 'value', __METHOD__);
 
         $iterator = new MapIterator(
-            new CallbackFilterIterator($this->records, fn (array $record): bool => isset($record[$offset])),
+            new CallbackFilterIterator($this->getRecords(), fn (array $record): bool => isset($record[$offset])),
             fn (array $record): array => [$record[$offset], $record[$value] ?? null]
         );
 

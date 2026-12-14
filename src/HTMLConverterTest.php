@@ -142,6 +142,26 @@ final class HTMLConverterTest extends TestCase
         (new HTMLConverter())->table('table-csv-data', 'te st');
     }
 
+    public function testCanClearRecordOffsetAttribute(): void
+    {
+        $converter = (new HTMLConverter())->tr('data-row');
+        $records = [['name' => 'Ada']];
+        $cleared = $converter->tr('');
+
+        self::assertStringContainsString('<tr><td>Ada</td></tr>', $cleared->convert($records));
+        self::assertStringContainsString('<tr data-row="0">', $converter->convert($records));
+    }
+
+    public function testCanClearFieldNameAttribute(): void
+    {
+        $converter = (new HTMLConverter())->td('data-field');
+        $records = [['name' => 'Ada']];
+        $cleared = $converter->td('');
+
+        self::assertStringContainsString('<td>Ada</td>', $cleared->convert($records));
+        self::assertStringContainsString('<td data-field="name">', $converter->convert($records));
+    }
+
     public function testToHTMLWithFormatter(): void
     {
         $csv = Reader::from(__DIR__.'/../test_files/prenoms.csv', 'r')
