@@ -1,0 +1,44 @@
+<?php
+
+/**
+ * League.Csv (https://csv.thephpleague.com)
+ *
+ * (c) Ignace Nyamagana Butera <nyamsprod@gmail.com>
+ *
+ * For the full copyright and license information, please view the LICENSE
+ * file that was distributed with this source code.
+ */
+
+declare(strict_types=1);
+
+namespace League\Csv;
+
+use function assert;
+use function iterator_count;
+
+final class StatementBench
+{
+    private function reader(): Reader
+    {
+        return Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+    }
+
+    public function benchOrderByYearAndCount(): void
+    {
+        $statement = (new Statement())->orderByAsc('annee')->orderByDesc('nombre');
+        $count = iterator_count($statement->process($this->reader()));
+
+        assert(10121 === $count);
+    }
+
+    public function benchFilterByYear(): void
+    {
+        $statement = (new Statement())->andWhere('annee', '=', '2004');
+        $count = iterator_count($statement->process($this->reader()));
+
+        assert(1022 === $count);
+    }
+}

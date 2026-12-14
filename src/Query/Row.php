@@ -18,7 +18,6 @@ use ReflectionException;
 use ReflectionObject;
 use TypeError;
 
-use function array_is_list;
 use function array_key_exists;
 use function array_map;
 use function array_values;
@@ -36,11 +35,11 @@ final readonly class Row
 {
     public static function from(mixed $value): Row
     {
-        return new self(match (true) {
-            is_object($value),
-            is_array($value) => $value,
-            default => throw new TypeError('The value must be an array or an object; received '.get_debug_type($value).'.'),
-        });
+        if (!is_array($value) && !is_object($value)) {
+            throw new TypeError('The value must be an array or an object; received '.get_debug_type($value).'.');
+        }
+
+        return new self($value);
     }
 
     private function __construct(private array|object $row)
@@ -57,7 +56,20 @@ final readonly class Row
      */
     public function value(string|int $key): mixed
     {
-        return $this->select($key)[$key];
+        $row = $this->row;
+        if (is_object($row)) {
+            return self::getObjectPropertyValue($row, $key)[$key];
+        }
+
+        $offset = $key;
+        if (is_int($offset)) {
+            $row = array_values($row);
+            if ($offset < 0) {
+                $offset += count($row);
+            }
+        }
+
+        return array_key_exists($offset, $row) ? $row[$offset] : throw QueryException::dueToUnknownColumn($key, $this->row);
     }
 
     /**
@@ -74,38 +86,28 @@ final readonly class Row
      */
     public function select(string|int ...$key): array
     {
-        return match (true) {
-            is_object($this->row) => self::getObjectPropertyValue($this->row, ...$key),
-            default => self::getArrayEntry($this->row, ...$key),
-        };
-    }
+        $row = $this->row;
+        if (is_object($row)) {
+            return self::getObjectPropertyValue($row, ...$key);
+        }
 
-    /**
-     * @throws QueryException
-     *
-     * @return non-empty-array<array-key, mixed>
-     */
-    private function getArrayEntry(array $row, string|int ...$keys): array
-    {
         $res = [];
-        $arrValues = array_values($row);
-        foreach ($keys as $key) {
-            if (array_key_exists($key, $res)) {
+        $values = null;
+        foreach ($key as $column) {
+            if (array_key_exists($column, $res)) {
                 continue;
             }
-            $offset = $key;
-            $fields = $row;
-            if (is_int($offset)) {
-                if (!array_is_list($row)) {
-                    $fields = $arrValues;
-                }
 
+            $fields = $row;
+            $offset = $column;
+            if (is_int($offset)) {
+                $fields = $values ??= array_values($row);
                 if ($offset < 0) {
                     $offset += count($fields);
                 }
             }
 
-            $res[$key] = array_key_exists($offset, $fields) ? $fields[$offset] : throw QueryException::dueToUnknownColumn($key, $row);
+            $res[$column] = array_key_exists($offset, $fields) ? $fields[$offset] : throw QueryException::dueToUnknownColumn($column, $row);
         }
 
         return [] !== $res ? $res : throw QueryException::dueToMissingColumn();
