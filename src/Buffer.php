@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace League\Csv;
 
+use ArrayIterator;
 use CallbackFilterIterator;
 use Closure;
 use Iterator;
@@ -45,10 +46,10 @@ use function array_map;
 use function array_push;
 use function array_reduce;
 use function array_replace;
+use function array_search;
 use function array_unique;
 use function array_values;
 use function count;
-use function in_array;
 use function is_int;
 use function is_string;
 use function sort;
@@ -402,19 +403,19 @@ final class Buffer implements TabularData
         if (is_int($index)) {
             $index > -1 || throw InvalidArgument::dueToInvalidColumnIndex($index, 'offset', __METHOD__);
             [] === $this->header || array_key_exists($index, $this->header) || throw InvalidArgument::dueToInvalidColumnIndex($index, 'name', __METHOD__);
-
-            $iterator = new MapIterator($this->getRecords(), fn (array $row) => array_values($row));
-            $iterator = new CallbackFilterIterator($iterator, fn (array $row) => array_key_exists($index, $row));
-
-            return new MapIterator($iterator, fn (array $row) => $row[$index]);
+        } else {
+            $offset = array_search($index, $this->header, true);
+            false !== $offset || throw InvalidArgument::dueToInvalidColumnIndex($index, 'name', __METHOD__);
+            $index = $offset;
         }
 
-        [] !== $this->header || throw InvalidArgument::dueToInvalidColumnIndex($index, 'name', __METHOD__);
-        in_array($index, $this->header, true) || throw InvalidArgument::dueToInvalidColumnIndex($index, 'name', __METHOD__);
+        $rows = new ArrayIterator($this->rows);
+        if ([] === $this->header) {
+            // Without a header, skip missing fields but keep explicit nulls.
+            $rows = new CallbackFilterIterator($rows, static fn (array $row): bool => array_key_exists($index, $row));
+        }
 
-        $iterator = new CallbackFilterIterator($this->getRecords(), fn (array $row) => array_key_exists($index, $row));
-
-        return new MapIterator($iterator, fn (array $row) => $row[$index]);
+        return new MapIterator($rows, static fn (array $row) => $row[$index] ?? null);
     }
 
     /**

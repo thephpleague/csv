@@ -18,9 +18,26 @@ use SplFileObject;
 
 use function assert;
 use function dirname;
+use function is_string;
 
 final class BufferBench
 {
+    public function benchFetchColumnByName(): void
+    {
+        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+
+        $total = 0;
+        foreach (Buffer::from($reader)->fetchColumn('nombre') as $count) {
+            assert(is_string($count));
+            $total += (int) $count;
+        }
+
+        assert(279991 === $total);
+    }
+
     #[Bench\OutputTimeUnit('seconds')]
     #[Bench\Assert('mode(variant.mem.peak) < 4700000'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchLoadingRecordsUsingFromSplFileObject(): void
