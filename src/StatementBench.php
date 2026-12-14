@@ -15,6 +15,7 @@ namespace League\Csv;
 
 use function assert;
 use function iterator_count;
+use function str_repeat;
 
 final class StatementBench
 {
@@ -40,5 +41,16 @@ final class StatementBench
         $count = iterator_count($statement->process($this->reader()));
 
         assert(1022 === $count);
+    }
+
+    public function benchCompareStockToMinimum(): void
+    {
+        $reader = Reader::fromString("stock,min\n".str_repeat("4,10\n12,8\n10,10\n", 5000))
+            ->setEscape('')
+            ->setHeaderOffset(0);
+        $statement = (new Statement())->andWhereColumn('stock', '<', 'min');
+        $count = iterator_count($statement->process($reader));
+
+        assert(5000 === $count);
     }
 }
