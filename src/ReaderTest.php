@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace League\Csv;
 
+use CallbackFilterIterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Group;
@@ -23,6 +24,8 @@ use function count;
 use function fclose;
 use function fopen;
 use function fputcsv;
+use function is_array;
+use function iterator_to_array;
 use function json_encode;
 use function tmpfile;
 use function unlink;
@@ -595,6 +598,23 @@ CSV;
         self::assertSame($this->expected, array_values([...$calculated]));
     }
 
+    public function testRecordsApplyFormattersAddedAfterCreatingTheIteratorInOrder(): void
+    {
+        $reader = Reader::fromString("a\nb");
+        $records = $reader->getRecords();
+        $reader->addFormatter(fn (array $record): array => ['value' => $record[0]]);
+        $reader->addFormatter(fn (array $record): array => [$record['value'], $record['value']]);
+
+        self::assertSame([['a', 'a'], ['b', 'b']], iterator_to_array($records));
+    }
+
+    public function testHeaderFilteringPreservesCustomInnerIterator(): void
+    {
+        $reader = FilteredReader::fromString("id\nskip\nkeep");
+
+        self::assertSame([2 => ['id' => 'keep']], iterator_to_array($reader->setHeaderOffset(0)));
+    }
+
     public function testReaderFormatterUsesOffset(): void
     {
         $csv = <<<CSV
@@ -699,5 +719,13 @@ CSV;
         $csv->setHeaderOffset(0);
 
         self::assertSame(['a,b', 'c'], $csv->getHeader());
+    }
+}
+
+final class FilteredReader extends Reader
+{
+    protected function getInnerIterator(): CallbackFilterIterator
+    {
+        return new CallbackFilterIterator($this->getSeekableIterator(), fn ($record): bool => is_array($record) && ['skip'] !== $record);
     }
 }

@@ -28,7 +28,6 @@ use SeekableIterator;
 use SplFileObject;
 
 use function array_filter;
-use function array_reduce;
 use function array_unique;
 use function array_values;
 use function count;
@@ -591,8 +590,18 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
      */
     protected function prepareRecords(): Iterator
     {
-        $records = $this->getInnerIterator();
-        if (null !== $this->header_offset) {
+        if (null === $this->header_offset) {
+            $records = $this->getInnerIterator();
+        } elseif (self::class === static::class) {
+            $records = new CallbackFilterIterator(
+                $this->getSeekableIterator(),
+                fn ($record, int $offset): bool => $offset !== $this->header_offset
+                    && is_array($record)
+                    && ($this->is_empty_records_included || [null] !== $record)
+            );
+        } else {
+            // Subclasses may customize which records the inner iterator accepts.
+            $records = $this->getInnerIterator();
             $records = new CallbackFilterIterator($records, fn (array $record, int $offset): bool => $offset !== $this->header_offset);
         }
 
@@ -641,23 +650,21 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
 
     protected function combineHeader(Iterator $iterator, array $header): Iterator
     {
-        $formatter = fn (array $record): array => array_reduce(
-            $this->formatters,
-            fn (array $record, Closure $formatter): array => $formatter($record),
-            $record
-        );
-
-        return match ([]) {
-            $header => new MapIterator($iterator, $formatter(...)),
-            default => new MapIterator($iterator, function (array $record) use ($header, $formatter): array {
+        return new MapIterator($iterator, function (array $record) use ($header): array {
+            if ([] !== $header) {
                 $assocRecord = [];
                 foreach ($header as $offset => $headerName) {
                     $assocRecord[$headerName] = $record[$offset] ?? null;
                 }
+                $record = $assocRecord;
+            }
 
-                return $formatter($assocRecord);
-            }),
-        };
+            foreach ($this->formatters as $formatter) {
+                $record = $formatter($record);
+            }
+
+            return $record;
+        });
     }
 
     /**

@@ -8,6 +8,10 @@ All Notable changes to `Csv` will be documented in this file
 
 - None
 
+### Changed
+
+- Reduced per-record processing overhead in `Reader`, especially when a header offset is set.
+
 ### Deprecated
 
 - None
