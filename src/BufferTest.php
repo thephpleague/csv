@@ -254,6 +254,41 @@ final class BufferTest extends TestCase
     }
 
     #[Test]
+    public function it_accepts_reordered_numeric_names_and_null_values(): void
+    {
+        $buffer = new Buffer(['name', '01', '2025']);
+        $buffer->insert([2025 => null, '01' => 'code', 'name' => 'Jane']);
+
+        self::assertSame(['name' => 'Jane', '01' => 'code', 2025 => null], $buffer->first());
+    }
+
+    #[Test]
+    public function it_rejects_an_entire_batch_if_a_record_has_an_unexpected_key(): void
+    {
+        $buffer = new Buffer(['name', '01']);
+        $buffer->insert(['Jane', 'A']);
+
+        $this->expectException(CannotInsertRecord::class);
+        try {
+            $buffer->insert(['name' => 'John', '01' => 'B'], ['name' => 'Ada', 1 => 'C']);
+        } finally {
+            self::assertSame([['name' => 'Jane', '01' => 'A']], [...$buffer->getRecords()]);
+        }
+    }
+
+    #[Test]
+    public function it_applies_formatters_in_order_before_validation(): void
+    {
+        $buffer = new Buffer(['name']);
+        $buffer->addFormatter(fn (array $row): array => ['name' => 'Jane']);
+        $buffer->addFormatter(fn (array $row): array => ['name' => 'Jane' === $row['name'] ? 'JANE' : '']);
+        $buffer->addValidator(fn (array $row): bool => 'JANE' === $row['name'], 'ordered');
+
+        self::assertSame(1, $buffer->insert(['name' => '']));
+        self::assertSame(['name' => 'JANE'], $buffer->first());
+    }
+
+    #[Test]
     public function it_can_be_filled_by_inserting_new_record_on_buffer_without_header(): void
     {
         $buffer = new Buffer();
