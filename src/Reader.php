@@ -28,7 +28,6 @@ use SeekableIterator;
 use SplFileObject;
 
 use function array_filter;
-use function array_reduce;
 use function array_unique;
 use function array_values;
 use function count;
@@ -354,7 +353,13 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
      */
     public function each(callable $callback): bool
     {
-        return ResultSet::from($this)->each($callback);
+        foreach ($this->mapRecords() as $offset => $record) {
+            if (false === $callback($record, $offset)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -362,7 +367,13 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
      */
     public function exists(callable $callback): bool
     {
-        return ResultSet::from($this)->exists($callback);
+        foreach ($this->mapRecords() as $offset => $record) {
+            if (true === $callback($record, $offset)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -375,7 +386,11 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
      */
     public function reduce(callable $callback, mixed $initial = null): mixed
     {
-        return ResultSet::from($this)->reduce($callback, $initial);
+        foreach ($this->mapRecords() as $offset => $record) {
+            $initial = $callback($initial, $record, $offset);
+        }
+
+        return $initial;
     }
 
     /**
@@ -641,23 +656,47 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
 
     protected function combineHeader(Iterator $iterator, array $header): Iterator
     {
-        $formatter = fn (array $record): array => array_reduce(
-            $this->formatters,
-            fn (array $record, Closure $formatter): array => $formatter($record),
-            $record
-        );
+        return $this->mapRecords($iterator, $header);
+    }
 
-        return match ([]) {
-            $header => new MapIterator($iterator, $formatter(...)),
-            default => new MapIterator($iterator, function (array $record) use ($header, $formatter): array {
-                $assocRecord = [];
-                foreach ($header as $offset => $headerName) {
-                    $assocRecord[$headerName] = $record[$offset] ?? null;
+    /** @return Iterator<array-key, array> */
+    private function mapRecords(?Iterator $iterator = null, array $header = []): Iterator
+    {
+        // Callback methods need the original header even if a formatter changes the keys.
+        $restoreHeader = null === $iterator;
+        if ($restoreHeader) {
+            if (self::class !== static::class) {
+                return ResultSet::from($this)->getRecords();
+            }
+
+            $iterator = $this->prepareRecords();
+            $header = $this->prepareHeader();
+        }
+
+        return new MapIterator($iterator, function (array $record) use ($header, $restoreHeader): array {
+            if ([] !== $header) {
+                $mapped = [];
+                foreach ($header as $offset => $name) {
+                    $mapped[$name] = $record[$offset] ?? null;
+                }
+                $record = $mapped;
+            }
+
+            foreach ($this->formatters as $formatter) {
+                $record = $formatter($record);
+            }
+
+            if ($restoreHeader && [] !== $header && [] !== $this->formatters) {
+                $values = array_values($record);
+                foreach ($header as $offset => $name) {
+                    $mapped[$name] = $values[$offset] ?? null;
                 }
 
-                return $formatter($assocRecord);
-            }),
-        };
+                return $mapped;
+            }
+
+            return $record;
+        });
     }
 
     /**

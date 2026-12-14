@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace League\Csv;
 
+use ArrayIterator;
+use Iterator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\Attributes\Group;
@@ -588,6 +590,52 @@ CSV;
         self::assertSame(array_reverse($this->expected), array_values([...$calculated]));
     }
 
+    public function testEachPreservesOffsetsAndAppliesFormattersAddedDuringIteration(): void
+    {
+        $reader = Reader::fromString("id,name\n1,Jane\n\n2,John\n3,Ada")->setHeaderOffset(0);
+        $seen = [];
+        $completed = $reader->each(function (array $record, int|string $offset = 0) use ($reader, &$seen): bool {
+            $seen[$offset] = $record;
+            if (1 === $offset) {
+                $reader->addFormatter(fn (array $row): array => ['alias' => $row['name']]);
+            }
+
+            return 3 !== $offset;
+        });
+
+        self::assertFalse($completed);
+        self::assertSame([
+            1 => ['id' => '1', 'name' => 'Jane'],
+            3 => ['id' => 'John', 'name' => null],
+        ], $seen);
+    }
+
+    public function testExistsStopsAtTheFirstMatchWithEmptyRecordsIncluded(): void
+    {
+        $reader = Reader::fromString("id\n1\n\n2")->setHeaderOffset(0)->includeEmptyRecords();
+        $seen = [];
+        $found = $reader->exists(function (array $record, int|string $offset = 0) use (&$seen): bool {
+            $seen[] = $offset;
+
+            return null === $record['id'];
+        });
+
+        self::assertTrue($found);
+        self::assertSame([1, 2], $seen);
+    }
+
+    public function testReduceUsesOverriddenRecords(): void
+    {
+        $reader = CallbackReader::fromString("id\n1")->setHeaderOffset(0);
+        $result = $reader->reduce(function (?array $carry, array $row, int|string $offset = 0): array {
+            $carry[$offset] = $row;
+
+            return $carry;
+        }, []);
+
+        self::assertSame([7 => ['id' => 'custom']], $result);
+    }
+
     public function testOrderByWithEquity(): void
     {
         $calculated = $this->csv->sorted(fn (array $rowA, array $rowB): int => strlen((string) $rowA[0]) <=> strlen((string) $rowB[0]));  /* @phpstan-ignore-line */
@@ -699,5 +747,13 @@ CSV;
         $csv->setHeaderOffset(0);
 
         self::assertSame(['a,b', 'c'], $csv->getHeader());
+    }
+}
+
+final class CallbackReader extends Reader
+{
+    public function getRecords(array $header = []): Iterator
+    {
+        return new ArrayIterator([7 => ['custom']]);
     }
 }
