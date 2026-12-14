@@ -14,7 +14,6 @@ declare(strict_types=1);
 namespace League\Csv;
 
 use ArrayIterator;
-use CallbackFilterIterator;
 use Closure;
 use Deprecated;
 use Generator;
@@ -662,10 +661,11 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
     protected function yieldColumn(string|int $offset): Generator
     {
-        yield from new MapIterator(
-            new CallbackFilterIterator($this->getRecords(), fn (array $record): bool => isset($record[$offset])),
-            fn (array $record) => $record[$offset]
-        );
+        foreach ($this->getRecords() as $key => $record) {
+            if (isset($record[$offset])) {
+                yield $key => $record[$offset];
+            }
+        }
     }
 
     /**
@@ -714,14 +714,10 @@ class ResultSet implements TabularDataReader, JsonSerializable
         $offset = $this->getColumnIndex($offset_index, 'offset', __METHOD__);
         $value = $this->getColumnIndex($value_index, 'value', __METHOD__);
 
-        $iterator = new MapIterator(
-            new CallbackFilterIterator($this->getRecords(), fn (array $record): bool => isset($record[$offset])),
-            fn (array $record): array => [$record[$offset], $record[$value] ?? null]
-        );
-
-        /** @var array{0:int|string, 1:string|null} $pair */
-        foreach ($iterator as $pair) {
-            yield $pair[0] => $pair[1];
+        foreach ($this->getRecords() as $record) {
+            if (isset($record[$offset])) {
+                yield $record[$offset] => $record[$value] ?? null;
+            }
         }
     }
 
