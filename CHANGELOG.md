@@ -8,6 +8,10 @@ All Notable changes to `Csv` will be documented in this file
 
 - None
 
+### Improved
+
+- Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
+
 ### Deprecated
 
 - None
