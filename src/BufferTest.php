@@ -606,7 +606,7 @@ SQL;
             ['name' => 'jane', '2024' => '3', '2025' => '4'],
             ['name' => 'jack', '2024' => '5', '2025' => '6'],
         ], [...$buffer->getRecords()]);
-    }          
+    }
 
     #[Test]
     public function it_can_update_the_buffer_using_the_field_offsets_on_a_buffer_with_header(): void
@@ -664,6 +664,29 @@ SQL;
 
         self::assertSame(3, $buffer->delete(fn (array $record, int $offset): bool => 0 === $offset % 2));
         self::assertSame(3, $buffer->recordCount());
+    }
+
+    #[Test]
+    public function it_skips_missing_fields_but_keeps_nulls_without_a_header(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert(['a'], ['b', null], ['c', ''], ['d', 0]);
+
+        self::assertSame([1 => null, 2 => '', 3 => 0], iterator_to_array($buffer->fetchColumn(1)));
+    }
+
+    #[Test]
+    public function it_preserves_offsets_and_missing_fields_when_fetching_a_numeric_column_name(): void
+    {
+        $reader = Reader::fromString("id,2025\na,1\nb\nc,0")->setHeaderOffset(0);
+        $buffer = Buffer::from($reader);
+        $buffer->delete(fn (array $row): bool => 'a' === $row['id']);
+        $column = $buffer->fetchColumn('2025');
+        $expected = [2 => null, 3 => '0'];
+
+        self::assertSame($expected, iterator_to_array($column));
+        self::assertSame($expected, iterator_to_array($column));
+        self::assertSame($expected, iterator_to_array($buffer->fetchColumn(1)));
     }
 
     #[Test]

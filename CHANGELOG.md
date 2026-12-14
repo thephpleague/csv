@@ -10,6 +10,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Improved
 
+- `Buffer::fetchColumn()` reads the requested field directly from stored rows.
 - Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
 
 ### Deprecated
