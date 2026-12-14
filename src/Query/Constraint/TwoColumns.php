@@ -80,16 +80,19 @@ final readonly class TwoColumns implements Predicate
      */
     public function __invoke(mixed $value, int|string $key): bool
     {
-        $val = match (true) {
-            is_array($this->second) => array_values(Row::from($value)->select(...$this->second)),
-            default => Row::from($value)->value($this->second),
-        };
+        $row = Row::from($value);
+        $reference = is_array($this->second)
+            ? array_values($row->select(...$this->second))
+            : $row->value($this->second);
 
         if ($this->operator instanceof Closure) {
-            return ($this->operator)(Row::from($value)->value($this->first), $val);
+            return ($this->operator)($row->value($this->first), $reference);
         }
 
-        return Column::filterOn($this->first, $this->operator, $val)($value, $key);
+        // Reject an invalid reference before accessing the first column, as Column::filterOn() does.
+        $this->operator->accept($reference);
+
+        return $this->operator->compare($row->value($this->first), $reference);
     }
 
     public function filter(iterable $value): Iterator

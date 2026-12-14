@@ -11,6 +11,7 @@ All Notable changes to `Csv` will be documented in this file
 ### Improved
 
 - Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
+- Reduced per-row allocations when comparing columns with `Statement::andWhereColumn()` and related methods.
 
 ### Deprecated
 
