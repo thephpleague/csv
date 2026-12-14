@@ -28,6 +28,41 @@ use Traversable;
 
 final class DenormalizerTest extends TestCase
 {
+    public function testTrimmingPrecedesEmptyStringConversionAndCasting(): void
+    {
+        $class = new class () {
+            #[MapCell(options: ['default' => 'unknown'], convertEmptyStringToNull: true, trimFieldValueBeforeCasting: true)]
+            public ?string $name;
+            public int $quantity;
+
+            #[MapCell(column: 'count', trimFieldValueBeforeCasting: true)]
+            public function setQuantity(int $count): void
+            {
+                $this->quantity = $count;
+            }
+        };
+
+        $reader = Reader::fromString("name,count\n \t , 0 ")->setHeaderOffset(0);
+        [$item] = [...$reader->getRecordsAsObject($class::class)];
+
+        self::assertSame('unknown', $item->name);
+        self::assertSame(0, $item->quantity);
+    }
+
+    public function testMissingNullableFieldStillFails(): void
+    {
+        $class = new class () {
+            public ?string $name;
+        };
+        $denormalizer = new Denormalizer($class::class, ['name']);
+
+        $item = $denormalizer->denormalize([null]);
+        self::assertInstanceOf($class::class, $item);
+        self::assertNull($item->name);
+        $this->expectException(TypeCastingFailed::class);
+        $denormalizer->denormalize([]);
+    }
+
     public function testItConvertsAnIterableListOfRecords(): void
     {
         $records = [

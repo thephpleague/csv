@@ -22,6 +22,19 @@ use Traversable;
 
 final class CastToStringTest extends TestCase
 {
+    public function testNullOnlyPropertyRejectsStringDefault(): void
+    {
+        $class = new class () {
+            public null $value;
+        };
+        $cast = new CastToString(new ReflectionProperty($class::class, 'value'));
+        self::assertNull($cast->toVariable(null));
+
+        $cast->setOptions(default: 'fallback');
+        $this->expectException(TypeCastingFailed::class);
+        $cast->toVariable(null);
+    }
+
     public function testItFailsWithNonSupportedType(): void
     {
         $this->expectException(MappingFailed::class);

@@ -10,6 +10,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Improved
 
+- Reduced field casting overhead when mapping CSV records to objects with `Reader::getRecordsAsObject()`.
 - Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
 
 ### Deprecated

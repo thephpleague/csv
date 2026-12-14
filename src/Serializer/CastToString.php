@@ -49,20 +49,23 @@ final class CastToString implements TypeCasting
      */
     public function toVariable(mixed $value): ?string
     {
-        $returnedValue = match (true) {
-            is_string($value) => $value,
-            $this->isNullable => $this->default,
-            default => throw TypeCastingFailed::dueToNotNullableType($this->type->value, info: $this->variableName),
-        };
+        if (is_string($value)) {
+            $result = $value;
+        } elseif ($this->isNullable) {
+            $result = $this->default;
+        } else {
+            throw TypeCastingFailed::dueToNotNullableType($this->type->value, info: $this->variableName);
+        }
 
-        return match (true) {
-            Type::Null->equals($this->type) && null !== $returnedValue => throw TypeCastingFailed::dueToInvalidValue(match (true) {
+        if (Type::Null === $this->type && null !== $result) {
+            throw TypeCastingFailed::dueToInvalidValue(match (true) {
                 null === $value => 'null',
                 '' === $value => 'empty string',
                 default => $value,
-            }, $this->type->value, info: $this->variableName),
-            default => $returnedValue,
-        };
+            }, $this->type->value, info: $this->variableName);
+        }
+
+        return $result;
     }
 
     /**
