@@ -15,6 +15,8 @@ All Notable changes to `Csv` will be documented in this file
 ### Fixed
 
 - `Buffer::update` updates the fields by offset when the buffer has a header, and no longer sets the fields missing from a list to `null`.
+- `ResultSet::fetchColumn()` and `ResultSet::fetchPairs()` now apply the header to indexed rows.
+- Allow `HTMLConverter::tr('')` and `HTMLConverter::td('')` to clear previously configured attribute names.
 
 ### Remove
 

@@ -73,6 +73,21 @@ final class ResultSetTest extends TabularDataReaderTestCase
         ], ['date', 'temperature', 'place']);
     }
 
+    public function testFetchColumnWithHeaderAndIndexedRecords(): void
+    {
+        $result = new ResultSet($this->expected, ['firstname', 'lastname', 'email']);
+
+        self::assertSame(['john', 'jane'], [...$result->fetchColumn('firstname')]);
+        self::assertSame(['doe', 'doe'], [...$result->fetchColumn(1)]);
+    }
+
+    public function testFetchPairsWithHeaderAndIndexedRecords(): void
+    {
+        $result = new ResultSet($this->expected, ['firstname', 'lastname', 'email']);
+
+        self::assertSame(['john' => 'doe', 'jane' => 'doe'], [...$result->fetchPairs('firstname', 1)]);
+    }
+
     public function testFilter(): void
     {
         $func2 = fn (array $row): bool => !in_array('john', $row, true);
