@@ -34,6 +34,7 @@ use RuntimeException;
 use SQLite3Result;
 use Throwable;
 
+use function array_diff_key;
 use function array_filter;
 use function array_flip;
 use function array_key_exists;
@@ -46,8 +47,6 @@ use function count;
 use function is_int;
 use function is_string;
 use function iterator_count;
-
-use const ARRAY_FILTER_USE_KEY;
 
 /**
  * Represents the result set of a {@link Reader} processed by a {@link Statement}.
@@ -349,17 +348,10 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
         /** @var array<string> $header */
         $header = array_reduce($columns, $selectColumn, []);
-        $callback = function (array $record) use ($header): array {
-            $element = [];
-            $row = array_values($record);
-            foreach ($header as $offset => $headerName) {
-                $element[$headerName] = $row[$offset] ?? null;
-            }
+        // Subclasses may customize the records returned by getIterator().
+        $records = self::class === static::class ? $this->records : $this;
 
-            return $element;
-        };
-
-        return new self(new MapIterator($this, $callback), $hasHeader ? $header : []);
+        return new self(self::mapColumns($records, $header), $hasHeader ? $header : []);
     }
 
     public function selectAllExcept(string|int ...$columns): TabularDataReader
@@ -403,6 +395,11 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
         /** @var array<int> $columnsToSkip */
         $columnsToSkip = array_reduce($columns, $selectColumnsToSkip, []);
+        $newHeader = array_diff_key($recordsHeader, $columnsToSkip);
+        if ([] !== $newHeader && self::class === static::class) {
+            return new self($this->combineHeader($newHeader), $newHeader);
+        }
+
         $callback = function (array $record) use ($columnsToSkip): array {
             $element = [];
             $index = 0;
@@ -415,17 +412,6 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
             return $element;
         };
-
-        $newHeader = [];
-        if ($hasHeader) {
-            $newHeader = array_values(
-                array_filter(
-                    $recordsHeader,
-                    fn (string|int $key) => !array_key_exists($key, $columnsToSkip),
-                    ARRAY_FILTER_USE_KEY
-                )
-            );
-        }
 
         return new self(new MapIterator($this, $callback), $newHeader);
     }
@@ -532,18 +518,23 @@ class ResultSet implements TabularDataReader, JsonSerializable
      */
     protected function combineHeader(array $header): Iterator
     {
-        return match (true) {
-            [] === $header => $this->records,
-            default => new MapIterator($this->records, function (array $record) use ($header): array {
-                $assocRecord = [];
-                $row = array_values($record);
-                foreach ($header as $offset => $headerName) {
-                    $assocRecord[$headerName] = $row[$offset] ?? null;
-                }
+        return [] === $header ? $this->records : self::mapColumns($this->records, $header);
+    }
 
-                return $assocRecord;
-            }),
-        };
+    /**
+     * @param array<array-key, string|int> $header
+     */
+    private static function mapColumns(Iterator|self $records, array $header): MapIterator
+    {
+        return new MapIterator($records, static function (array $record) use ($header): array {
+            $assocRecord = [];
+            $row = array_values($record);
+            foreach ($header as $offset => $headerName) {
+                $assocRecord[$headerName] = $row[$offset] ?? null;
+            }
+
+            return $assocRecord;
+        });
     }
 
     public function count(): int
