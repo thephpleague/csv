@@ -95,4 +95,19 @@ final class BufferBench
         assert(50_000 === $buffer->recordCount());
     }
 
+    public function benchReadWithCustomHeader(): void
+    {
+        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+        $records = Buffer::from($reader)->getRecords([1 => 'count', 0 => 'name']);
+        $total = 0;
+        foreach ($records as $record) {
+            assert(is_string($record['count']));
+            $total += (int) $record['count'];
+        }
+
+        assert(279991 === $total);
+    }
 }
