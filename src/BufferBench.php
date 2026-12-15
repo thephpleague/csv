@@ -30,6 +30,20 @@ final class BufferBench
         Buffer::from(Reader::from(new SplFileObject($path)));
     }
 
+    public function benchUpdateAndDeleteRecords(): void
+    {
+        $reader = Reader::fromPath(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+        $buffer = Buffer::from($reader);
+        $deleted = $buffer->delete(fn (array $row): bool => '2004' === $row['annee']);
+        $updated = $buffer->update(fn (array $row): bool => '2006' === $row['annee'], ['annee' => '2005']);
+
+        assert(1022 === $deleted);
+        assert(1078 === $updated);
+    }
+
     #[Bench\OutputTimeUnit('seconds')]
     #[Bench\Assert('mode(variant.mem.peak) < 4700000'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchLoadingRecordsUsingFromStreamResource(): void

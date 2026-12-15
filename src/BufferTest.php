@@ -606,7 +606,7 @@ SQL;
             ['name' => 'jane', '2024' => '3', '2025' => '4'],
             ['name' => 'jack', '2024' => '5', '2025' => '6'],
         ], [...$buffer->getRecords()]);
-    }          
+    }
 
     #[Test]
     public function it_can_update_the_buffer_using_the_field_offsets_on_a_buffer_with_header(): void
@@ -647,6 +647,55 @@ SQL;
         $this->expectException(CannotInsertRecord::class);
 
         $buffer->update(Offset::filterOn('=', 0), [3 => 'bujumbura']);
+    }
+
+    #[Test]
+    public function it_updates_matching_records_at_their_original_offsets(): void
+    {
+        $buffer = new Buffer(['id', 'status']);
+        $buffer->insert([10, 'new'], [20, 'new'], [30, 'new']);
+        $buffer->delete(Offset::filterOn('=', 1));
+        $buffer->addFormatter(fn (array $row): array => ['id' => $row['id'], 'status' => strtoupper($row['status'])]);
+
+        $count = $buffer->update(fn (array $row, int $offset): bool => 2 === $offset && 30 === $row['id'], ['status' => 'paid']);
+
+        self::assertSame(1, $count);
+        self::assertSame([
+            0 => ['id' => 10, 'status' => 'new'],
+            2 => ['id' => 30, 'status' => 'PAID'],
+        ], iterator_to_array($buffer->getRecords()));
+    }
+
+    #[Test]
+    public function it_keeps_completed_updates_when_a_later_record_fails_validation(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert([1, 'new'], [2, 'new'], [3, 'new']);
+        $buffer->addValidator(fn (array $row): bool => 2 !== $row[0], 'id');
+
+        $this->expectException(CannotInsertRecord::class);
+        try {
+            $buffer->update(fn (array $row): bool => true, [1 => 'paid']);
+        } finally {
+            self::assertSame([[1, 'paid'], [2, 'new'], [3, 'new']], iterator_to_array($buffer->getRecords()));
+        }
+    }
+
+    #[Test]
+    public function it_does_not_visit_rows_appended_during_deletion(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert([1], [2]);
+        $count = $buffer->delete(function (array $row) use ($buffer): bool {
+            if (1 === $row[0]) {
+                $buffer->insert([3]);
+            }
+
+            return true;
+        });
+
+        self::assertSame(2, $count);
+        self::assertSame([2 => [3]], iterator_to_array($buffer->getRecords()));
     }
 
     #[Test]

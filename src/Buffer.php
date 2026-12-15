@@ -460,20 +460,20 @@ final class Buffer implements TabularData
     public function update(Predicate|Closure|callable $where, array $record): int
     {
         $record = $this->filterUpdateRecord($record);
-        $updateRecord = function (array $row) use ($record): array {
-            foreach ($record as $index => $value) {
-                $row[$index] = $value;
+        $predicate = $this->filterPredicate($where);
+        $affectedRecords = 0;
+        foreach ($this->rows as $offset => $row) {
+            $current = $this->rowToRecord($row, $this->header);
+            if (!$predicate($current, $offset)) {
+                continue;
             }
 
-            return $this->validateRecord($row);
-        };
+            foreach ($record as $index => $value) {
+                $current[$index] = $value;
+            }
 
-        $affectedRecords = 0;
-        /** @var Iterator<int, array> $iterator */
-        $iterator = new MapIterator(new CallbackFilterIterator($this->getRecords(), $this->filterPredicate($where)), $updateRecord);
-        foreach ($iterator as $offset => $row) {
-            $this->rows[$offset] = $row;
-            $affectedRecords++;
+            $this->rows[$offset] = $this->validateRecord($current);
+            ++$affectedRecords;
         }
 
         return $affectedRecords;
@@ -484,10 +484,15 @@ final class Buffer implements TabularData
      */
     public function delete(Predicate|Closure|callable $where): int
     {
+        $predicate = $this->filterPredicate($where);
         $affectedRecords = 0;
-        foreach (new CallbackFilterIterator($this->getRecords(), $this->filterPredicate($where)) as $offset => $row) {
+        foreach ($this->rows as $offset => $row) {
+            if (!$predicate($this->rowToRecord($row, $this->header), $offset)) {
+                continue;
+            }
+
             unset($this->rows[$offset]);
-            $affectedRecords++;
+            ++$affectedRecords;
         }
 
         return $affectedRecords;
