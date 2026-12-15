@@ -606,7 +606,7 @@ SQL;
             ['name' => 'jane', '2024' => '3', '2025' => '4'],
             ['name' => 'jack', '2024' => '5', '2025' => '6'],
         ], [...$buffer->getRecords()]);
-    }          
+    }
 
     #[Test]
     public function it_can_update_the_buffer_using_the_field_offsets_on_a_buffer_with_header(): void
@@ -721,6 +721,40 @@ SQL;
             ['2011-01-01', '2011-01-02', '2011-01-03', '2011-01-01', '2011-01-02', '2011-01-03'],
             iterator_to_array($buffer->fetchColumn())
         );
+    }
+
+    #[Test]
+    public function it_reduces_named_records_with_their_original_offsets(): void
+    {
+        $buffer = new Buffer(['amount']);
+        $buffer->insert([10], [20], [30]);
+        $buffer->delete(Offset::filterOn('=', 1));
+
+        $result = $buffer->reduce(static function (?array $amounts, array $row, int|string $offset = -1): array {
+            $amounts[$offset] = $row['amount'];
+
+            return $amounts;
+        });
+
+        self::assertSame([0 => 10, 2 => 30], $result);
+    }
+
+    #[Test]
+    public function it_reduces_only_rows_present_at_the_start_of_the_call(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert([10], [20]);
+
+        $total = $buffer->reduce(static function (?int $sum, array $row, int|string $offset = -1) use ($buffer): int {
+            if (0 === $offset) {
+                $buffer->insert([30]);
+            }
+
+            return ($sum ?? 0) + $row[0];
+        }, 5);
+
+        self::assertSame(35, $total);
+        self::assertSame(3, $buffer->recordCount());
     }
 
     #[Test]

@@ -218,7 +218,8 @@ final class Buffer implements TabularData
      */
     public function reduce(callable $callback, mixed $initial = null): mixed
     {
-        foreach ($this->getRecords() as $offset => $record) {
+        foreach ($this->rows as $offset => $row) {
+            $record = $this->rowToRecord($row, $this->header);
             $initial = $callback($initial, $record, $offset);
         }
 
