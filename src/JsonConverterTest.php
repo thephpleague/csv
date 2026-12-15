@@ -317,6 +317,34 @@ final class JsonConverterTest extends TestCase
     }
 
     #[Test]
+    public function it_preserves_ndjson_lines_across_chunk_boundaries(): void
+    {
+        $records = [
+            4 => ['id' => 1, 'name' => "a\nb"],
+            7 => ['id' => 2, 'name' => null],
+            9 => ['id' => 3, 'name' => 'c'],
+        ];
+        $lines = '[1,"a\nb"]'."\n".'[2,null]'."\n".'[3,"c"]'."\n";
+
+        foreach ([1, 2, 500] as $size) {
+            $converter = new JsonConverter(chunkSize: $size, format: JsonFormat::NdJsonHeaderLess);
+            self::assertSame($lines, $converter->encode($records));
+            self::assertSame(
+                '["id","name"]'."\n".$lines,
+                $converter->format(JsonFormat::NdJsonHeader)->encode($records, ['id', 'name'])
+            );
+        }
+    }
+
+    #[Test]
+    public function it_emits_only_the_header_for_an_empty_ndjson_list(): void
+    {
+        $converter = new JsonConverter(format: JsonFormat::NdJsonHeader);
+        self::assertSame('["id"]'."\n", $converter->encode([], ['id']));
+        self::assertSame('', $converter->format(JsonFormat::NdJsonHeaderLess)->encode([]));
+    }
+
+    #[Test]
     public function it_can_force_generate_ldjson_with_list_headers(): void
     {
         $csv = Reader::from(__DIR__.'/../test_files/prenoms.csv')

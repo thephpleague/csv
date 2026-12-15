@@ -27,7 +27,6 @@ use SplFileObject;
 use TypeError;
 
 use function array_filter;
-use function array_map;
 use function array_reduce;
 use function array_values;
 use function get_defined_constants;
@@ -193,7 +192,14 @@ final class JsonConverter
         $this->separator = $separator;
         $this->jsonEncodeChunk = match ($this->format) {
             JsonFormat::Standard => fn (array $chunk): string => ($prettyPrintFormatter)(substr(json_encode(($chunkFormatter)($chunk), $flags, $this->depth), /* @phpstan-ignore-line */ 1, -1)),
-            default => fn (array $chunk): string => implode($this->separator, array_map(fn ($value) => json_encode(($chunkFormatter)($value), $flags, $this->depth), $chunk)),
+            default => function (array $chunk) use ($flags): string {
+                $lines = [];
+                foreach ($chunk as $value) {
+                    $lines[] = json_encode($value, $flags, $this->depth);
+                }
+
+                return implode($this->separator, $lines);
+            },
         };
     }
 
@@ -513,7 +519,7 @@ final class JsonConverter
         };
 
         if (in_array($this->format, [JsonFormat::NdJsonHeader, JsonFormat::NdJsonHeaderLess], true)) {
-            $iterator = self::getList($iterator, $header, $this->format)();
+            $iterator = self::getList($iterator, $header, $this->format);
         }
 
         $iterator->rewind();
@@ -556,25 +562,22 @@ final class JsonConverter
     }
 
     /**
+     * @param Iterator<array-key, array> $data
      * @param array<string> $header
      *
      * @throws InvalidArgument
-     *
-     * @return Closure(): Generator
      */
-    private static function getList(Iterator $data, array $header, JsonFormat $format): Closure
+    private static function getList(Iterator $data, array $header, JsonFormat $format): Generator
     {
-        if (JsonFormat::NdJsonHeaderLess === $format) {
-            return fn () => yield from new MapIterator($data, fn (array $record): array => array_values($record));
+        if (JsonFormat::NdJsonHeader === $format) {
+            [] !== $header || throw new InvalidArgument('A non empty header must be provided when using `JsonFormat::NdJsonHeader`.');
+
+            yield $header;
         }
 
-        [] !== $header || throw new InvalidArgument('A non empty header must be provided when using `JsonFormat::NdJsonHeader`.');
-
-        return function () use ($header, $data) {
-            yield $header;
-
-            yield from new MapIterator($data, fn (array $record): array => array_values($record));
-        };
+        foreach ($data as $record) {
+            yield array_values($record);
+        }
     }
 
     /**

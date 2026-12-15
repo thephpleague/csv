@@ -135,6 +135,17 @@ final class JsonConverterBench
         yield 'compact-control' => ['pretty' => false] + $defaults;
     }
 
+    public function benchNdJsonWithHeader(): void
+    {
+        $document = $this->getDocument();
+        $stream = tmpfile();
+        $bytes = (new JsonConverter(format: JsonFormat::NdJsonHeader))
+            ->save($document, $stream, header: $document->getHeader());
+
+        $this->assertSameSize($bytes, $stream);
+        fclose($stream);
+    }
+
     private function getDocument(): Reader
     {
         $document = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv');
