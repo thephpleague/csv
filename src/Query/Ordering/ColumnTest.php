@@ -74,4 +74,24 @@ final class ColumnTest extends QueryTestCase
 
         self::assertSame('Germany', $stmt->process($this->document)->first()['Country']);
     }
+
+    #[Test]
+    public function it_distinguishes_null_from_a_missing_column(): void
+    {
+        $sort = Column::sortOn('price', 'ASC');
+        self::assertSame(-1, $sort(['price' => null], ['price' => 10]));
+
+        $this->expectException(\League\Csv\Query\QueryException::class);
+        $sort(['price' => null], []);
+    }
+
+    #[Test]
+    public function it_compares_mixed_records_and_positional_columns(): void
+    {
+        $sort = Column::sortOn('price', 'DESC');
+        self::assertSame(1, $sort(['price' => 5], (object) ['price' => 10]));
+
+        $last = Column::sortOn(-1, 'ASC');
+        self::assertSame(-1, $last([2 => 5], [3 => 10]));
+    }
 }

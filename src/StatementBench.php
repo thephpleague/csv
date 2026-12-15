@@ -26,6 +26,14 @@ final class StatementBench
             ->setHeaderOffset(0);
     }
 
+    public function benchOrderBySingleColumn(): void
+    {
+        $statement = (new Statement())->orderByDesc('nombre');
+        $count = iterator_count($statement->process($this->reader()));
+
+        assert(10121 === $count);
+    }
+
     public function benchOrderByYearAndCount(): void
     {
         $statement = (new Statement())->orderByAsc('annee')->orderByDesc('nombre');
