@@ -20,6 +20,17 @@ use function assert;
 
 final class WriterBench
 {
+    public function benchEscapeOnly(): void
+    {
+        $writer = Writer::fromString()->setDelimiter('|')->setEscape('\\')->setQuoting(Quoting::EscapeOnly);
+        $bytes = 0;
+        for ($i = 0; $i < 10000; ++$i) {
+            $bytes += $writer->insertOne([$i, 'SKU-120', 'shop|retail', "floor 1\nNorth", 'blue', 12]);
+        }
+
+        assert(0 < $bytes);
+    }
+
     #[Bench\OutputTimeUnit('seconds')]
     #[Bench\Assert('mode(variant.mem.peak) < 2097152'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchWriting1MRowsCSVUsingFileObject(): void
