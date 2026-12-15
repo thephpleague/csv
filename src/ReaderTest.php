@@ -699,6 +699,49 @@ CSV;
         self::assertSame(['Year' => '2004', 'Firstname' => 'Abel', 'Count' => '14'], $firstRow);
     }
 
+    public function testFirstAsObjectAppliesTheHeaderMapperBeforeFormatting(): void
+    {
+        $reader = Reader::fromString("raw_name\nada")->setHeaderOffset(0);
+        $reader->addFormatter(fn (array $record): array => is_string($record['name'] ?? null)
+            ? ['name' => strtoupper($record['name'])]
+            : $record);
+        $person = new class () {
+            public string $name;
+        };
+
+        $first = $reader->firstAsObject($person::class, ['name']);
+
+        self::assertInstanceOf($person::class, $first);
+        self::assertSame('ADA', $first->name);
+    }
+
+    public function testNthAsObjectMapsColumnsBeyondTheDocumentHeader(): void
+    {
+        $reader = Reader::fromString("id\n1,first,ada\n2,second,grace")->setHeaderOffset(0);
+        $person = new class () {
+            public ?string $name;
+        };
+
+        $second = $reader->nthAsObject(1, $person::class, [2 => 'name']);
+
+        self::assertInstanceOf($person::class, $second);
+        self::assertSame('grace', $second->name);
+    }
+
+    public function testNthAsObjectDistinguishesAnIncludedEmptyRecordFromAMissingRecord(): void
+    {
+        $reader = Reader::fromString("row\n\nlast")->includeEmptyRecords();
+        $person = new class () {
+            public ?string $name;
+        };
+
+        $empty = $reader->nthAsObject(1, $person::class, ['name']);
+
+        self::assertInstanceOf($person::class, $empty);
+        self::assertNull($empty->name);
+        self::assertNull($reader->nthAsObject(3, $person::class, ['name']));
+    }
+
     public function testHeaderMapperFailsWithInvalidMapper(): void
     {
         $csv = <<<CSV
