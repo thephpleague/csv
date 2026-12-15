@@ -38,6 +38,19 @@ final class BufferBench
         assert(279991 === $total);
     }
 
+    public function benchSampleRecords(): void
+    {
+        $buffer = Buffer::from(Reader::fromPath(dirname(__DIR__).'/test_files/prenoms.csv')->setDelimiter(';')->setEscape(''));
+        $count = 0;
+        for ($i = 0; $i < 500; ++$i) {
+            if ([] !== $buffer->nth(($i * 7919) % 10000)) {
+                ++$count;
+            }
+        }
+
+        assert(500 === $count);
+    }
+
     #[Bench\OutputTimeUnit('seconds')]
     #[Bench\Assert('mode(variant.mem.peak) < 4700000'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchLoadingRecordsUsingFromSplFileObject(): void

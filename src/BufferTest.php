@@ -1014,4 +1014,20 @@ CSV;
         self::assertTrue($buffer->isEmpty());
         self::assertTrue($buffer->hasHeader());
     }
+
+    #[Test]
+    public function it_reads_by_position_before_and_after_deleting_a_row(): void
+    {
+        $buffer = new Buffer(['id']);
+        $buffer->insert([10], [20], [30]);
+
+        self::assertSame(['id' => 20], $buffer->nth(1));
+        self::assertSame([], $buffer->nth(3));
+
+        $buffer->delete(fn (array $row): bool => 10 === $row['id']);
+
+        self::assertSame(['id' => 20], $buffer->nth(0));
+        self::assertSame(['id' => 30], $buffer->nth(1));
+        self::assertSame([], $buffer->nth(2));
+    }
 }
