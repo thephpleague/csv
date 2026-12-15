@@ -832,6 +832,40 @@ SQL;
     }
 
     #[Test]
+    public function it_reduces_named_records_with_their_original_offsets(): void
+    {
+        $buffer = new Buffer(['amount']);
+        $buffer->insert([10], [20], [30]);
+        $buffer->delete(Offset::filterOn('=', 1));
+
+        $result = $buffer->reduce(static function (?array $amounts, array $row, int|string $offset = -1): array {
+            $amounts[$offset] = $row['amount'];
+
+            return $amounts;
+        });
+
+        self::assertSame([0 => 10, 2 => 30], $result);
+    }
+
+    #[Test]
+    public function it_reduces_only_rows_present_at_the_start_of_the_call(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert([10], [20]);
+
+        $total = $buffer->reduce(static function (?int $sum, array $row, int|string $offset = -1) use ($buffer): int {
+            if (0 === $offset) {
+                $buffer->insert([30]);
+            }
+
+            return ($sum ?? 0) + $row[0];
+        }, 5);
+
+        self::assertSame(35, $total);
+        self::assertSame(3, $buffer->recordCount());
+    }
+
+    #[Test]
     public function it_will_store_the_buffer_with_its_header(): void
     {
         $buffer = new Buffer(['date', 'temperature']);
