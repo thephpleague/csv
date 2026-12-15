@@ -387,6 +387,10 @@ final class Buffer implements TabularData
     {
         -1 < $nth || throw InvalidArgument::dueToInvalidRecordOffset($nth, $method);
 
+        if (array_is_list($this->rows)) {
+            return $this->rows[$nth] ?? [];
+        }
+
         $i = 0;
         foreach ($this->rows as $row) {
             if ($nth === $i++) {
