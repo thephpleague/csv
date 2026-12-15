@@ -11,6 +11,10 @@ All Notable changes to `Csv` will be documented in this file
 ### Improved
 
 - Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
+- Reduced filtering overhead in `Reader` with a header offset and field casting overhead in `Reader::getRecordsAsObject()`.
+- Reduced repeated header validation, key sorting and row mapping in `Buffer` when inserting, reading, updating, deleting and reducing records.
+- Reduced overhead when chaining filters, comparing columns and sorting by named columns in `Statement`.
+- Reduced per-record overhead in `Writer` with `EscapeOnly` and in NDJSON exports.
 
 ### Deprecated
 
