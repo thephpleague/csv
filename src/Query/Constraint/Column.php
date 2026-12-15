@@ -20,6 +20,10 @@ use League\Csv\MapIterator;
 use League\Csv\Query;
 use ReflectionException;
 
+use function array_key_exists;
+use function is_array;
+use function is_string;
+
 /**
  * Enable filtering a record based on the value of a one of its cell.
  *
@@ -70,7 +74,10 @@ final readonly class Column implements Query\Predicate
      */
     public function __invoke(mixed $value, int|string $key): bool
     {
-        $subject = Query\Row::from($value)->value($this->column);
+        $subject = is_array($value) && is_string($this->column) && array_key_exists($this->column, $value)
+            ? $value[$this->column]
+            : Query\Row::from($value)->value($this->column);
+
         if ($this->operator instanceof Closure) {
             return ($this->operator)($subject);
         }
