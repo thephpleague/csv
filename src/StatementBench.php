@@ -34,6 +34,18 @@ final class StatementBench
         assert(10121 === $count);
     }
 
+    public function benchFilterByMultipleColumns(): void
+    {
+        $statement = (new Statement())
+            ->andWhere('annee', '>=', '2006')
+            ->andWhere('nombre', '>=', 5)
+            ->andWhere('sexe', '=', 'F')
+            ->andWhere('annee', '<=', '2010');
+        $count = iterator_count($statement->process($this->reader()));
+
+        assert(2784 === $count);
+    }
+
     public function benchFilterByYear(): void
     {
         $statement = (new Statement())->andWhere('annee', '=', '2004');
