@@ -104,6 +104,56 @@ foreach ($csv as $record) {
 }
 ```
 
+## Validating records before import
+
+Filtering with `Statement::where()` silently drops invalid records. When importing
+a file supplied by someone else, you usually need the opposite: import the valid
+records and report the invalid ones with their position in the document, so the
+file can be fixed and re-imported. The record offset yielded by `getRecords()`
+makes this possible:
+
+```php
+use League\Csv\Reader;
+
+$csv = Reader::fromPath('/path/to/your/csv/file.csv')
+    ->setHeaderOffset(0)
+    ->setEscape('') //required in PHP8.4+ to avoid deprecation notices
+;
+
+$sth = $dbh->prepare(
+    "INSERT INTO users (firstname, lastname, email) VALUES (:firstname, :lastname, :email)"
+);
+
+$errors = [];
+foreach ($csv->getRecords() as $offset => $record) {
+    $rowErrors = [];
+    if ('' === trim($record['First Name'] ?? '')) {
+        $rowErrors[] = 'First Name is required';
+    }
+    if (false === filter_var($record['E-mail'] ?? '', FILTER_VALIDATE_EMAIL)) {
+        $rowErrors[] = 'E-mail is not a valid email address';
+    }
+
+    if ([] !== $rowErrors) {
+        $errors[$offset] = $rowErrors;
+        continue;
+    }
+
+    $sth->bindValue(':firstname', $record['First Name'], PDO::PARAM_STR);
+    $sth->bindValue(':lastname', $record['Last Name'], PDO::PARAM_STR);
+    $sth->bindValue(':email', $record['E-mail'], PDO::PARAM_STR);
+    $sth->execute();
+}
+
+// $errors now maps each invalid record offset to its error messages,
+// e.g. [3 => ['E-mail is not a valid email address']], ready to be
+// reported back to whoever supplied the file.
+```
+
+<p class="message-notice">The offset is the record position in the document
+(the header is offset <code>0</code> here), not the physical line number:
+quoted fields containing embedded newlines make the two diverge.</p>
+
 ## Encoding a CSV document into a given charset
 
 It is not possible to detect the character encoding a CSV document (e.g. `UTF-8`, `UTF-16`, etc). However, it *is* possible to detect the input BOM and convert to UTF-8 where necessary.
