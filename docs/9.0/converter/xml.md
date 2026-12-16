@@ -100,7 +100,6 @@ $stmt = (new XMLConverter())
         fn (XMLConverter $c) => $c->fieldElement(null),
         fn (XMLConverter $c) => $c->fieldElement('cell'),
     );
-)
 ```
 
 The `else` expression is not required but if present in **MUST BE** a callable which only

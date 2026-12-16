@@ -95,7 +95,7 @@ $reader = Reader::fromString($csv)
 // [
 //     [
 //         'firstname' => 'JOHN',
-//         'lastname' => DOE',
+//         'lastname' => 'DOE',
 //         'e-mail' => 'JOHN.DOE@EXAMPLE.COM',
 //     ],
 //];

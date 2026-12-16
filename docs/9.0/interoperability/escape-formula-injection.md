@@ -61,7 +61,7 @@ use League\Csv\Reader;
 
 $formatter = new EscapeFormula();
 $reader = Reader::from('/path/to/my/file.csv');
-$reader->addFormatter($formatter->unescapeRecord(...))
+$reader->addFormatter($formatter->unescapeRecord(...));
 $reader->first(); 
 // returns ['2', '2017-07-25', 'Important Client', '=2+5', '240', '']
 // the escaping characters are removed.

@@ -190,7 +190,6 @@ $stmt = (new JsonConverter())
         fn (JsonConverter $c) => $c->chunkSize(1_000),
         fn (JsonConverter $c) => $c->chunkSize(200),
     );
-)
 ```
 
 The `else` expression is not required but if present in **MUST BE** a callable which only

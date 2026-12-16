@@ -89,7 +89,6 @@ $converter = (new HTMLConverter())
         fn (HTMLConverter $c) => $c->td('data-field'),
         fn (HTMLConverter $c) => $c->td(''),
     );
-)
 ```
 
 The `else` expression is not required but if present in **MUST BE** a callable which only
