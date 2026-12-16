@@ -108,7 +108,7 @@ use League\Csv\Statement;
 $reader = Reader::from('/path/to/file.csv');
 $reader->setHeaderOffset(0);
 
-$buffer = Buffer::from($reader->slice(50, 30_000)));
+$buffer = Buffer::from($reader->slice(50, 30_000));
 $buffer->isEmpty();     // returns false
 $buffer->hasHeader();   // returns true
 $buffer->firstOffset(); // returns 50
@@ -360,7 +360,7 @@ use League\Csv\Writer;
 
 $reader = Reader::from('/path/to/input.csv');
 $reader->setHeaderOffset(0);
-$buffer = Buffer::from($reader->slice(0, 30000)));
+$buffer = Buffer::from($reader->slice(0, 30000));
 
 // apply some CRUD operation or not depending
 // on your business logic
@@ -379,7 +379,7 @@ use League\Csv\Writer;
 
 $reader = Reader::from('/path/to/input.csv');
 $reader->setHeaderOffset(0);
-$buffer = Buffer::from($reader->slice(0, 30_000)));
+$buffer = Buffer::from($reader->slice(0, 30_000));
 
 // apply some CRUD operation or not depending
 // on your business logic
@@ -399,7 +399,7 @@ use League\Csv\Reader;
 
 $reader = Reader::from('/path/to/input.csv');
 $reader->setHeaderOffset(0);
-$buffer = Buffer::from($reader->slice(0, 30_000)));
+$buffer = Buffer::from($reader->slice(0, 30_000));
 
 // apply some CRUD operation or not depending
 // on your business logic
@@ -455,7 +455,7 @@ use League\Csv\Statement;
 
 $reader = Reader::from('/path/to/file.csv');
 $reader->setHeaderOffset(0);
-$buffer = Buffer::from($reader->slice(0, 30000)));
+$buffer = Buffer::from($reader->slice(0, 30000));
 
 // apply some CRUD operation or not depending
 // on your business logic

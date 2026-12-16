@@ -276,7 +276,7 @@ use League\Csv\CallbackStreamFilter;
 use League\Csv\Reader;
 use League\Csv\StreamFilter;
 
-$csv = "title1,title2,title3\r". 
+$csv = "title1,title2,title3\r"
      . "content11,content12,content13\r"
      . "content21,content22,content23\r";
 

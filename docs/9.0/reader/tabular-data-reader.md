@@ -527,7 +527,7 @@ keys of the elements are preserved.
 use League\Csv\Reader;
 
 $reader = Reader::from('/path/to/my/file.csv', 'r');
-$records = $reader->filter(fn (array $record): => 5 === count($record));
+$records = $reader->filter(fn (array $record): bool => 5 === count($record));
 
 //$records is a ResultSet object with only records with 5 elements
 ```

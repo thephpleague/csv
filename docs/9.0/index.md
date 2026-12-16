@@ -180,7 +180,7 @@ use Dom\XMLDocument;
 use League\Csv\XMLConverter;
 use League\Csv\Reader;
 
-$csv = Reader::from('/path/to/prenoms.csv', 'r')
+$csv = Reader::from('/path/to/prenoms.csv', 'r');
 $csv->setDelimiter(';');
 $csv->setHeaderOffset(0);
 $csv->setEscape(''); //required in PHP8.4+ to avoid deprecation notices

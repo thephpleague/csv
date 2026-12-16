@@ -288,7 +288,7 @@ use League\Csv\Serializer\Denormalizer;
 
 $csv = Reader::fromString($document);
 $csv->setHeaderOffset(0);
-foreach ($csv->getRecordsAsObject(ClimaticRecord::class) {
+foreach ($csv->getRecordsAsObject(ClimaticRecord::class) as $record) {
     // the first record contains an empty string for temperature
     // it is converted into the null value and handle by the
     // default conversion type casting;
@@ -296,7 +296,7 @@ foreach ($csv->getRecordsAsObject(ClimaticRecord::class) {
 
 Denormalizer::disallowEmptyStringAsNull();
 
-foreach ($csv->getRecordsAsObject(ClimaticRecord::class) {   
+foreach ($csv->getRecordsAsObject(ClimaticRecord::class) as $record) {   
     // a TypeCastingFailed exception is thrown because we
     // can not convert the empty string into a valid
     // temperature property value
@@ -614,7 +614,7 @@ also use the `MapCell` attribute to further control the conversion
 To do so specify your casting with the attribute:
 
 ```php
-use App\Domain\Money
+use App\Domain\Money;
 use League\Csv\Serializer;
 
 #[Serializer\MapCell(column: 'amount', options: ['default' => 1000_00])]
@@ -691,7 +691,7 @@ The excepted callback argument follow the same signature and will be called exac
 Once generated you can use it as shown below:
 
 ```php
-use App\Domain\Money
+use App\Domain\Money;
 use League\Csv\Serializer;
 
 #[Serializer\MapCell(column: 'amount', cast: '@forty_two')]
@@ -722,7 +722,7 @@ You can directly register a callback if you are using `PHP8.5+` prior to this ve
 Once your code is migrated to the correct PHP version you can write the following:
 
 ```php
-use App\Domain\Money
+use App\Domain\Money;
 use League\Csv\Serializer;
 
 #[Serializer\MapCell(

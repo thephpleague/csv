@@ -400,7 +400,7 @@ CSV;
 
 $csv = Reader::fromString($document);
 $csv->setHeaderOffset(0);
-$csv->addFormatter(fn (array $record) => [...$record, ...['Float' => (float) $record['Float'], 'Integer' => (int) $record['Integer']]])
+$csv->addFormatter(fn (array $record) => [...$record, ...['Float' => (float) $record['Float'], 'Integer' => (int) $record['Integer']]]);
 $records = $constraints->process($csv);
 //returns a ResultSet containing records which validate all the constraints.
 ```
@@ -454,7 +454,6 @@ $stmt = (new Statement())
         fn (Statement $q) => $q->where(fn (array $row) => $row['column'] !== 'data'),
         fn (Statement $q) => $q->where(fn (array $row) => $row['column'] === 'data'),
     );
-)
 ```
 
 The `else` expression is not required but if present in **MUST BE** a callable which only
