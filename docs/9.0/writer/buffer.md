@@ -343,7 +343,7 @@ try {
     $buffer->insert(['john', 'doe', 'john.doe@example.com']);
 } catch (CannotInsertRecord $exception) {
     echo $exception->getName(); //displays 'row_must_contain_10_cells'
-    $exception->getData();//returns the invalid data ['john', 'doe', 'john.doe@example.com']
+    $exception->getRecord();//returns the invalid data ['john', 'doe', 'john.doe@example.com']
 }
 ```
 
