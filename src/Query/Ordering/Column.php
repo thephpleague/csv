@@ -22,6 +22,7 @@ use League\Csv\Query\Sort;
 use ReflectionException;
 use SortDirection;
 
+use function array_key_exists;
 use function is_array;
 use function is_string;
 use function iterator_to_array;
@@ -100,8 +101,19 @@ final readonly class Column implements Sort
      */
     public function __invoke(mixed $valueA, mixed $valueB): int
     {
-        $first = Row::from($valueA)->value($this->column);
-        $second = Row::from($valueB)->value($this->column);
+        $column = $this->column;
+        if (is_string($column)
+            && is_array($valueA)
+            && is_array($valueB)
+            && array_key_exists($column, $valueA)
+            && array_key_exists($column, $valueB)
+        ) {
+            $first = $valueA[$column];
+            $second = $valueB[$column];
+        } else {
+            $first = Row::from($valueA)->value($column);
+            $second = Row::from($valueB)->value($column);
+        }
 
         return match ($this->direction) {
             'ASC' => ($this->callback)($first, $second),

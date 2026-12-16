@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace League\Csv;
 
+use ArrayIterator;
 use CallbackFilterIterator;
 use Closure;
 use Iterator;
@@ -43,19 +44,13 @@ use function array_key_last;
 use function array_keys;
 use function array_map;
 use function array_push;
-use function array_reduce;
 use function array_replace;
+use function array_search;
 use function array_unique;
 use function array_values;
 use function count;
-use function in_array;
 use function is_int;
 use function is_string;
-use function sort;
-use function strval;
-
-use const ARRAY_FILTER_USE_KEY;
-use const SORT_STRING;
 
 final class Buffer implements TabularData
 {
@@ -64,9 +59,7 @@ final class Buffer implements TabularData
 
     /** @var array<string>|array{} */
     private readonly array $header;
-    /** @var array<string>|array{} */
-    private readonly array $sortedHeader;
-    /** @var array<string, null> */
+    /** @var array<array-key, null> */
     private readonly array $nullRecord;
     /** @var array<int, array<mixed>> */
     private array $rows = [];
@@ -88,8 +81,6 @@ final class Buffer implements TabularData
             $header !== array_unique($header) => throw SyntaxError::dueToDuplicateHeaderColumnNames($header),
             default => $header,
         };
-        sort($header, SORT_STRING);
-        $this->sortedHeader = $header;
         $this->nullRecord = array_fill_keys($this->header, null);
     }
 
@@ -168,10 +159,12 @@ final class Buffer implements TabularData
      */
     public function getRecords(array $header = []): Iterator
     {
-        return MapIterator::fromIterable(
-            $this->rows,
-            fn (array $row): array => $this->rowToRecord($row, $this->filterHeader($header))
-        );
+        return MapIterator::fromIterable($this->rows, function (array $row) use ($header): array {
+            // Validate on first access, independently for each iterator.
+            static $validatedHeader = null;
+
+            return $this->rowToRecord($row, $validatedHeader ??= $this->filterHeader($header));
+        });
     }
 
     /**
@@ -218,7 +211,8 @@ final class Buffer implements TabularData
      */
     public function reduce(callable $callback, mixed $initial = null): mixed
     {
-        foreach ($this->getRecords() as $offset => $record) {
+        foreach ($this->rows as $offset => $row) {
+            $record = $this->rowToRecord($row, $this->header);
             $initial = $callback($initial, $record, $offset);
         }
 
@@ -387,6 +381,10 @@ final class Buffer implements TabularData
     {
         -1 < $nth || throw InvalidArgument::dueToInvalidRecordOffset($nth, $method);
 
+        if (array_is_list($this->rows)) {
+            return $this->rows[$nth] ?? [];
+        }
+
         $i = 0;
         foreach ($this->rows as $row) {
             if ($nth === $i++) {
@@ -402,19 +400,19 @@ final class Buffer implements TabularData
         if (is_int($index)) {
             $index > -1 || throw InvalidArgument::dueToInvalidColumnIndex($index, 'offset', __METHOD__);
             [] === $this->header || array_key_exists($index, $this->header) || throw InvalidArgument::dueToInvalidColumnIndex($index, 'name', __METHOD__);
-
-            $iterator = new MapIterator($this->getRecords(), fn (array $row) => array_values($row));
-            $iterator = new CallbackFilterIterator($iterator, fn (array $row) => array_key_exists($index, $row));
-
-            return new MapIterator($iterator, fn (array $row) => $row[$index]);
+        } else {
+            $offset = array_search($index, $this->header, true);
+            false !== $offset || throw InvalidArgument::dueToInvalidColumnIndex($index, 'name', __METHOD__);
+            $index = $offset;
         }
 
-        [] !== $this->header || throw InvalidArgument::dueToInvalidColumnIndex($index, 'name', __METHOD__);
-        in_array($index, $this->header, true) || throw InvalidArgument::dueToInvalidColumnIndex($index, 'name', __METHOD__);
+        $rows = new ArrayIterator($this->rows);
+        if ([] === $this->header) {
+            // Without a header, skip missing fields but keep explicit nulls.
+            $rows = new CallbackFilterIterator($rows, static fn (array $row): bool => array_key_exists($index, $row));
+        }
 
-        $iterator = new CallbackFilterIterator($this->getRecords(), fn (array $row) => array_key_exists($index, $row));
-
-        return new MapIterator($iterator, fn (array $row) => $row[$index]);
+        return new MapIterator($rows, static fn (array $row) => $row[$index] ?? null);
     }
 
     /**
@@ -460,20 +458,20 @@ final class Buffer implements TabularData
     public function update(Predicate|Closure|callable $where, array $record): int
     {
         $record = $this->filterUpdateRecord($record);
-        $updateRecord = function (array $row) use ($record): array {
-            foreach ($record as $index => $value) {
-                $row[$index] = $value;
+        $predicate = $this->filterPredicate($where);
+        $affectedRecords = 0;
+        foreach ($this->rows as $offset => $row) {
+            $current = $this->rowToRecord($row, $this->header);
+            if (!$predicate($current, $offset)) {
+                continue;
             }
 
-            return $this->validateRecord($row);
-        };
+            foreach ($record as $index => $value) {
+                $current[$index] = $value;
+            }
 
-        $affectedRecords = 0;
-        /** @var Iterator<int, array> $iterator */
-        $iterator = new MapIterator(new CallbackFilterIterator($this->getRecords(), $this->filterPredicate($where)), $updateRecord);
-        foreach ($iterator as $offset => $row) {
-            $this->rows[$offset] = $row;
-            $affectedRecords++;
+            $this->rows[$offset] = $this->validateRecord($current);
+            ++$affectedRecords;
         }
 
         return $affectedRecords;
@@ -484,10 +482,15 @@ final class Buffer implements TabularData
      */
     public function delete(Predicate|Closure|callable $where): int
     {
+        $predicate = $this->filterPredicate($where);
         $affectedRecords = 0;
-        foreach (new CallbackFilterIterator($this->getRecords(), $this->filterPredicate($where)) as $offset => $row) {
+        foreach ($this->rows as $offset => $row) {
+            if (!$predicate($this->rowToRecord($row, $this->header), $offset)) {
+                continue;
+            }
+
             unset($this->rows[$offset]);
-            $affectedRecords++;
+            ++$affectedRecords;
         }
 
         return $affectedRecords;
@@ -505,13 +508,21 @@ final class Buffer implements TabularData
      */
     private function filterHeader(array $header): array
     {
-        return match (true) {
-            [] === $header => $this->header,
-            $header !== array_filter($header, is_int(...), ARRAY_FILTER_USE_KEY) => throw new SyntaxError('The header must be a list of unique column names.'),
-            $header !== array_filter($header, is_string(...)) => throw SyntaxError::dueToInvalidHeaderColumnNames(),
-            $header !== array_unique($header) => throw SyntaxError::dueToDuplicateHeaderColumnNames($header),
-            default => $header,
-        };
+        if ([] === $header || $this->header === $header) {
+            return $this->header;
+        }
+
+        foreach ($header as $key => $_) {
+            is_int($key) || throw new SyntaxError('The header must be a list of unique column names.');
+        }
+
+        foreach ($header as $name) {
+            is_string($name) || throw SyntaxError::dueToInvalidHeaderColumnNames();
+        }
+
+        $header === array_unique($header) || throw SyntaxError::dueToDuplicateHeaderColumnNames($header);
+
+        return $header;
     }
 
     /**
@@ -538,10 +549,8 @@ final class Buffer implements TabularData
             return count($record) === count($this->header);
         }
 
-        $keys = array_map(strval(...), array_keys($record)); // PHP converts numeric column names to integers
-        sort($keys, SORT_STRING);
-
-        return $keys === $this->sortedHeader;
+        // The template uses the same PHP array keys as the record, including numeric names.
+        return count($record) === count($this->nullRecord) && [] === array_diff_key($record, $this->nullRecord);
     }
 
     /**
@@ -580,7 +589,9 @@ final class Buffer implements TabularData
      */
     private function validateRecord(array $record): array
     {
-        $record = array_reduce($this->formatters, fn (array $record, callable $formatter): array => $formatter($record), $record);
+        foreach ($this->formatters as $formatter) {
+            $record = $formatter($record);
+        }
         foreach ($this->validators as $name => $validator) {
             true === $validator($record) || throw CannotInsertRecord::triggerOnValidation($name, $record);
         }

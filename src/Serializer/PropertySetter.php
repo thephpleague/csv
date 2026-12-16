@@ -40,32 +40,24 @@ final readonly class PropertySetter
      */
     public function __invoke(object $object, array $recordValues): void
     {
-        $typeCastedValue = $this->cast->toVariable($this->getRecordValue($recordValues));
-
-        match (true) {
-            $this->accessor instanceof ReflectionMethod => $this->accessor->invoke($object, $typeCastedValue),
-            $this->accessor instanceof ReflectionProperty => $this->accessor->setValue($object, $typeCastedValue),
-        };
-    }
-
-    /**
-     * @throws TypeCastingFailed
-     */
-    private function getRecordValue(array $record): mixed
-    {
-        if (!array_key_exists($this->offset, $record)) {
+        if (!array_key_exists($this->offset, $recordValues)) {
             throw TypeCastingFailed::dueToUndefinedValue($this->offset, TypeCastingInfo::fromAccessor($this->accessor));
         }
 
-        $value = $record[$this->offset];
+        $value = $recordValues[$this->offset];
         if (is_string($value) && $this->trimFieldValueBeforeCasting) {
             $value = trim($value);
         }
 
         if ('' === $value && $this->convertEmptyStringToNull) {
-            return null;
+            $value = null;
         }
 
-        return $value;
+        $value = $this->cast->toVariable($value);
+        if ($this->accessor instanceof ReflectionMethod) {
+            $this->accessor->invoke($object, $value);
+        } else {
+            $this->accessor->setValue($object, $value);
+        }
     }
 }

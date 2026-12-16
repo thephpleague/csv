@@ -18,9 +18,39 @@ use SplFileObject;
 
 use function assert;
 use function dirname;
+use function is_string;
 
 final class BufferBench
 {
+    public function benchFetchColumnByName(): void
+    {
+        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+
+        $total = 0;
+        foreach (Buffer::from($reader)->fetchColumn('nombre') as $count) {
+            assert(is_string($count));
+            $total += (int) $count;
+        }
+
+        assert(279991 === $total);
+    }
+
+    public function benchSampleRecords(): void
+    {
+        $buffer = Buffer::from(Reader::fromPath(dirname(__DIR__).'/test_files/prenoms.csv')->setDelimiter(';')->setEscape(''));
+        $count = 0;
+        for ($i = 0; $i < 500; ++$i) {
+            if ([] !== $buffer->nth(($i * 7919) % 10000)) {
+                ++$count;
+            }
+        }
+
+        assert(500 === $count);
+    }
+
     #[Bench\OutputTimeUnit('seconds')]
     #[Bench\Assert('mode(variant.mem.peak) < 4700000'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchLoadingRecordsUsingFromSplFileObject(): void
@@ -30,6 +60,20 @@ final class BufferBench
         Buffer::from(Reader::from(new SplFileObject($path)));
     }
 
+    public function benchUpdateAndDeleteRecords(): void
+    {
+        $reader = Reader::fromPath(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+        $buffer = Buffer::from($reader);
+        $deleted = $buffer->delete(fn (array $row): bool => '2004' === $row['annee']);
+        $updated = $buffer->update(fn (array $row): bool => '2006' === $row['annee'], ['annee' => '2005']);
+
+        assert(1022 === $deleted);
+        assert(1078 === $updated);
+    }
+
     #[Bench\OutputTimeUnit('seconds')]
     #[Bench\Assert('mode(variant.mem.peak) < 4700000'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchLoadingRecordsUsingFromStreamResource(): void
@@ -37,6 +81,20 @@ final class BufferBench
         $path = dirname(__DIR__).'/test_files/prenoms.csv';
 
         Buffer::from(Reader::from($path));
+    }
+
+    public function benchInsertAssociativeRecords(): void
+    {
+        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+        $buffer = new Buffer(array_values($reader->getHeader()));
+        foreach ($reader as $record) {
+            $buffer->insert($record);
+        }
+
+        assert(10121 === $buffer->recordCount());
     }
 
     #[Bench\OutputTimeUnit('seconds')]
@@ -64,4 +122,19 @@ final class BufferBench
         assert(50_000 === $buffer->recordCount());
     }
 
+    public function benchReadWithCustomHeader(): void
+    {
+        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+            ->setDelimiter(';')
+            ->setEscape('')
+            ->setHeaderOffset(0);
+        $records = Buffer::from($reader)->getRecords([1 => 'count', 0 => 'name']);
+        $total = 0;
+        foreach ($records as $record) {
+            assert(is_string($record['count']));
+            $total += (int) $record['count'];
+        }
+
+        assert(279991 === $total);
+    }
 }

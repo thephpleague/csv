@@ -18,6 +18,8 @@ use ReflectionProperty;
 
 use function filter_var;
 
+use const FILTER_VALIDATE_INT;
+
 /**
  * @implements TypeCasting<?int>
  */
@@ -59,7 +61,7 @@ final class CastToInt implements TypeCasting
 
         is_scalar($value) || throw TypeCastingFailed::dueToInvalidValue($value, Type::Int->value, info: $this->info);
 
-        $int = filter_var($value, Type::Int->filterFlag());
+        $int = filter_var($value, FILTER_VALIDATE_INT);
 
         return match ($int) {
             false => throw TypeCastingFailed::dueToInvalidValue($value, Type::Int->value, info: $this->info),

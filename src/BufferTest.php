@@ -17,6 +17,7 @@ use League\Csv\InvalidArgument;
 use League\Csv\Query\Constraint\Column;
 use League\Csv\Query\Constraint\Offset;
 use League\Csv\Reader;
+use League\Csv\SyntaxError;
 use League\Csv\Writer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
@@ -251,6 +252,41 @@ final class BufferTest extends TestCase
 
         self::assertSame(1, $buffer->recordCount());
         self::assertSame(['2011-01-01', '1', 'Berkeley', 'station'], $buffer->nth(0));
+    }
+
+    #[Test]
+    public function it_accepts_reordered_numeric_names_and_null_values(): void
+    {
+        $buffer = new Buffer(['name', '01', '2025']);
+        $buffer->insert([2025 => null, '01' => 'code', 'name' => 'Jane']);
+
+        self::assertSame(['name' => 'Jane', '01' => 'code', 2025 => null], $buffer->first());
+    }
+
+    #[Test]
+    public function it_rejects_an_entire_batch_if_a_record_has_an_unexpected_key(): void
+    {
+        $buffer = new Buffer(['name', '01']);
+        $buffer->insert(['Jane', 'A']);
+
+        $this->expectException(CannotInsertRecord::class);
+        try {
+            $buffer->insert(['name' => 'John', '01' => 'B'], ['name' => 'Ada', 1 => 'C']);
+        } finally {
+            self::assertSame([['name' => 'Jane', '01' => 'A']], [...$buffer->getRecords()]);
+        }
+    }
+
+    #[Test]
+    public function it_applies_formatters_in_order_before_validation(): void
+    {
+        $buffer = new Buffer(['name']);
+        $buffer->addFormatter(fn (array $row): array => ['name' => 'Jane']);
+        $buffer->addFormatter(fn (array $row): array => ['name' => 'Jane' === $row['name'] ? 'JANE' : '']);
+        $buffer->addValidator(fn (array $row): bool => 'JANE' === $row['name'], 'ordered');
+
+        self::assertSame(1, $buffer->insert(['name' => '']));
+        self::assertSame(['name' => 'JANE'], $buffer->first());
     }
 
     #[Test]
@@ -606,7 +642,7 @@ SQL;
             ['name' => 'jane', '2024' => '3', '2025' => '4'],
             ['name' => 'jack', '2024' => '5', '2025' => '6'],
         ], [...$buffer->getRecords()]);
-    }          
+    }
 
     #[Test]
     public function it_can_update_the_buffer_using_the_field_offsets_on_a_buffer_with_header(): void
@@ -650,6 +686,55 @@ SQL;
     }
 
     #[Test]
+    public function it_updates_matching_records_at_their_original_offsets(): void
+    {
+        $buffer = new Buffer(['id', 'status']);
+        $buffer->insert([10, 'new'], [20, 'new'], [30, 'new']);
+        $buffer->delete(Offset::filterOn('=', 1));
+        $buffer->addFormatter(fn (array $row): array => ['id' => $row['id'], 'status' => strtoupper($row['status'])]);
+
+        $count = $buffer->update(fn (array $row, int $offset): bool => 2 === $offset && 30 === $row['id'], ['status' => 'paid']);
+
+        self::assertSame(1, $count);
+        self::assertSame([
+            0 => ['id' => 10, 'status' => 'new'],
+            2 => ['id' => 30, 'status' => 'PAID'],
+        ], iterator_to_array($buffer->getRecords()));
+    }
+
+    #[Test]
+    public function it_keeps_completed_updates_when_a_later_record_fails_validation(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert([1, 'new'], [2, 'new'], [3, 'new']);
+        $buffer->addValidator(fn (array $row): bool => 2 !== $row[0], 'id');
+
+        $this->expectException(CannotInsertRecord::class);
+        try {
+            $buffer->update(fn (array $row): bool => true, [1 => 'paid']);
+        } finally {
+            self::assertSame([[1, 'paid'], [2, 'new'], [3, 'new']], iterator_to_array($buffer->getRecords()));
+        }
+    }
+
+    #[Test]
+    public function it_does_not_visit_rows_appended_during_deletion(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert([1], [2]);
+        $count = $buffer->delete(function (array $row) use ($buffer): bool {
+            if (1 === $row[0]) {
+                $buffer->insert([3]);
+            }
+
+            return true;
+        });
+
+        self::assertSame(2, $count);
+        self::assertSame([2 => [3]], iterator_to_array($buffer->getRecords()));
+    }
+
+    #[Test]
     public function it_can_delete_the_buffer_records_using_a_closure(): void
     {
         $buffer = new Buffer(['date', 'temperature', 'place']);
@@ -664,6 +749,29 @@ SQL;
 
         self::assertSame(3, $buffer->delete(fn (array $record, int $offset): bool => 0 === $offset % 2));
         self::assertSame(3, $buffer->recordCount());
+    }
+
+    #[Test]
+    public function it_skips_missing_fields_but_keeps_nulls_without_a_header(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert(['a'], ['b', null], ['c', ''], ['d', 0]);
+
+        self::assertSame([1 => null, 2 => '', 3 => 0], iterator_to_array($buffer->fetchColumn(1)));
+    }
+
+    #[Test]
+    public function it_preserves_offsets_and_missing_fields_when_fetching_a_numeric_column_name(): void
+    {
+        $reader = Reader::fromString("id,2025\na,1\nb\nc,0")->setHeaderOffset(0);
+        $buffer = Buffer::from($reader);
+        $buffer->delete(fn (array $row): bool => 'a' === $row['id']);
+        $column = $buffer->fetchColumn('2025');
+        $expected = [2 => null, 3 => '0'];
+
+        self::assertSame($expected, iterator_to_array($column));
+        self::assertSame($expected, iterator_to_array($column));
+        self::assertSame($expected, iterator_to_array($buffer->fetchColumn(1)));
     }
 
     #[Test]
@@ -721,6 +829,40 @@ SQL;
             ['2011-01-01', '2011-01-02', '2011-01-03', '2011-01-01', '2011-01-02', '2011-01-03'],
             iterator_to_array($buffer->fetchColumn())
         );
+    }
+
+    #[Test]
+    public function it_reduces_named_records_with_their_original_offsets(): void
+    {
+        $buffer = new Buffer(['amount']);
+        $buffer->insert([10], [20], [30]);
+        $buffer->delete(Offset::filterOn('=', 1));
+
+        $result = $buffer->reduce(static function (?array $amounts, array $row, int|string $offset = -1): array {
+            $amounts[$offset] = $row['amount'];
+
+            return $amounts;
+        });
+
+        self::assertSame([0 => 10, 2 => 30], $result);
+    }
+
+    #[Test]
+    public function it_reduces_only_rows_present_at_the_start_of_the_call(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert([10], [20]);
+
+        $total = $buffer->reduce(static function (?int $sum, array $row, int|string $offset = -1) use ($buffer): int {
+            if (0 === $offset) {
+                $buffer->insert([30]);
+            }
+
+            return ($sum ?? 0) + $row[0];
+        }, 5);
+
+        self::assertSame(35, $total);
+        self::assertSame(3, $buffer->recordCount());
     }
 
     #[Test]
@@ -793,6 +935,37 @@ SQL;
 
         $buffer->insert(['column1', 1]);
         $buffer->update(fn (array $row, int $offset): bool => 0 === $offset, [1 => -1]);
+    }
+
+    #[Test]
+    public function it_keeps_header_mappings_local_to_each_iterator(): void
+    {
+        $buffer = new Buffer(['name', 'year']);
+        $buffer->insert(['Jane', '2025'], ['John', '2026']);
+
+        $names = $buffer->getRecords([0 => 'person']);
+        $years = $buffer->getRecords([1 => 'date']);
+        $names->rewind();
+        $years->rewind();
+        self::assertSame(['person' => 'Jane'], $names->current());
+        self::assertSame(['date' => '2025'], $years->current());
+        $names->next();
+        self::assertSame(['person' => 'John'], $names->current());
+        self::assertSame([['date' => '2025'], ['date' => '2026']], iterator_to_array($years));
+        self::assertSame(['name' => 'Jane', 'year' => '2025'], $buffer->first());
+    }
+
+    #[Test]
+    public function it_validates_a_custom_header_only_when_reading_a_row(): void
+    {
+        $buffer = new Buffer();
+        $header = ['duplicate', 'duplicate'];
+        self::assertSame([], iterator_to_array($buffer->getRecords($header)));
+        $buffer->insert(['Jane', '2025']);
+        $records = $buffer->getRecords($header);
+
+        $this->expectException(SyntaxError::class);
+        iterator_to_array($records);
     }
 
     #[Test]
@@ -923,5 +1096,21 @@ CSV;
 
         self::assertTrue($buffer->isEmpty());
         self::assertTrue($buffer->hasHeader());
+    }
+
+    #[Test]
+    public function it_reads_by_position_before_and_after_deleting_a_row(): void
+    {
+        $buffer = new Buffer(['id']);
+        $buffer->insert([10], [20], [30]);
+
+        self::assertSame(['id' => 20], $buffer->nth(1));
+        self::assertSame([], $buffer->nth(3));
+
+        $buffer->delete(fn (array $row): bool => 10 === $row['id']);
+
+        self::assertSame(['id' => 20], $buffer->nth(0));
+        self::assertSame(['id' => 30], $buffer->nth(1));
+        self::assertSame([], $buffer->nth(2));
     }
 }

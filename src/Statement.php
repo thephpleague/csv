@@ -203,11 +203,17 @@ class Statement
             });
         }
 
+        $clone = clone $this;
+        // process() already combines the stored predicates with AND.
+        if ('and' === $joiner) {
+            $clone->where[] = $predicate;
+
+            return $clone;
+        }
+
         $predicates = Query\Constraint\Criteria::all(...$this->where);
 
-        $clone = clone $this;
         $clone->where = [match ($joiner) {
-            'and' => $predicates->and($predicate),
             'not' => $predicates->not($predicate),
             'or' => $predicates->or($predicate),
             'xor' => $predicates->xor($predicate),

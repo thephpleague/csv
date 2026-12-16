@@ -51,6 +51,29 @@ final class StatementTest extends TestCase
         unset($this->csv, $this->stmt);
     }
 
+    public function testChainedFiltersPreserveGroupingAndLeaveTheOriginalStatementUnchanged(): void
+    {
+        $reader = Reader::fromString("id,status,qty,active\n1,paid,1,0\n2,paid,2,1\n3,paid,0,1\n4,free,0,1\n5,free,1,0\n")
+            ->setEscape('')
+            ->setHeaderOffset(0);
+        $paid = $this->stmt->andWhere('status', '=', 'paid')->andWhere('qty', '>', 0);
+        $active = $paid->orWhere('status', '=', 'free')->andWhere('active', '=', '1');
+
+        self::assertSame(['2', '4'], [...$active->process($reader)->fetchColumn('id')]);
+        self::assertSame(['1', '2'], [...$paid->process($reader)->fetchColumn('id')]);
+    }
+
+    public function testChainedFiltersShortCircuitAndDistinguishNullFromMissingColumns(): void
+    {
+        $records = new ResultSet([['id' => 1], ['id' => 2, 'price' => null]]);
+        $statement = $this->stmt->andWhere('id', '=', 2)->andWhere('price', '=', null);
+
+        self::assertSame(['id' => 2, 'price' => null], $statement->process($records)->first());
+
+        $this->expectException(QueryException::class);
+        $this->stmt->andWhere('price', '=', null)->process($records)->first();
+    }
+
     public function testSetLimit(): void
     {
         self::assertCount(1, $this->stmt->limit(1)->process($this->csv));

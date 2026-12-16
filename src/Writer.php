@@ -190,15 +190,18 @@ class Writer extends AbstractCsv implements TabularDataWriter
 
     final protected function escapeOnlyField(array $record): array
     {
-        return array_map(
-            fn ($item): string => strtr((string) $item, [
-                $this->delimiter => $this->escape.$this->delimiter,
-                $this->escape => $this->escape.$this->escape,
-                "\r" => $this->escape.'r',
-                "\n" => $this->escape.'n',
-            ]),
-            $record
-        );
+        $replacements = [
+            $this->delimiter => $this->escape.$this->delimiter,
+            $this->escape => $this->escape.$this->escape,
+            "\r" => $this->escape.'r',
+            "\n" => $this->escape.'n',
+        ];
+        $escaped = [];
+        foreach ($record as $key => $item) {
+            $escaped[$key] = strtr((string) $item, $replacements);
+        }
+
+        return $escaped;
     }
 
     /**

@@ -511,6 +511,15 @@ CSV;
         self::assertStringContainsString($expected, $csv->toString());
     }
 
+    public function test_escape_only_uses_the_current_controls_for_each_record(): void
+    {
+        $writer = Writer::fromString()->setDelimiter('|')->setEscape('\\')->setQuoting(Quoting::EscapeOnly);
+        $writer->insertOne(['name' => 'a|b', 'amount' => 42, 'note' => null]);
+        $writer->setDelimiter(';')->setEscape('!')->insertOne(['a|b;c!', "x\r\ny"]);
+
+        self::assertSame("a\\|b|42|\na|b!;c!!;x!r!ny\n", $writer->toString());
+    }
+
     public function testEscapeOnly(): void
     {
         /**
