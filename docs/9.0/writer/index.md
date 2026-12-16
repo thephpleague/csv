@@ -275,6 +275,6 @@ try {
     $writer->insertOne(['john', 'doe', 'john.doe@example.com']);
 } catch (CannotInsertRecord $e) {
     echo $e->getName(); //displays 'row_must_contain_10_cells'
-    $e->getData();//returns the invalid data ['john', 'doe', 'john.doe@example.com']
+    $e->getRecord();//returns the invalid data ['john', 'doe', 'john.doe@example.com']
 }
 ```
