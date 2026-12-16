@@ -286,23 +286,9 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
      */
     public function nthAsObject(int $nth, string $className, array $header = []): ?object
     {
-        $header = $this->prepareHeader($header);
-        $record = $this->nth($nth);
-        if ([] === $record) {
-            return null;
-        }
+        $record = $this->nth($nth, $header);
 
-        if ([] === $header || $this->header === $header) {
-            return Denormalizer::assign($className, $record);
-        }
-
-        $row = array_values($record);
-        $record = [];
-        foreach ($header as $offset => $headerName) {
-            $record[$headerName] = $row[$offset] ?? null;
-        }
-
-        return Denormalizer::assign($className, $record);
+        return [] === $record ? null : Denormalizer::assign($className, $record);
     }
 
     /**
