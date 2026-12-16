@@ -6,15 +6,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Added
 
-- None
-
-### Improved
-
-- Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
-- Reduced filtering overhead in `Reader` with a header offset and field casting overhead in `Reader::getRecordsAsObject()`.
-- Reduced repeated header validation, key sorting and row mapping in `Buffer` when inserting, reading, updating, deleting and reducing records.
-- Reduced overhead when chaining filters, comparing columns and sorting by named columns in `Statement`.
-- Reduced per-record overhead in `Writer` with `EscapeOnly` and in NDJSON exports.
+- `Schema::parse` now takes the TabularData `$header` argument like `TabularData::getRecords` to align with other methods signature and to fix [#637](https://github.com/thephpleague/csv/pull/637)
 
 ### Deprecated
 
@@ -22,6 +14,11 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
+- Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
+- Reduced filtering overhead in `Reader` with a header offset and field casting overhead in `Reader::getRecordsAsObject()`.
+- Reduced repeated header validation, key sorting and row mapping in `Buffer` when inserting, reading, updating, deleting and reducing records.
+- Reduced overhead when chaining filters, comparing columns and sorting by named columns in `Statement`.
+- Reduced per-record overhead in `Writer` with `EscapeOnly` and in NDJSON exports.
 - Reduced repeated header mapping in `ResultSet::select()` and `ResultSet::selectAllExcept()`.
 - `Buffer::insert` accepts associative records with numeric field names like `2025`, and `Schema::append` keeps these names.
 - `Buffer::update` updates the fields by offset when the buffer has a header, and no longer sets the fields missing from a list to `null`.

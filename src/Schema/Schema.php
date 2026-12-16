@@ -144,10 +144,8 @@ final readonly class Schema implements Countable, IteratorAggregate
     /**
      * @return Iterator<int, array<mixed>>
      */
-    public function parse(TabularData $tabularData): Iterator
+    public function parse(TabularData $tabularData, array $header = []): Iterator
     {
-        $header = array_map(fn (int|string $field) => (string) $field, $this->names());
-
         return MapIterator::fromIterable($tabularData->getRecords($header), $this->format(...));
     }
 

@@ -218,7 +218,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
     public function inferRecords(?Inspector $inspector = null, array $header = []): Iterator
     {
-        return $this->inferSchema($inspector, $header)->parse($this);
+        return $this->inferSchema($inspector, $header)->parse($this, $header);
     }
 
     public function firstInferred(?Inspector $inspector = null, array $header = []): array

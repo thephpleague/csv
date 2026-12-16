@@ -226,7 +226,7 @@ final class Buffer implements TabularData
 
     public function inferRecords(?Inspector $inspector = null, array $header = []): Iterator
     {
-        return $this->inferSchema($inspector, $this->filterHeader($header))->parse($this);
+        return $this->inferSchema($inspector, $this->filterHeader($header))->parse($this, $header);
     }
 
     public function firstInferred(?Inspector $inspector = null, array $header = []): array
