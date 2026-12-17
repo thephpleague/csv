@@ -178,7 +178,7 @@ The inspection engine provides a field implementation for each supported field t
 | --------------- | ----------------------------------------------------------------------- |
 | `BooleanField` | Detects and parses boolean values. |
 | `NumericField` | Detects and parses numeric values. |
-| `DatetimeField` | Detects and parses date and time values. |
+| `DateTimeField` | Detects and parses date and time values. |
 | `TimeField` | Detects and parses time values. |
 | `JsonField` | Detects and parses JSON values. |
 | `EnumField` | Detects and parses values belonging to an enumeration. |
@@ -205,8 +205,8 @@ Other built-in fields can be added when required:
 ```php
 $fieldList = FieldList::default()
     ->append(
-        new DatetimeField(),
-        new TimeField(),
+        DateTimeField::common(),
+        TimeField::seconds(),
     );
 ```
 
@@ -287,6 +287,7 @@ Frank;40;Tokyo;42fe384c-9dab-483c-b8e2-44c73a5e9043;
 CSV;
 
 $document = Reader::fromString($doc);
+$document->setDelimiter(';');
 $document->setHeaderOffset(0);
 ```
 
