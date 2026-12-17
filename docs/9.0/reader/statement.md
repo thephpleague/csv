@@ -495,39 +495,23 @@ Here are some selection example:
 - `row=5-*` : will select all the remaining rows of the document starting from the `4th` row.
 - `cell=5,2-8,9` : will select the cells located between row `4` and column `1` and row `7` and column `8`;
 
-Of note, the RFC allows for multiple selections, separated by a `;`. which are translated
-as `OR` expressions. To strictly cover The RFC the class exposes the `find` method
-which returns an iterable containing the results of all found fragments as distinct `TabulatDataReader`
-instances.
-
-<p class="message-info">This <code>find</code> method is introduced with version <code>9.17.0</code>.</p>
-<p class="message-notice">The <code>findAll</code> method is deprecated, you should use <code>find</code> instead.</p>
-<p class="message-warning">If some selections are invalid no error is returned; the invalid selection is skipped from the returned value.</p>
-
-To restrict the returned values you may use the `findFirst` and `findFirstOrFail` methods.
-Both methods return on success a `TabularDataReader` instance. While the `first` method
-always return the first selection found if it is not empty or `null`; `firstOrFail` **MUST** return a non-empty
-`TabularDataReader` instance or throw. It will also throw if the expression syntax is
-invalid while all the other methods just ignore the error.
-
-For example, with the following partially invalid expression:
+An expression can contain multiple selections separated by `;`. Use `findAll` to get
+an iterable of `TabularDataReader` instances. For example, this row expression
+contains a reversed range followed by a valid range. The example creates the reader
+with `Reader::fromString()`, available since version 9.27.0.
 
 ```php
 use League\Csv\Reader;
 use League\Csv\FragmentFinder;
 
-$reader = Reader::from('/path/to/file.csv');
+$reader = Reader::fromString("a\nb\nc\n");
 $finder = new FragmentFinder();
 
-$finder->find('row=7-5;8-9', $reader);         // return an Iterator<TabularDataReader>
-$finder->findFirst('row=7-5;8-9', $reader);       // return an TabularDataReader
-$finder->findFirstOrFail('row=7-5;8-9', $reader); // will throw
+$finder->findAll('row=3-1;2-3', $reader);         // One fragment containing b and c
+$finder->findFirst('row=3-1;2-3', $reader);       // The same rows in a TabularDataReader
+$finder->findFirstOrFail('row=3-1;2-3', $reader); // Throws League\Csv\FragmentNotFound
 ```
 
-- `FragmentFinder::find` returns an Iterator containing a single `TabularDataReader` because the first selection
-is invalid;
-- `FragmentFinder::findFirst` returns the single valid `TabularDataReader`
-- `FragmentFinder::findFirstOrFail` throws a `SyntaxError`.
-
-Both classes, `FragmentFinder` and `Statement` returns an instance that implements the `TabularDataReader` interface
-which returns the found data in a consistent way.
+`findAll` and `findFirst` skip the invalid range. `findFirst` returns `null` if the
+first resulting fragment is empty. `findFirstOrFail` throws `FragmentNotFound` if
+any selection is invalid or if the first resulting fragment is empty.
