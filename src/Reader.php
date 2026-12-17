@@ -28,6 +28,7 @@ use SeekableIterator;
 use SplFileObject;
 
 use function array_filter;
+use function array_keys;
 use function array_unique;
 use function array_values;
 use function count;
@@ -467,7 +468,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
     }
 
     /**
-     * @param \League\Csv\Query\Predicate|Closure(array, array-key): bool $predicate
+     * @param Query\Predicate|Closure(array, array-key): bool $predicate
      *
      * @throws Exception|SyntaxError|ReflectionException
      */
@@ -655,7 +656,11 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
         return $this->mapRecords($iterator, $header);
     }
 
-    /** @return Iterator<array-key, array> */
+    /**
+     * @throws Exception
+     *
+     * @return Iterator<array-key, array>
+     */
     private function mapRecords(?Iterator $iterator = null, array $header = []): Iterator
     {
         // Callback methods need the original header even if a formatter changes the keys.
