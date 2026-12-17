@@ -21,7 +21,7 @@ use League\Csv\Reader;
 $reader = Reader::from('/path/to/my/file.csv', 'r');
 //let's set the output BOM
 $reader->setOutputBOM(Bom::Utf8);
-//let's convert the incoming data from iso-88959-15 to utf-8
+//let's convert the incoming data from iso-8859-15 to utf-8
 $reader->appendStreamFilter('convert.iconv.ISO-8859-15/UTF-8');
 //BOM detected and adjusted for the output
 echo $reader->getContent();
@@ -49,8 +49,8 @@ $writer = Writer::from(fopen('php://temp', 'r+'));
 $writer->setOutputBOM(Bom::Utf16Le);
 //we set the tab as the delimiter character
 $writer->setDelimiter("\t");
-//let's convert the incoming data from iso-88959-15 to utf-16
-CharsetConverter::addTo($writer, 'ISO-8859-15', 'UTF-16');
+//let's convert the incoming data from iso-8859-15 to utf-16le
+CharsetConverter::addTo($writer, 'ISO-8859-15', 'UTF-16LE');
 //we insert csv data
 $writer->insertAll($origin);
 //all is good let's output the results
@@ -66,7 +66,7 @@ $writer->output('mycsvfile.csv');
 In order to ensure the correct removal of the sequence and avoid bugs while parsing the CSV, the filter can skip the
 BOM sequence completely when using the `Reader` class and convert the CSV content from the BOM sequence encoding charset
 to UTF-8. To work as intended call the `Reader::includeInputBOM` method to ensure the default BOM removal behaviour is disabled
-and add the stream filter to you reader instance using the static method `CharsetConverter::skipBOM` method;
+and add the stream filter to you reader instance using the static method `CharsetConverter::addBOMSkippingTo` method;
 
 ```php
 <?php
@@ -75,7 +75,7 @@ use League\Csv\Bom;
 use League\Csv\Reader;
 use League\Csv\CharsetConverter;
 
-$input = Bom::Utf16Be->value."john,doe,john.doe@example.com\njane,doe,jane.doe@example.com\n";
+$input = Bom::Utf16Be->value.mb_convert_encoding("john,doe,john.doe@example.com\njane,doe,jane.doe@example.com\n", 'UTF-16BE', 'UTF-8');
 $document = Reader::fromString($input);
 $document->includeInputBOM(); // de-activate the default skipping mechanism
 CharsetConverter::addBOMSkippingTo($document);
