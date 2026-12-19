@@ -130,6 +130,7 @@ Note that the resulting `DOMElement` is attached to the given `DOMDocument` obje
 To include it, you still need to call a DOM insertion method like `appendChild` or `insertBefore` with a node that *is* currently in the document tree.
 
 ```php
+use League\Csv\CharsetConverter;
 use League\Csv\XMLConverter;
 use League\Csv\Statement;
 use League\Csv\Reader;
@@ -137,8 +138,9 @@ use League\Csv\Reader;
 $csv = Reader::from('/path/to/prenoms.csv', 'r');
 $csv->setDelimiter(';');
 $csv->setHeaderOffset(0);
+CharsetConverter::addTo($csv, 'iso-8859-15', 'utf-8');
 
-$stmt = new Statement()
+$stmt = (new Statement())
     ->where(function (array $record) {
         return 'Anaïs' === $record['prenoms'];
     })
@@ -146,7 +148,7 @@ $stmt = new Statement()
     ->limit(2)
 ;
 
-$converter = new XMLConverter()
+$converter = (new XMLConverter())
     ->rootElement('csv')
     ->recordElement('record', 'offset')
     ->fieldElement('field', 'name')
@@ -158,13 +160,13 @@ $dom = new DOMDocument('1.0');
 $dom->loadXML('<root><header><name>My CSV Document</name></header></root>');
 
 $data = $converter->import($records, $dom);
-$dom->appendChild($data);
+$dom->documentElement->appendChild($data);
 $dom->formatOutput = true;
 $dom->encoding = 'iso-8859-15';
 
 echo '<pre>', PHP_EOL;
-echo htmlentities($dom->saveXML());
-// <?xml version="1.0" encoding="iso-8859-15"?>
+echo htmlentities($dom->saveXML(), encoding: $dom->encoding);
+/* <?xml version="1.0" encoding="iso-8859-15"?> */
 // <root>
 //   <header>
 //     <name>My CSV Document</name>
@@ -189,7 +191,7 @@ echo htmlentities($dom->saveXML());
 The result is different if you set the field element as `null`:
 
 ```php
-$converter = new XMLConverter()
+$converter = (new XMLConverter())
     ->rootElement('csv')
     ->recordElement('record', 'offset')
     ->fieldElement(null)
@@ -201,29 +203,29 @@ $dom = new DOMDocument('1.0');
 $dom->loadXML('<root><header><name>My CSV Document</name></header></root>');
 
 $data = $converter->import($records, $dom);
-$dom->appendChild($data);
+$dom->documentElement->appendChild($data);
 $dom->formatOutput = true;
 $dom->encoding = 'iso-8859-15';
 
 echo '<pre>', PHP_EOL;
-echo htmlentities($dom->saveXML());
-// <?xml version="1.0" encoding="iso-8859-15"?>
+echo htmlentities($dom->saveXML(), encoding: $dom->encoding);
+/* <?xml version="1.0" encoding="iso-8859-15"?> */
 // <root>
 //   <header>
 //     <name>My CSV Document</name>
 //   </header>
 //   <csv>
 //     <record offset="71">
-//       <prenoms>Anaïs</field>
-//       <nombre>137</field>
-//       <sexe>F</field>
-//       <annee>2004</field>
+//       <prenoms>Anaïs</prenoms>
+//       <nombre>137</nombre>
+//       <sexe>F</sexe>
+//       <annee>2004</annee>
 //     </record>
 //     <record offset="1099">
-//       <prenoms>Anaïs</field>
-//       <nombre>124</field>
-//       <sexe>F</field>
-//       <annee>2005</field>
+//       <prenoms>Anaïs</prenoms>
+//       <nombre>124</nombre>
+//       <sexe>F</sexe>
+//       <annee>2005</annee>
 //     </record>
 //   </csv>
 // </root>
