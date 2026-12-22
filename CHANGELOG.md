@@ -27,6 +27,7 @@ All Notable changes to `Csv` will be documented in this file
 - Allow `HTMLConverter::tr('')` and `HTMLConverter::td('')` to clear previously configured attribute names.
 - Reduced column lookup overhead when filtering and sorting records with `Statement`.
 - `Reader::firstAsObject()` and `Reader::nthAsObject()` apply the header mapper before formatting the record.
+- `SetField::parse()` returns `null` when none of the values belong to the enum, so that unrelated columns are no longer inferred as sets.
 
 ### Remove
 

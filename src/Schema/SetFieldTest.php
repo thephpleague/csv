@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace League\Csv\Schema\Tests;
 
+use League\Csv\Reader;
 use League\Csv\Schema\FieldType;
+use League\Csv\Schema\Inspector;
 use League\Csv\Schema\SetField;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -79,6 +81,36 @@ final class SetFieldTest extends TestCase
 
         self::assertNull($field->parse(''));
         self::assertNull($field->parse('   '));
+    }
+
+    public function test_it_returns_null_when_no_value_belongs_to_the_set(): void
+    {
+        $field = SetField::fromEnum(TestSetEnum::class);
+
+        self::assertNull($field->parse('foobar'));
+        self::assertNull($field->parse('foo,bar'));
+        self::assertNull($field->parse(' , ,'));
+        self::assertSame([TestSetEnum::Read], $field->parse('foo,read'));
+    }
+
+    public function test_it_does_not_match_unrelated_columns_during_inference(): void
+    {
+        $document = <<<CSV
+name,permissions
+Ada,"read,write"
+Bob,read
+CSV;
+        $reader = Reader::fromString($document)->setHeaderOffset(0);
+        $inspector = Inspector::default()->appendFields(SetField::fromEnum(TestSetEnum::class));
+
+        self::assertSame([
+            'name' => 'string',
+            'permissions' => 'set(enum(League\Csv\Schema\Tests\TestSetEnum))',
+        ], $reader->inferSchema($inspector)->types());
+        self::assertSame(
+            ['name' => 'Ada', 'permissions' => [TestSetEnum::Read, TestSetEnum::Write]],
+            $reader->firstInferred($inspector)
+        );
     }
 
     public function test_it_parses_a_set_value(): void

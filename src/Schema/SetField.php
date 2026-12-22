@@ -97,7 +97,7 @@ final class SetField extends FieldEvaluator implements Field
             $result[$part] = $parsed;
         }
 
-        return array_values($result);
+        return [] === $result ? null : array_values($result);
     }
 
     public function metadata(): FieldMetadata
