@@ -504,4 +504,18 @@ CSV;
 
         self::assertSame([2, 2, 1], $total);
     }
+
+    public function testGetRecordsAsObjectWithAnUnorderedHeaderMapper(): void
+    {
+        $person = new class () {
+            public string $id;
+            public string $name;
+        };
+
+        $first = [...ResultSet::from(Reader::fromString('1,x,ann'))->getRecordsAsObject($person::class, [2 => 'name', 0 => 'id'])][0];
+
+        self::assertInstanceOf($person::class, $first);
+        self::assertSame('1', $first->id);
+        self::assertSame('ann', $first->name);
+    }
 }

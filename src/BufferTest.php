@@ -1113,4 +1113,22 @@ CSV;
         self::assertSame(['id' => 30], $buffer->nth(1));
         self::assertSame([], $buffer->nth(2));
     }
+
+    #[Test]
+    public function it_maps_object_properties_with_an_unordered_header_mapper(): void
+    {
+        $person = new class () {
+            public string $id;
+            public string $name;
+        };
+
+        $buffer = new Buffer();
+        $buffer->insert(['1', 'x', 'ann']);
+
+        $first = [...$buffer->getRecordsAsObject($person::class, [2 => 'name', 0 => 'id'])][0];
+
+        self::assertInstanceOf($person::class, $first);
+        self::assertSame('1', $first->id);
+        self::assertSame('ann', $first->name);
+    }
 }

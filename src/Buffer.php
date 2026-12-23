@@ -180,7 +180,7 @@ final class Buffer implements TabularData
      */
     public function getRecordsAsObject(string $className, array $header = []): Iterator
     {
-        return Denormalizer::assignAll($className, $this->getRecords($header), $this->filterHeader($header));
+        return Denormalizer::assignAll($className, $this->getRecords($header), array_values($this->filterHeader($header)));
     }
 
     /**

@@ -583,7 +583,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
         return Denormalizer::assignAll(
             $className,
             $this->combineHeader($this->prepareRecords(), $header),
-            $header
+            array_values($header)
         );
     }
 
