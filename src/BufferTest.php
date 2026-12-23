@@ -290,6 +290,19 @@ final class BufferTest extends TestCase
     }
 
     #[Test]
+    public function it_keeps_values_under_their_header_when_a_formatter_changes_the_field_order(): void
+    {
+        $buffer = new Buffer(['id', 'name']);
+        $buffer->addFormatter(fn (array $row): array => ['name' => $row['name'], 'id' => trim($row['id'])]);
+
+        $buffer->insert(['id' => ' 7 ', 'name' => 'ann']);
+        self::assertSame(['id' => '7', 'name' => 'ann'], $buffer->first());
+
+        $buffer->update(fn (array $row): bool => true, ['name' => 'bob']);
+        self::assertSame(['id' => '7', 'name' => 'bob'], $buffer->first());
+    }
+
+    #[Test]
     public function it_can_be_filled_by_inserting_new_record_on_buffer_without_header(): void
     {
         $buffer = new Buffer();
