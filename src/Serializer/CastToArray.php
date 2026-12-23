@@ -22,6 +22,7 @@ use ReflectionProperty;
 use function array_map;
 use function explode;
 use function filter_var;
+use function in_array;
 use function is_array;
 use function json_decode;
 use function strlen;
@@ -183,7 +184,20 @@ final class CastToArray implements TypeCasting
 
     private function filterElement(array $record): array
     {
-        return filter_var($record, $this->filterFlag, FILTER_REQUIRE_ARRAY);
+        $isBoolean = FILTER_VALIDATE_BOOLEAN === $this->filterFlag;
+        $options = FILTER_REQUIRE_ARRAY;
+        if ($isBoolean) {
+            $options |= FILTER_NULL_ON_FAILURE;
+        }
+
+        $result = filter_var($record, $this->filterFlag, $options);
+        $invalidValue = $isBoolean
+            ? in_array(null, $result, true)
+            : in_array(false, $result, true);
+
+        return ! $invalidValue
+            ? $result
+            : throw TypeCastingFailed::dueToInvalidValue($record, $this->type->value, info: $this->info);
     }
 
     /**

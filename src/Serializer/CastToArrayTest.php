@@ -15,6 +15,8 @@ namespace League\Csv\Serializer;
 
 use Countable;
 use DateTimeInterface;
+use League\Csv\Reader;
+use Order;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -184,4 +186,34 @@ final class CastToArrayTest extends TestCase
 
         self::assertSame(['john ', ' john', ' foo'], $cast->toVariable($string));
     }
+
+    #[Test]
+    public function it_fails_when_the_array_contains_invalid_value(): void
+    {
+        $csv = Reader::fromString("ids\n10;2O;30\n");   // "2O" is a typo, letter O
+        $csv->setHeaderOffset(0);
+
+        $this->expectException(TypeCastingFailed::class);
+        $csv->firstAsObject(MyOrder::class);
+    }
+
+    #[Test]
+    public function it_fails_when_the_array_contains_invalid_boolean(): void
+    {
+        $csv = Reader::fromString("ids\n1;O;0\n");   // "2O" is a typo, letter O
+        $csv->setHeaderOffset(0);
+
+        $this->expectException(TypeCastingFailed::class);
+        $csv->firstAsObject(MyOrderWithNullValues::class);
+    }
+}
+
+class MyOrder {
+    #[MapCell(options: ['type' => 'int', 'separator' => ';'])]
+    public array $ids;
+}
+
+class MyOrderWithNullValues {
+    #[MapCell(options: ['type' => 'bool', 'separator' => ';'])]
+    public array $ids;
 }
