@@ -763,6 +763,40 @@ CSV;
 
         self::assertEquals($item, $document->firstAsObject($item::class));
     }
+
+    #[Test]
+    public function it_will_inherit_trim_setting_from_map_record_when_map_cell_does_not_override_it(): void
+    {
+        $csv = <<<CSV
+name,city,note
+  ann  ,  Paris  ,  keep spaces  
+CSV;
+        $item = new #[MapRecord(trimFieldValueBeforeCasting: true)] class ('ann', 'Paris', '  keep spaces  ') {
+            public function __construct(
+                public string $name,
+                #[MapCell(column: 'city')]
+                public string $town,
+                #[MapCell(column: 'note', trimFieldValueBeforeCasting: false)]
+                public string $note,
+            ) {
+            }
+        };
+
+        $document = Reader::fromString($csv);
+        $document->setHeaderOffset(0);
+
+        self::assertEquals($item, $document->firstAsObject($item::class));
+
+        $withoutMapRecord = new class ('  Paris  ') {
+            public function __construct(
+                #[MapCell(column: 'city')]
+                public string $town,
+            ) {
+            }
+        };
+
+        self::assertEquals($withoutMapRecord, $document->firstAsObject($withoutMapRecord::class));
+    }
 }
 
 enum Place: string
