@@ -29,6 +29,7 @@ All Notable changes to `Csv` will be documented in this file
 - Reduced column lookup overhead when filtering and sorting records with `Statement`.
 - `Reader::firstAsObject()` and `Reader::nthAsObject()` apply the header mapper before formatting the record.
 - `SetField::parse()` returns `null` when none of the values belong to the enum, so that unrelated columns are no longer inferred as sets.
+- `Statement` and `ResultSet::slice()` return no records instead of throwing `OutOfBoundsException` when the offset is past the last record of a sorted or array-backed result.
 
 ### Remove
 
