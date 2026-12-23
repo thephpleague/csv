@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace League\Csv\Query;
 
+use ArrayIterator;
 use Deprecated;
+use IteratorIterator;
 use League\Csv\MapIterator;
 use LimitIterator;
 
@@ -45,6 +47,12 @@ final readonly class Limit
      */
     public function slice(iterable $value): LimitIterator
     {
-        return new LimitIterator(MapIterator::toIterator($value), $this->offset, $this->length);
+        $iterator = MapIterator::toIterator($value);
+        // LimitIterator uses ArrayIterator::seek(), which throws when the offset is past the last item.
+        if ($iterator instanceof ArrayIterator) {
+            $iterator = new IteratorIterator($iterator);
+        }
+
+        return new LimitIterator($iterator, $this->offset, $this->length);
     }
 }

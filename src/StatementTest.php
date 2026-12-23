@@ -135,6 +135,32 @@ final class StatementTest extends TestCase
         [...$this->stmt->offset(1)->limit(0)->process($this->csv)];
     }
 
+    #[DataProvider('offsetPastLastRecordProvider')]
+    public function testOffsetPastLastRecordWithOrderByReturnsNoRecords(int $offset): void
+    {
+        $result = $this->stmt
+            ->orderByAsc(0)
+            ->offset($offset)
+            ->process($this->csv);
+
+        self::assertSame([], [...$result]);
+    }
+
+    public static function offsetPastLastRecordProvider(): array
+    {
+        return [
+            'equal to the number of records' => [2],
+            'greater than the number of records' => [10],
+        ];
+    }
+
+    public function testOffsetPastLastRecordOnArrayResultSetReturnsNoRecords(): void
+    {
+        $result = (new ResultSet([['jane']]))->slice(1);
+
+        self::assertSame([], [...$result]);
+    }
+
     public function testFilter(): void
     {
         $func2 = fn (array $row): bool => !in_array('john', $row, true);
