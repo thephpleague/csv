@@ -37,7 +37,7 @@ enum Bom: string
         $str = match (true) {
             $sequence instanceof SplFileObject,
             $sequence instanceof Stream => self::getContents($sequence, 4, 0),
-            is_resource($sequence) => stream_get_contents($sequence, 4, 0),
+            is_resource($sequence) => self::getResourceContents($sequence, 4, 0),
             $sequence instanceof AbstractCsv => $sequence->getInputBOM(),
             $sequence instanceof Stringable,
             is_string($sequence) => substr((string) $sequence, 0, 4),
@@ -75,6 +75,39 @@ enum Bom: string
             return $str;
         } catch (Throwable) {
             return null;
+        }
+    }
+
+    /**
+     * Reads a few bytes from a resource without moving it.
+     *
+     * A non-seekable resource is not read at all: the bytes could not be given back,
+     * and detection that cannot be undone is worse than no detection.
+     *
+     * @param resource $resource
+     * @param int<1,max> $length
+     */
+    private static function getResourceContents($resource, int $length, int $offset): ?string
+    {
+        if (true !== stream_get_meta_data($resource)['seekable']) {
+            return null;
+        }
+
+        $position = ftell($resource);
+        if (false === $position) {
+            return null;
+        }
+
+        try {
+            if (-1 === fseek($resource, $offset)) {
+                return null;
+            }
+
+            $str = fread($resource, $length);
+
+            return false === $str ? null : $str;
+        } finally {
+            fseek($resource, $position);
         }
     }
 

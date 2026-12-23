@@ -179,6 +179,20 @@ end']],
         );
     }
 
+    public function testItSkipsTheBOMSequenceOfAStreamResource(): void
+    {
+        $resource = fopen('php://temp', 'r+');
+        self::assertIsResource($resource);
+        fwrite($resource, "\xFF\xFEa\x00b\x00c\x00");
+        rewind($resource);
+
+        CharsetConverter::addBOMSkippingTo($resource);
+
+        self::assertSame('abc', stream_get_contents($resource));
+
+        fclose($resource);
+    }
+
     #[DataProvider('providesBOMSequences')]
     public static function testItSkipBOMSequenceBeforeConsumingTheCSVStream(string $sequence): void
     {
