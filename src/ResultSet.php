@@ -488,7 +488,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
         return Denormalizer::assignAll(
             $className,
             $this->combineHeader($header),
-            $header
+            array_values($header)
         );
     }
 
