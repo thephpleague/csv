@@ -83,11 +83,13 @@ enum Bom: string
      *
      * A non-seekable resource is not read at all: the bytes could not be given back,
      * and detection that cannot be undone is worse than no detection.
+     *
+     * @param resource $resource
+     * @param int<1,max> $length
      */
-    private static function getResourceContents(mixed $resource, int $length, int $offset): ?string
+    private static function getResourceContents($resource, int $length, int $offset): ?string
     {
-        $meta = stream_get_meta_data($resource);
-        if (true !== ($meta['seekable'] ?? false)) {
+        if (true !== stream_get_meta_data($resource)['seekable']) {
             return null;
         }
 

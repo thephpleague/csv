@@ -29,6 +29,7 @@ final class BomTest extends TestCase
     public function test_bom_detection_from_a_seekable_resource_leaves_it_untouched(): void
     {
         $resource = fopen('php://temp', 'r+');
+        self::assertIsResource($resource);
         fwrite($resource, "\xEF\xBB\xBFid,name\n");
         rewind($resource);
 
@@ -42,6 +43,7 @@ final class BomTest extends TestCase
     public function test_bom_detection_does_not_read_a_non_seekable_resource(): void
     {
         $resource = popen('printf "id,name"', 'r');
+        self::assertIsResource($resource);
 
         self::assertNull(Bom::tryFromSequence($resource));
         self::assertSame('id,name', stream_get_contents($resource));
