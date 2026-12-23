@@ -596,7 +596,16 @@ final class Buffer implements TabularData
             true === $validator($record) || throw CannotInsertRecord::triggerOnValidation($name, $record);
         }
 
-        return !array_is_list($record) ? array_values($record) : $record;
+        if (array_is_list($record)) {
+            return $record;
+        }
+
+        // Match the fields by name in case a formatter changed their order.
+        if ([] === array_diff_key($this->nullRecord, $record)) {
+            $record = array_replace($this->nullRecord, $record);
+        }
+
+        return array_values($record);
     }
 
     private function filterPredicate(Predicate|Closure|callable $predicate): Predicate

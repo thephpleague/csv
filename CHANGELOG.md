@@ -23,6 +23,7 @@ All Notable changes to `Csv` will be documented in this file
 - Reduced repeated header mapping in `ResultSet::select()` and `ResultSet::selectAllExcept()`.
 - `Buffer::insert` accepts associative records with numeric field names like `2025`, and `Schema::append` keeps these names.
 - `Buffer::update` updates the fields by offset when the buffer has a header, and no longer sets the fields missing from a list to `null`.
+- `Buffer::insert` and `Buffer::update` keep values under the right columns when a formatter changes the field order.
 - `ResultSet::fetchColumn()` and `ResultSet::fetchPairs()` now apply the header to indexed rows.
 - Reduced iteration overhead in `fetchColumn()` and `fetchPairs()` for streaming CSV data.
 - Allow `HTMLConverter::tr('')` and `HTMLConverter::td('')` to clear previously configured attribute names.
