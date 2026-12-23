@@ -506,6 +506,8 @@ private CarbonInterface $observedOn;
 
 <p class="message-warning">Whenever the <code>className</code> argument is required but is invalid or missing an exception will be thrown.</p>
 
+<p class="message-warning">A date missing from the calendar, like <code>2024-02-31</code>, can not be converted and will trigger a <code>TypeCastingFailed</code> exception.</p>
+
 ### CastToArray
 
 Converts the value into a PHP `array`. You are required to specify the array shape for the conversion to happen. The class

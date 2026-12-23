@@ -112,6 +112,49 @@ final class CastToDateTest extends TestCase
         $cast->toVariable('DateClass');
     }
 
+    #[DataProvider('missingCalendarDates')]
+    public function testItShouldThrowIfTheDateDoesNotExistInTheCalendar(?string $format, string $value): void
+    {
+        $cast = new CastToDate(new ReflectionProperty((new class () {
+            public ?DateTimeInterface $dateTimeInterface = null;
+        })::class, 'dateTimeInterface'));
+        $cast->setOptions(format: $format);
+
+        $this->expectException(TypeCastingFailed::class);
+
+        $cast->toVariable($value);
+    }
+
+    public static function missingCalendarDates(): iterable
+    {
+        yield 'day missing from the month' => ['format' => null, 'value' => '2024-02-31'];
+        yield 'zero date' => ['format' => null, 'value' => '0000-00-00'];
+        yield 'day missing from the month with a format' => ['format' => '!d/m/Y', 'value' => '31/02/2024'];
+        yield 'leap day outside of a leap year' => ['format' => '!Y-m-d', 'value' => '2023-02-29'];
+        yield 'day and month swapped' => ['format' => '!d/m/Y', 'value' => '03/25/2024'];
+        yield 'zero date with a format' => ['format' => 'Y-m-d H:i:s', 'value' => '0000-00-00 00:00:00'];
+    }
+
+    #[DataProvider('existingDates')]
+    public function testItConvertsDatesThatExistInTheCalendar(?string $format, string $value, string $expected): void
+    {
+        $cast = new CastToDate(new ReflectionProperty((new class () {
+            public ?DateTimeInterface $dateTimeInterface = null;
+        })::class, 'dateTimeInterface'));
+        $cast->setOptions(format: $format);
+
+        self::assertSame($expected, $cast->toVariable($value)?->format('Y-m-d H:i'));
+    }
+
+    public static function existingDates(): iterable
+    {
+        yield 'leap day' => ['format' => '!d/m/Y', 'value' => '29/02/2024', 'expected' => '2024-02-29 00:00'];
+        yield 'month only' => ['format' => '!m/Y', 'value' => '02/2024', 'expected' => '2024-02-01 00:00'];
+        yield 'relative date' => ['format' => null, 'value' => 'last day of february 2024 00:00', 'expected' => '2024-02-29 00:00'];
+        yield 'midnight written as 24:00' => ['format' => 'd/m/Y H:i', 'value' => '31/12/2024 24:00', 'expected' => '2025-01-01 00:00'];
+        yield 'trailing data allowed by the format' => ['format' => '!Y-m-d+', 'value' => '2024-02-29 (Thursday)', 'expected' => '2024-02-29 00:00'];
+    }
+
     public function testItCShouldThrowIfTheOptionsAreInvalid(): void
     {
         $this->expectException(MappingFailed::class);

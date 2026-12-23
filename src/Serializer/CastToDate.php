@@ -23,6 +23,9 @@ use ReflectionProperty;
 use Throwable;
 
 use function class_exists;
+use function date_parse;
+use function date_parse_from_format;
+use function in_array;
 use function is_string;
 
 /**
@@ -112,7 +115,7 @@ final class CastToDate implements TypeCasting
             $date = null !== $this->format ?
                 ($this->class)::createFromFormat($this->format, $value, $this->timezone) :
                 new ($this->class)($value, $this->timezone);
-            if (false === $date) {
+            if (false === $date || !$this->isExistingDate($value)) {
                 throw TypeCastingFailed::dueToInvalidValue($value, $this->class, info: $this->info);
             }
         } catch (Throwable $exception) {
@@ -124,6 +127,18 @@ final class CastToDate implements TypeCasting
         }
 
         return $date;
+    }
+
+    /**
+     * PHP does not fail on a date missing from the calendar: 2024-02-31 becomes 2024-03-02
+     * and the only trace left is a warning in the parsing result.
+     */
+    private function isExistingDate(string $value): bool
+    {
+        /** @var array{warnings: array<int, string>} $parsed */
+        $parsed = null !== $this->format ? date_parse_from_format($this->format, $value) : date_parse($value);
+
+        return !in_array('The parsed date was invalid', $parsed['warnings'], true);
     }
 
     /**
