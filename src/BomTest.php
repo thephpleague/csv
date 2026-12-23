@@ -26,6 +26,29 @@ final class BomTest extends TestCase
         self::assertSame($expected, Bom::tryFromSequence($sequence));
     }
 
+    public function test_bom_detection_from_a_seekable_resource_leaves_it_untouched(): void
+    {
+        $resource = fopen('php://temp', 'r+');
+        fwrite($resource, "\xEF\xBB\xBFid,name\n");
+        rewind($resource);
+
+        self::assertSame(Bom::Utf8, Bom::tryFromSequence($resource));
+        self::assertSame(0, ftell($resource));
+        self::assertSame("\xEF\xBB\xBFid,name\n", stream_get_contents($resource));
+
+        fclose($resource);
+    }
+
+    public function test_bom_detection_does_not_read_a_non_seekable_resource(): void
+    {
+        $resource = popen('printf "id,name"', 'r');
+
+        self::assertNull(Bom::tryFromSequence($resource));
+        self::assertSame('id,name', stream_get_contents($resource));
+
+        pclose($resource);
+    }
+
     public static function BomSequencesProvider(): array
     {
         return [
