@@ -14,6 +14,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
+- `Statement::whereNot()`, `Statement::whereNotColumn()` and `Statement::whereNotOffset()` negated every condition chained before them, they now only negate their own condition.
 - Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
 - Reduced filtering overhead in `Reader` with a header offset and field casting overhead in `Reader::getRecordsAsObject()`.
 - Reduced repeated header validation, key sorting and row mapping in `Buffer` when inserting, reading, updating, deleting and reducing records.

@@ -214,7 +214,7 @@ class Statement
         $predicates = Query\Constraint\Criteria::all(...$this->where);
 
         $clone->where = [match ($joiner) {
-            'not' => $predicates->not($predicate),
+            'not' => $predicates->andNot($predicate),
             'or' => $predicates->or($predicate),
             'xor' => $predicates->xor($predicate),
         }];
