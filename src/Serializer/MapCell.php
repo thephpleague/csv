@@ -28,7 +28,7 @@ final readonly class MapCell
         public array $options = [],
         public bool $ignore = false,
         public ?bool $convertEmptyStringToNull = null,
-        public ?bool $trimFieldValueBeforeCasting = false,
+        public ?bool $trimFieldValueBeforeCasting = null,
     ) {
     }
 }
