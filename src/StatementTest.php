@@ -187,6 +187,35 @@ final class StatementTest extends TestCase
         self::assertCount(0, $result3);
     }
 
+    public function testWhereNotOnlyNegatesItsOwnCondition(): void
+    {
+        $csv = Reader::fromString("name,city\nann,Paris\nbob,Lyon\ncat,Paris\n");
+        $csv->setHeaderOffset(0);
+
+        $result = (new Statement())
+            ->andWhere('city', '=', 'Paris')
+            ->whereNot('name', '=', 'ann')
+            ->process($csv);
+
+        self::assertCount(1, $result);
+        self::assertSame('cat', $result->first()['name']);
+
+        $result = (new Statement())
+            ->andWhere('city', '=', 'Paris')
+            ->whereNotColumn('name', '=', 'city')
+            ->process($csv);
+
+        self::assertCount(2, $result);
+
+        $result = (new Statement())
+            ->andWhere('city', '=', 'Paris')
+            ->whereNotOffset(fn (int $offset): bool => 1 === $offset)
+            ->process($csv);
+
+        self::assertCount(1, $result);
+        self::assertSame('cat', $result->first()['name']);
+    }
+
     public function testOrderBy(): void
     {
         $calculated = $this->stmt
