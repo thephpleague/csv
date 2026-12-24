@@ -88,7 +88,7 @@ final class TimeField extends FieldEvaluator implements Field
     public function parse(mixed $value): ?string
     {
         if ($value instanceof DateTimeInterface) {
-            return $value->format('H:i:s');
+            return implode($this->separator, [$value->format('H'), $value->format('i'), $value->format('s')]);
         }
 
         if ($value instanceof BackedEnum) {
