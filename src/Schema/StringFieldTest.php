@@ -169,6 +169,28 @@ final class StringFieldTest extends TestCase
         self::assertSame(0.8, $field->confidenceThreshold());
     }
 
+    #[DataProvider('uuidProvider')]
+    public function testUuidAcceptsEveryVersion(string $uuid, ?string $expected): void
+    {
+        self::assertSame($expected, StringField::uuid()->parse($uuid));
+    }
+
+    /**
+     * The valid UUIDs are the examples of the RFC 9562.
+     *
+     * @return iterable<string, array{uuid: string, expected: ?string}>
+     */
+    public static function uuidProvider(): iterable
+    {
+        yield 'version 1' => ['uuid' => 'C232AB00-9414-11EC-B3C8-9F6BDECED846', 'expected' => 'C232AB00-9414-11EC-B3C8-9F6BDECED846'];
+        yield 'version 4' => ['uuid' => '919108f7-52d1-4320-9bac-f847db4148a8', 'expected' => '919108f7-52d1-4320-9bac-f847db4148a8'];
+        yield 'version 6' => ['uuid' => '1EC9414C-232A-6B00-B3C8-9F6BDECED846', 'expected' => '1EC9414C-232A-6B00-B3C8-9F6BDECED846'];
+        yield 'version 7' => ['uuid' => '017F22E2-79B0-7CC3-98C4-DC0C0C07398F', 'expected' => '017F22E2-79B0-7CC3-98C4-DC0C0C07398F'];
+        yield 'version 8' => ['uuid' => '2489E9AD-2EE2-8E00-8EC9-32D5F69181C0', 'expected' => '2489E9AD-2EE2-8E00-8EC9-32D5F69181C0'];
+        yield 'unknown version' => ['uuid' => '017f22e2-79b0-9cc3-98c4-dc0c0c07398f', 'expected' => null];
+        yield 'unknown variant' => ['uuid' => '017f22e2-79b0-7cc3-18c4-dc0c0c07398f', 'expected' => null];
+    }
+
     public function testUlidFactoryCreatesValidStrategy(): void
     {
         $field = StringField::ulid();
