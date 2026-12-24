@@ -162,6 +162,23 @@ final class CharsetConverterTest extends TestCase
         ];
     }
 
+    public function testItConvertsNumericStringsToAMultibyteEncoding(): void
+    {
+        $record = ['name' => 'a', '1.5' => '12', 'price' => '-3.5', 'total' => 3, 'note' => null];
+        $utf16 = static fn (string $value): string => mb_convert_encoding($value, 'UTF-16LE', 'UTF-8');
+        $expected = [
+            $utf16('name') => $utf16('a'),
+            $utf16('1.5') => $utf16('12'),
+            $utf16('price') => $utf16('-3.5'),
+            $utf16('total') => 3,
+            $utf16('note') => null,
+        ];
+
+        $converter = (new CharsetConverter())->inputEncoding('UTF-8')->outputEncoding('UTF-16LE');
+
+        self::assertSame($expected, $converter($record));
+    }
+
     public function testItDoesNotChangeTheCSVContentIfNoBOMSequenceIsFound(): void
     {
         $data = <<<CSV
