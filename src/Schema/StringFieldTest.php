@@ -198,6 +198,27 @@ final class StringFieldTest extends TestCase
         self::assertSame('string(ulid)', $field->name());
     }
 
+    #[DataProvider('ulidProvider')]
+    public function testUlidRejectsValuesAbove128Bits(string $ulid, ?string $expected): void
+    {
+        self::assertSame($expected, StringField::ulid()->parse($ulid));
+    }
+
+    /**
+     * @see https://github.com/ulid/spec#overflow-errors-when-parsing-base32-strings
+     *
+     * @return iterable<string, array{ulid: string, expected: ?string}>
+     */
+    public static function ulidProvider(): iterable
+    {
+        yield 'upper case' => ['ulid' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'expected' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'];
+        yield 'lower case' => ['ulid' => '01arz3ndektsv4rrffq69g5fav', 'expected' => '01arz3ndektsv4rrffq69g5fav'];
+        yield 'largest ULID' => ['ulid' => '7ZZZZZZZZZZZZZZZZZZZZZZZZZ', 'expected' => '7ZZZZZZZZZZZZZZZZZZZZZZZZZ'];
+        yield 'overflow' => ['ulid' => '80000000000000000000000000', 'expected' => null];
+        yield 'overflow with a letter' => ['ulid' => 'ABCDEFGHJKMNPQRSTVWXYZ0123', 'expected' => null];
+        yield 'letter outside of the alphabet' => ['ulid' => '01ARZ3NDEKTSV4RRFFQ69G5FAI', 'expected' => null];
+    }
+
     public function testHexColorFactoryCreatesValidStrategy(): void
     {
         $field = StringField::hexColor();
