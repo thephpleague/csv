@@ -161,7 +161,7 @@ final class CastToDate implements TypeCasting
         null !== $type || throw throw MappingFailed::dueToTypeCastingUnsupportedType($reflectionProperty, $this, DateTimeInterface::class, 'mixed');
 
         /** @var class-string<DateTimeInterface> $className */
-        $className = $type[1]->getName();
+        $className = Type::Mixed->equals($type[0]) ? DateTimeInterface::class : $type[1]->getName();
 
         return [$type[0], $className, $isNullable];
     }

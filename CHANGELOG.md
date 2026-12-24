@@ -36,6 +36,7 @@ All Notable changes to `Csv` will be documented in this file
 - `StringField::uuid()` recognizes the UUID versions 6, 7 and 8, so that a column with such UUIDs is no longer inferred as a plain string.
 - `StringField::ulid()` rejects the values above 128 bits, whose first character is greater than `7`, as the ULID specification requires.
 - `CastToArray` returns invalid values see [#678](https://github.com/thephpleague/csv/issues/678)
+- `CastToDate` works with properties and arguments typed `mixed` instead of always throwing `MappingFailed`.
 - `CastToString` casts integer and float record values to string instead of returning `null` for a nullable string property, and throws `TypeCastingFailed` for other non-string values see [#682](https://github.com/thephpleague/csv/issues/682)
 
 ### Remove

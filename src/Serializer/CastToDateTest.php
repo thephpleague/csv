@@ -20,6 +20,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionParameter;
 use ReflectionProperty;
 
 use function preg_quote;
@@ -195,6 +196,77 @@ final class CastToDateTest extends TestCase
         $cast->setOptions('2023-01-01');
 
         self::assertEquals(new DateTimeImmutable('2023-01-01'), $cast->toVariable(null));
+    }
+
+    #[DataProvider('mixedAccessors')]
+    public function testItCanConvertADateWithAMixedType(ReflectionProperty|ReflectionParameter $accessor): void
+    {
+        $cast = new CastToDate($accessor);
+        $cast->setOptions(format: '!Y-m-d', timezone: 'Africa/Kinshasa');
+        $date = $cast->toVariable('2023-10-30');
+
+        self::assertInstanceOf(DateTimeImmutable::class, $date);
+        self::assertSame('30-10-2023 00:00:00', $date->format('d-m-Y H:i:s'));
+        self::assertEquals(new DateTimeZone('Africa/Kinshasa'), $date->getTimezone());
+        self::assertNull($cast->toVariable(null));
+        self::assertNull($cast->toVariable(''));
+    }
+
+    #[DataProvider('mixedAccessors')]
+    public function testItCanConvertADateWithAMixedTypeAndAClassName(ReflectionProperty|ReflectionParameter $accessor): void
+    {
+        $cast = new CastToDate($accessor);
+        $cast->setOptions(default: '2023-01-01', className: DateTime::class);
+
+        self::assertEquals(new DateTime('2023-10-30'), $cast->toVariable('2023-10-30'));
+        self::assertEquals(new DateTime('2023-01-01'), $cast->toVariable(null));
+    }
+
+    #[DataProvider('mixedAccessorsWithInvalidClassName')]
+    public function testItFailsWithAMixedTypeAndAnInvalidClassName(ReflectionProperty|ReflectionParameter $accessor, string $className): void
+    {
+        $cast = new CastToDate($accessor);
+
+        $this->expectException(MappingFailed::class);
+        $this->expectExceptionMessage('the specified class via the `$className` argument is invalid or could not be found.');
+
+        $cast->setOptions(className: $className); /* @phpstan-ignore-line */
+    }
+
+    /**
+     * @return iterable<string, array{accessor: ReflectionProperty|ReflectionParameter}>
+     */
+    public static function mixedAccessors(): iterable
+    {
+        $class = new class () {
+            public mixed $mixed;
+            public $untyped; /* @phpstan-ignore-line */
+
+            public function setMixed(mixed $date): void
+            {
+            }
+
+            public function setUntyped($date): void /* @phpstan-ignore-line */
+            {
+            }
+        };
+
+        yield 'mixed property' => ['accessor' => new ReflectionProperty($class::class, 'mixed')];
+        yield 'untyped property' => ['accessor' => new ReflectionProperty($class::class, 'untyped')];
+        yield 'mixed argument' => ['accessor' => new ReflectionParameter([$class::class, 'setMixed'], 'date')];
+        yield 'untyped argument' => ['accessor' => new ReflectionParameter([$class::class, 'setUntyped'], 'date')];
+    }
+
+    /**
+     * @return iterable<string, array{accessor: ReflectionProperty|ReflectionParameter, className: string}>
+     */
+    public static function mixedAccessorsWithInvalidClassName(): iterable
+    {
+        foreach (self::mixedAccessors() as $name => $accessor) {
+            yield $name.' with an unknown class' => [...$accessor, 'className' => 'UnknownClass'];
+            yield $name.' with an interface' => [...$accessor, 'className' => MyDateInterface::class];
+            yield $name.' with a class which is not a date' => [...$accessor, 'className' => DateTimeZone::class];
+        }
     }
 
     #[DataProvider('invalidPropertyName')]
