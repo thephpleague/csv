@@ -25,6 +25,7 @@ All Notable changes to `Csv` will be documented in this file
 - `Buffer::update` updates the fields by offset when the buffer has a header, and no longer sets the fields missing from a list to `null`.
 - `Buffer::insert` and `Buffer::update` keep values under the right columns when a formatter changes the field order.
 - `ResultSet::fetchColumn()` and `ResultSet::fetchPairs()` now apply the header to indexed rows.
+- `ResultSet::jsonSerialize()` applies the header to indexed rows, like `ResultSet::getRecords()`.
 - Reduced iteration overhead in `fetchColumn()` and `fetchPairs()` for streaming CSV data.
 - Allow `HTMLConverter::tr('')` and `HTMLConverter::td('')` to clear previously configured attribute names.
 - Reduced column lookup overhead when filtering and sorting records with `Statement`.

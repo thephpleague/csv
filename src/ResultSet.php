@@ -543,7 +543,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
     public function jsonSerialize(): array
     {
-        return array_values([...$this->records]);
+        return array_values([...$this->getRecords()]);
     }
 
     public function first(array $header = []): array
