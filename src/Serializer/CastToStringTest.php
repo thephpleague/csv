@@ -44,6 +44,32 @@ final class CastToStringTest extends TestCase
         })::class, 'int'));
     }
 
+    public function testItCastsIntegerAndFloatValuesToString(): void
+    {
+        $class = new class () {
+            public string $string;
+            public ?string $nullableString = null;
+        };
+
+        $nullable = new CastToString(new ReflectionProperty($class::class, 'nullableString'));
+        self::assertSame('4207', $nullable->toVariable(4207));
+        self::assertSame('1.5', $nullable->toVariable(1.5));
+
+        $nonNullable = new CastToString(new ReflectionProperty($class::class, 'string'));
+        self::assertSame('4207', $nonNullable->toVariable(4207));
+    }
+
+    public function testItFailsWithBooleanValueInsteadOfReturningNull(): void
+    {
+        $class = new class () {
+            public ?string $nullableString = null;
+        };
+        $cast = new CastToString(new ReflectionProperty($class::class, 'nullableString'));
+
+        $this->expectException(TypeCastingFailed::class);
+        $cast->toVariable(true);
+    }
+
     #[DataProvider('providesValidInputValue')]
     public function testItCanConvertStringToBool(
         ReflectionProperty $reflectionProperty,

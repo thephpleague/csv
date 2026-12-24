@@ -51,10 +51,14 @@ final class CastToString implements TypeCasting
     {
         if (is_string($value)) {
             $result = $value;
-        } elseif ($this->isNullable) {
+        } elseif (is_int($value) || is_float($value)) {
+            $result = (string) $value;
+        } elseif (null === $value && $this->isNullable) {
             $result = $this->default;
-        } else {
+        } elseif (null === $value) {
             throw TypeCastingFailed::dueToNotNullableType($this->type->value, info: $this->variableName);
+        } else {
+            throw TypeCastingFailed::dueToInvalidValue($value, $this->type->value, info: $this->variableName);
         }
 
         if (Type::Null === $this->type && null !== $result) {
