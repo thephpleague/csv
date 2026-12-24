@@ -44,7 +44,7 @@ final readonly class StructuredStringConstraint implements StringConstraint
     {
         return new self(
             fieldTypeName: 'ulid',
-            pattern: '/^[0-9A-HJKMNP-TV-Z]{26}$/i',
+            pattern: '/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/i',
         );
     }
 

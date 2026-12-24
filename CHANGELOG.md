@@ -34,6 +34,7 @@ All Notable changes to `Csv` will be documented in this file
 - `Statement` and `ResultSet::slice()` return no records instead of throwing `OutOfBoundsException` when the offset is past the last record of a sorted or array-backed result.
 - `CastToDate` throws a `TypeCastingFailed` exception for a date missing from the calendar, like `2024-02-31`, instead of moving it to another date.
 - `StringField::uuid()` recognizes the UUID versions 6, 7 and 8, so that a column with such UUIDs is no longer inferred as a plain string.
+- `StringField::ulid()` rejects the values above 128 bits, whose first character is greater than `7`, as the ULID specification requires.
 - `CastToArray` returns invalid values see [#678](https://github.com/thephpleague/csv/issues/678)
 
 ### Remove
