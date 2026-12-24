@@ -424,6 +424,10 @@ private ?bool $isValid;
 
 <p class="message-notice">This class is also responsible for automatically typecasting <code>true</code> and <code>false</code> typed properties.</p>
 
+For `true` and `false` types, the converted value must match the declared literal.
+Nullable literal types also accept `null`. If a default is provided, it must match
+the declared literal when used. A mismatch throws `TypeCastingFailed`.
+
 ### CastToInt and CastToFloat
 
 Converts the array value to an `int` or a `float` depending on the property type information. The class takes one

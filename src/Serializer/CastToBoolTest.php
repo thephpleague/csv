@@ -18,6 +18,7 @@ use DateTimeInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
+use stdClass;
 use Traversable;
 
 final class CastToBoolTest extends TestCase
@@ -162,6 +163,70 @@ final class CastToBoolTest extends TestCase
             'input' => true,
             'expected' => true,
         ];
+    }
+
+    #[DataProvider('nullableLiteralInputs')]
+    public function testItMapsNullableBooleanLiterals(
+        bool|string|null $trueInput,
+        bool|string|null $falseInput,
+        bool|string|null $unionInput,
+        ?true $expectedTrue,
+        ?false $expectedFalse,
+        bool $invalid = false,
+    ): void {
+        $class = new class () {
+            #[MapCell(options: ['default' => true])]
+            public ?true $enabled;
+            public stdClass|false|null $union;
+            private ?false $disabled;
+
+            #[MapCell('disabled')]
+            public function setDisabled(?false $disabled): void
+            {
+                $this->disabled = $disabled;
+            }
+
+            public function disabled(): ?false
+            {
+                return $this->disabled;
+            }
+        };
+
+        if ($invalid) {
+            $this->expectException(TypeCastingFailed::class);
+        }
+
+        $mapped = Denormalizer::assign($class::class, [
+            'enabled' => $trueInput,
+            'disabled' => $falseInput,
+            'union' => $unionInput,
+        ]);
+
+        self::assertInstanceOf($class::class, $mapped);
+        self::assertSame($expectedTrue, $mapped->enabled);
+        self::assertSame($expectedFalse, $mapped->disabled());
+        self::assertSame($expectedFalse, $mapped->union);
+    }
+
+    public static function nullableLiteralInputs(): iterable
+    {
+        yield 'matching literals' => ['yes', 'no', false, true, false];
+        yield 'empty fields use the default or null' => ['', '', null, true, null];
+        yield 'wrong value for nullable true property' => ['no', false, false, null, null, true];
+        yield 'wrong value for nullable false setter' => [true, 'yes', false, null, null, true];
+        yield 'wrong value for nullable union with false' => [true, false, 'yes', null, null, true];
+    }
+
+    public function testItRejectsAnIncompatibleDefaultForANullableBooleanLiteral(): void
+    {
+        $class = new class () {
+            #[MapCell(options: ['default' => false])]
+            public ?true $enabled;
+        };
+
+        $this->expectException(TypeCastingFailed::class);
+
+        Denormalizer::assign($class::class, ['enabled' => null]);
     }
 
     #[DataProvider('invalidPropertyName')]

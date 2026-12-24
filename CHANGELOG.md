@@ -38,6 +38,7 @@ All Notable changes to `Csv` will be documented in this file
 - `CastToArray` returns invalid values see [#678](https://github.com/thephpleague/csv/issues/678)
 - `CastToDate` works with properties and arguments typed `mixed` instead of always throwing `MappingFailed`.
 - `CastToString` casts integer and float record values to string instead of returning `null` for a nullable string property, and throws `TypeCastingFailed` for other non-string values see [#682](https://github.com/thephpleague/csv/issues/682)
+- `CastToBool` throws `TypeCastingFailed` when a converted value or default does not match a nullable `true` or `false` type.
 
 ### Remove
 

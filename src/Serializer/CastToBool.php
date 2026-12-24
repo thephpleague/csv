@@ -59,8 +59,9 @@ final class CastToBool implements TypeCasting
         };
 
         return match (true) {
-            Type::True->equals($this->type) && true !== $returnValue && !$this->isNullable,
-            Type::False->equals($this->type) && false !== $returnValue && !$this->isNullable => throw TypeCastingFailed::dueToInvalidValue(match (true) {
+            null === $returnValue => null,
+            Type::True->equals($this->type) && true !== $returnValue,
+            Type::False->equals($this->type) && false !== $returnValue => throw TypeCastingFailed::dueToInvalidValue(match (true) {
                 null === $value => 'null',
                 '' === $value => 'empty string',
                 default => $value,
