@@ -398,6 +398,16 @@ final class ResultSetTest extends TabularDataReaderTestCase
         );
     }
 
+    public function testJsonSerializeWithHeaderAndIndexedRecords(): void
+    {
+        $result = new ResultSet([3 => ['jane', 'doe'], 5 => ['john']], ['firstname', 'lastname']);
+
+        self::assertSame(
+            '[{"firstname":"jane","lastname":"doe"},{"firstname":"john","lastname":null}]',
+            json_encode($result)
+        );
+    }
+
     public function testHeaderThrowsExceptionOnError(): void
     {
         $this->expectException(SyntaxError::class);
