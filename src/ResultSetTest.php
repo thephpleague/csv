@@ -528,4 +528,45 @@ CSV;
         self::assertSame('1', $first->id);
         self::assertSame('ann', $first->name);
     }
+
+    public function testPositionalAsObjectMethodsMapColumnsBeyondTheResultSetHeader(): void
+    {
+        $result = new ResultSet([
+            ['1', 'first', 'ada'],
+            ['2', 'second', 'grace'],
+        ], ['id']);
+        $person = new class () {
+            public ?string $name;
+        };
+
+        $first = $result->firstAsObject($person::class, [2 => 'name']);
+        $second = $result->nthAsObject(1, $person::class, [2 => 'name']);
+        $last = $result->lastAsObject($person::class, [2 => 'name']);
+
+        self::assertInstanceOf($person::class, $first);
+        self::assertSame('ada', $first->name);
+        self::assertInstanceOf($person::class, $second);
+        self::assertSame('grace', $second->name);
+        self::assertInstanceOf($person::class, $last);
+        self::assertSame('grace', $last->name);
+    }
+
+    public function testPositionalAsObjectMethodsDistinguishEmptyRecordsFromMissingRecords(): void
+    {
+        $reader = Reader::fromString("row\n\nlast")->includeEmptyRecords();
+        $result = (new Statement())->process($reader);
+        $person = new class () {
+            public ?string $name;
+        };
+
+        $empty = $result->nthAsObject(1, $person::class, ['name']);
+        $lastEmpty = (new ResultSet([['row'], []]))->lastAsObject($person::class, ['name']);
+
+        self::assertInstanceOf($person::class, $empty);
+        self::assertNull($empty->name);
+        self::assertNull($result->nthAsObject(3, $person::class, ['name']));
+        self::assertInstanceOf($person::class, $lastEmpty);
+        self::assertNull($lastEmpty->name);
+        self::assertNull((new ResultSet())->lastAsObject($person::class, ['name']));
+    }
 }

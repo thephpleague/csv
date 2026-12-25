@@ -584,33 +584,19 @@ class ResultSet implements TabularDataReader, JsonSerializable
     /**
      * @param class-string $className
      *
-     * @throws InvalidArgument|ReflectionException
+     * @throws InvalidArgument|ReflectionException|SyntaxError
      */
     public function nthAsObject(int $nth, string $className, array $header = []): ?object
     {
-        $header = $this->prepareHeader($header);
-        $record = $this->nth($nth);
-        if ([] === $record) {
-            return null;
-        }
+        $record = $this->nth($nth, $header);
 
-        if ([] === $header || $this->header === $header) {
-            return Denormalizer::assign($className, $record);
-        }
-
-        $row = array_values($record);
-        $record = [];
-        foreach ($header as $offset => $headerName) {
-            $record[$headerName] = $row[$offset] ?? null;
-        }
-
-        return Denormalizer::assign($className, $record);
+        return [] === $record ? null : Denormalizer::assign($className, $record);
     }
 
     /**
      * @param class-string $className
      *
-     * @throws InvalidArgument|ReflectionException
+     * @throws InvalidArgument|ReflectionException|SyntaxError
      */
     public function firstAsObject(string $className, array $header = []): ?object
     {
@@ -624,23 +610,9 @@ class ResultSet implements TabularDataReader, JsonSerializable
      */
     public function lastAsObject(string $className, array $header = []): ?object
     {
-        $header = $this->prepareHeader($header);
-        $record = $this->last();
-        if ([] === $record) {
-            return null;
-        }
+        $record = $this->last($header);
 
-        if ([] === $header || $this->header === $header) {
-            return Denormalizer::assign($className, $record);
-        }
-
-        $row = array_values($record);
-        $record = [];
-        foreach ($header as $offset => $headerName) {
-            $record[$headerName] = $row[$offset] ?? null;
-        }
-
-        return Denormalizer::assign($className, $record);
+        return [] === $record ? null : Denormalizer::assign($className, $record);
     }
 
     public function fetchColumn(string|int $index = 0): Iterator
