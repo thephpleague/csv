@@ -13,7 +13,9 @@ declare(strict_types=1);
 
 namespace League\Csv\Schema;
 
+use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(TimeField::class)]
@@ -127,5 +129,24 @@ final class TimeFieldTest extends TestCase
     {
         self::assertNull(TimeField::minutes(separator: '.')->parse('10x30'));
         self::assertSame('10/30/00', TimeField::minutes(separator: '/')->parse('10/30'));
+    }
+
+    #[DataProvider('separatorProvider')]
+    public function test_separator_is_used_with_a_datetime_object(string $separator, string $expected): void
+    {
+        $field = TimeField::seconds(separator: $separator);
+
+        self::assertSame($expected, $field->parse(new DateTimeImmutable('2025-01-02 10:20:30')));
+        self::assertSame($expected, $field->parse($expected));
+    }
+
+    /**
+     * @return iterable<string, array{separator: string, expected: string}>
+     */
+    public static function separatorProvider(): iterable
+    {
+        yield 'default separator' => ['separator' => ':', 'expected' => '10:20:30'];
+        yield 'other separator' => ['separator' => '-', 'expected' => '10-20-30'];
+        yield 'separator that is a date format character' => ['separator' => 'h', 'expected' => '10h20h30'];
     }
 }
