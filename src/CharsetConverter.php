@@ -26,7 +26,6 @@ use function get_debug_type;
 use function get_resource_type;
 use function in_array;
 use function is_array;
-use function is_numeric;
 use function is_resource;
 use function is_string;
 use function mb_check_encoding;
@@ -518,11 +517,11 @@ class CharsetConverter extends php_user_filter
      */
     final protected function encodeField(int|float|string|null $value, int|string $offset): array
     {
-        if (null !== $value && !is_numeric($value)) {
+        if (is_string($value)) {
             $value = mb_convert_encoding($value, $this->output_encoding, $this->input_encoding);
         }
 
-        if (!is_numeric($offset)) {
+        if (is_string($offset)) {
             $offset = mb_convert_encoding($offset, $this->output_encoding, $this->input_encoding);
         }
 
