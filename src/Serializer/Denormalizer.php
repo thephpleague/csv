@@ -171,7 +171,8 @@ final class Denormalizer
      */
     public static function assign(string $className, array $record): object
     {
-        return (new self($className, array_keys($record)))->denormalize($record);
+        // PHP converts numeric column names, like `2025`, to integers when they are used as array keys.
+        return (new self($className, array_map(strval(...), array_keys($record))))->denormalize($record);
     }
 
     /**

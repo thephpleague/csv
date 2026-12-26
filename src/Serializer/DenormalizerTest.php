@@ -18,6 +18,7 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
+use League\Csv\Buffer;
 use League\Csv\Reader;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\Attributes\Test;
@@ -830,6 +831,28 @@ CSV;
         } finally {
             Denormalizer::unregisterAllAliases();
         }
+    }
+
+    public function it_can_map_a_single_record_with_numeric_column_names(): void
+    {
+        $class = new class () {
+            public string $country;
+            #[MapCell(column: '2025')]
+            public int $total;
+        };
+
+        $document = Reader::fromString("country,2025\nTogo,12\nGhana,34");
+        $document->setHeaderOffset(0);
+
+        $items = [
+            ...$document->getRecordsAsObject($class::class),
+            $document->firstAsObject($class::class),
+            $document->nthAsObject(1, $class::class),
+            $document->lastAsObject($class::class),
+            Buffer::from($document)->lastAsObject($class::class),
+        ];
+
+        self::assertSame([12, 34, 12, 34, 34, 34], array_column($items, 'total'));
     }
 }
 
