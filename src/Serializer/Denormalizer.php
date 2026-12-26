@@ -448,6 +448,8 @@ final class Denormalizer
             }
 
             $alias = '@_league_csv_generated_'.str_replace('\\', '_', $this->class->getName()).'__'.$name;
+            // The alias is already registered when the class has been mapped before.
+            Denormalizer::unregisterAlias($alias);
             Denormalizer::registerAlias($alias, Type::Mixed->value, $typeCaster);
 
             return CallbackCasting::class.$alias;
