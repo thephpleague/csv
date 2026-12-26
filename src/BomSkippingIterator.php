@@ -17,8 +17,6 @@ use Override;
 use SeekableIterator;
 use SplFileObject;
 
-use const SEEK_SET;
-
 /**
  * @internal
  */
@@ -71,7 +69,9 @@ final readonly class BomSkippingIterator implements SeekableIterator
     {
         $this->document->rewind();
         if (0 !== $this->bomLength) {
-            $this->fseek($this->bomLength, SEEK_SET);
+            // The BOM is read instead of being seeked over: once converted by a stream
+            // filter, its length may differ from the one it has in the document.
+            $this->document->fread($this->bomLength);
         }
     }
 

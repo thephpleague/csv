@@ -266,6 +266,27 @@ end']],
         self::assertSame($csv, $reader->toString());
     }
 
+    #[DataProvider('providesBOMWithAnExplicitByteOrder')]
+    public function testItSkipsTheBOMConvertedWithAnExplicitByteOrder(Bom $bom): void
+    {
+        $csv = "\"name\",city\n1,Рим\n";
+        $reader = Reader::fromString($bom->value.mb_convert_encoding($csv, $bom->encoding(), 'UTF-8'));
+        CharsetConverter::addTo($reader, $bom->encoding(), 'UTF-8');
+        $reader->setHeaderOffset(0);
+
+        self::assertSame(['name', 'city'], $reader->getHeader());
+        self::assertSame([['name' => '1', 'city' => 'Рим']], [...$reader]);
+        self::assertSame($csv, $reader->toString());
+    }
+
+    public static function providesBOMWithAnExplicitByteOrder(): iterable
+    {
+        yield 'UTF-16LE' => ['bom' => Bom::Utf16Le];
+        yield 'UTF-16BE' => ['bom' => Bom::Utf16Be];
+        yield 'UTF-32LE' => ['bom' => Bom::Utf32Le];
+        yield 'UTF-32BE' => ['bom' => Bom::Utf32Be];
+    }
+
     public static function providesUnicodeEncodingsWithBOM(): iterable
     {
         yield 'UTF-16 little endian' => ['encoding' => 'UTF-16', 'bom' => Bom::Utf16Le];

@@ -254,7 +254,9 @@ abstract class AbstractCsv implements ByteSequence, Stringable
         $this->getInputBOM();
         $this->document->rewind();
         $this->document->setFlags(0);
-        $this->is_input_bom_included || -1 < $this->document->fseek($this->input_bom?->length() ?? 0) || throw new RuntimeException('Unable to seek the document.');
+        $bomLength = $this->is_input_bom_included ? 0 : ($this->input_bom?->length() ?? 0);
+        // The BOM is read instead of being seeked over: a stream filter may have changed its length
+        0 === $bomLength || false !== $this->document->fread($bomLength) || throw new RuntimeException('Unable to read the document.');
 
         if (null !== $this->output_bom) {
             yield $this->output_bom->value;
