@@ -773,7 +773,7 @@ CSV;
 name,city,note
   ann  ,  Paris  ,  keep spaces
 CSV;
-        $item = new #[MapRecord(trimFieldValueBeforeCasting: true)] class ('ann', 'Paris', '  keep spaces  ') {
+        $item = new #[MapRecord(trimFieldValueBeforeCasting: true)] class ('ann', 'Paris', '  keep spaces') {
             public function __construct(
                 public string $name,
                 #[MapCell(column: 'city')]

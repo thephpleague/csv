@@ -16,7 +16,6 @@ namespace League\Csv\Serializer;
 use Countable;
 use DateTimeInterface;
 use League\Csv\Reader;
-use Order;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -208,12 +207,14 @@ final class CastToArrayTest extends TestCase
     }
 }
 
-class MyOrder {
+class MyOrder
+{
     #[MapCell(options: ['type' => 'int', 'separator' => ';'])]
     public array $ids;
 }
 
-class MyOrderWithNullValues {
+class MyOrderWithNullValues
+{
     #[MapCell(options: ['type' => 'bool', 'separator' => ';'])]
     public array $ids;
 }
