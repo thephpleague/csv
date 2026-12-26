@@ -771,7 +771,7 @@ CSV;
     {
         $csv = <<<CSV
 name,city,note
-  ann  ,  Paris  ,  keep spaces  
+  ann  ,  Paris  ,  keep spaces
 CSV;
         $item = new #[MapRecord(trimFieldValueBeforeCasting: true)] class ('ann', 'Paris', '  keep spaces  ') {
             public function __construct(
@@ -815,7 +815,7 @@ CSV;
         }
         PHP);
 
-        /** @var class-string $className */
+        /** @var class-string<object> $className */
         $className = 'League\Csv\Serializer\MappedWithClosure';
         $document = Reader::fromString("name\nbob\namy");
         $document->setHeaderOffset(0);
