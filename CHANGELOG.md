@@ -42,6 +42,7 @@ All Notable changes to `Csv` will be documented in this file
 - `CastToString` casts integer and float record values to string instead of returning `null` for a nullable string property, and throws `TypeCastingFailed` for other non-string values see [#682](https://github.com/thephpleague/csv/issues/682)
 - `CastToBool` throws `TypeCastingFailed` when a converted value or default does not match a nullable `true` or `false` type.
 - `CharsetConverter` converts numeric strings, which were left in the input encoding when converting records to or from encodings like `UTF-16LE`.
+- `Reader` skips the BOM converted by a stream filter, like with `CharsetConverter::addTo($reader, 'UTF-16LE', 'UTF-8')`, instead of returning unreadable records.
 - `ResultSet::firstAsObject()`, `ResultSet::nthAsObject()` and `ResultSet::lastAsObject()` apply the header mapper directly to the underlying record instead of remapping the already-headered row.
 
 ### Remove
