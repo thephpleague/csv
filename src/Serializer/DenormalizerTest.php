@@ -20,6 +20,7 @@ use DateTimeInterface;
 use DateTimeZone;
 use League\Csv\Buffer;
 use League\Csv\Reader;
+use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use SplFileObject;
@@ -800,6 +801,38 @@ CSV;
     }
 
     #[Test]
+    #[RequiresPhp('>= 8.5.0')]
+    public function it_can_map_a_class_using_a_closure_more_than_once(): void
+    {
+        // Closures in attributes are a parse error before PHP 8.5.
+        eval(<<<'PHP'
+        namespace League\Csv\Serializer;
+
+        final class MappedWithClosure
+        {
+            #[MapCell(column: 'name', cast: static function (mixed $value): string { return strtoupper($value); })]
+            public string $name;
+        }
+        PHP);
+
+        /** @var class-string $className */
+        $className = 'League\Csv\Serializer\MappedWithClosure';
+        $document = Reader::fromString("name\nbob\namy");
+        $document->setHeaderOffset(0);
+
+        try {
+            $items = [
+                $document->firstAsObject($className),
+                $document->nthAsObject(1, $className),
+                ...$document->getRecordsAsObject($className),
+            ];
+
+            self::assertSame(['BOB', 'AMY', 'BOB', 'AMY'], array_column($items, 'name'));
+        } finally {
+            Denormalizer::unregisterAllAliases();
+        }
+    }
+
     public function it_can_map_a_single_record_with_numeric_column_names(): void
     {
         $class = new class () {
