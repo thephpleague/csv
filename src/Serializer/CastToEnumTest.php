@@ -133,6 +133,26 @@ final class CastToEnumTest extends TestCase
         self::assertSame('orange', $orange->value);
     }
 
+    public function testItCanConvertAnIntegerToABackedEnum(): void
+    {
+        $class = new class () {
+            public DayOfTheWeek $day;
+        };
+
+        self::assertSame(DayOfTheWeek::Tuesday, (new CastToEnum(new ReflectionProperty($class::class, 'day')))->toVariable(2));
+    }
+
+    public function testItThrowsIfTheIntegerIsNotRecognizedByTheEnum(): void
+    {
+        $class = new class () {
+            public DayOfTheWeek $day;
+        };
+
+        $this->expectException(TypeCastingFailed::class);
+
+        (new CastToEnum(new ReflectionProperty($class::class, 'day')))->toVariable(8);
+    }
+
     public function testItWillThrowIfNotTheExpectedEnum(): void
     {
         $this->expectException(TypeCastingFailed::class);

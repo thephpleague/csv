@@ -89,6 +89,11 @@ class CastToEnum implements TypeCasting
             return $value;
         }
 
+        if (is_int($value)) {
+            // integers come from sources other than a CSV document, like a database result
+            $value = (string) $value;
+        }
+
         is_string($value) || throw throw TypeCastingFailed::dueToInvalidValue($value, $this->class, info: $this->info);
 
         try {
