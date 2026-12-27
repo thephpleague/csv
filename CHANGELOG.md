@@ -14,6 +14,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
+- Changing the input BOM setting with `includeInputBOM()` or `skipInputBOM()` now refreshes the cached `Reader` header and record count.
 - `Statement::whereNot()`, `Statement::whereNotColumn()` and `Statement::whereNotOffset()` negated every condition chained before them, they now only negate their own condition.
 - Reduced per-record overhead in `Reader::each()`, `Reader::reduce()` and `Reader::exists()`.
 - Reduced filtering overhead in `Reader` with a header offset and field casting overhead in `Reader::getRecordsAsObject()`.

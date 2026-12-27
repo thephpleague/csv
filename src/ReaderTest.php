@@ -285,6 +285,29 @@ EOF;
         }
     }
 
+    public function testChangingInputBOMHandlingRefreshesTheHeader(): void
+    {
+        $bom = Bom::Utf8->value;
+        $reader = Reader::fromString($bom."id,name\n42,Ada")->setHeaderOffset(0);
+
+        self::assertSame(['id', 'name'], $reader->getHeader());
+        $reader->includeInputBOM();
+        self::assertSame([$bom.'id', 'name'], $reader->getHeader());
+        $reader->skipInputBOM();
+        self::assertSame(['id' => '42', 'name' => 'Ada'], $reader->first());
+    }
+
+    public function testChangingInputBOMHandlingRefreshesTheRecordCount(): void
+    {
+        $reader = Reader::fromString(Bom::Utf8->value."\nid,name\n42,Ada")->setHeaderOffset(1);
+
+        self::assertCount(1, $reader);
+        $reader->includeInputBOM();
+        self::assertCount(2, $reader);
+        $reader->skipInputBOM();
+        self::assertCount(1, $reader);
+    }
+
     public function testDisablingBOMStripping(): void
     {
         $expected_record = [Bom::Utf16Le->value.'john', 'doe', 'john.doe@example.com'];
