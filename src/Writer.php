@@ -181,7 +181,10 @@ class Writer extends AbstractCsv implements TabularDataWriter
     final protected function quoteNonNumeric(array $record): array
     {
         return array_map(
-            fn ($item): string => !is_numeric($item) || 1 === preg_match(self::REGEXP_FORBIDDEN_NUMERIC_CHARACTERS, (string) $item)
+            fn ($item): string => !is_numeric($item)
+                || 1 === preg_match(self::REGEXP_FORBIDDEN_NUMERIC_CHARACTERS, (string) $item)
+                || str_contains((string) $item, $this->delimiter)
+                || str_contains((string) $item, $this->enclosure)
                 ? $this->enclosure.str_replace($this->enclosure, $this->enclosure.$this->enclosure, (string) $item).$this->enclosure
                 : (string) $item,
             $record

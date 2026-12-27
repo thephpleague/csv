@@ -619,4 +619,35 @@ CSV;
             ->setQuoting(Quoting::NonNumeric)
             ->setDelimiter('.');
     }
+
+    /**
+     * @param array<int|float|string> $record
+     */
+    #[DataProvider('numericFieldsWithControlCharacterProvider')]
+    public function test_quoting_non_numeric_encloses_numeric_fields_containing_a_control_character(
+        string $delimiter,
+        string $enclosure,
+        array $record,
+        string $expected,
+    ): void {
+        $writer = Writer::fromString()
+            ->setDelimiter($delimiter)
+            ->setEnclosure($enclosure)
+            ->setQuoting(Quoting::NonNumeric);
+        $writer->insertOne($record);
+
+        self::assertSame($expected, $writer->toString());
+    }
+
+    /**
+     * @return iterable<string, array{string, string, array<int|float|string>, string}>
+     */
+    public static function numericFieldsWithControlCharacterProvider(): iterable
+    {
+        yield 'negative integer with a hyphen delimiter' => ['-', '"', [-5, 7], '"-5"-7'."\n"];
+        yield 'leading space with a space delimiter' => [' ', '"', [' 42', '7'], '" 42" 7'."\n"];
+        yield 'exponent sign with a plus delimiter' => ['+', '"', ['1e+5', 1.5], '"1e+5"+1.5'."\n"];
+        yield 'digit delimiter' => ['0', '"', ['101', '7'], '"101"07'."\n"];
+        yield 'negative number with a hyphen enclosure' => [',', '-', ['-5', '7'], '---5-,7'."\n"];
+    }
 }
