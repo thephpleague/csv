@@ -392,7 +392,10 @@ abstract class AbstractCsv implements ByteSequence, Stringable
      */
     public function skipInputBOM(): static
     {
-        $this->is_input_bom_included = false;
+        if ($this->is_input_bom_included) {
+            $this->is_input_bom_included = false;
+            $this->resetProperties();
+        }
 
         return $this;
     }
@@ -402,7 +405,10 @@ abstract class AbstractCsv implements ByteSequence, Stringable
      */
     public function includeInputBOM(): static
     {
-        $this->is_input_bom_included = true;
+        if (!$this->is_input_bom_included) {
+            $this->is_input_bom_included = true;
+            $this->resetProperties();
+        }
 
         return $this;
     }
