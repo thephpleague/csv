@@ -18,6 +18,8 @@ use ReflectionProperty;
 
 use function filter_var;
 
+use const FILTER_NULL_ON_FAILURE;
+
 /**
  * @implements TypeCasting<?bool>
  */
@@ -51,9 +53,20 @@ final class CastToBool implements TypeCasting
      */
     public function toVariable(mixed $value): ?bool
     {
+        if (null !== $value && !is_bool($value)) {
+            $filtered = filter_var($value, Type::Bool->filterFlag(), FILTER_NULL_ON_FAILURE);
+            if (null === $filtered) {
+                throw TypeCastingFailed::dueToInvalidValue(
+                    $value,
+                    $this->type->value,
+                    info: $this->info
+                );
+            }
+            $value = $filtered;
+        }
+
         $returnValue = match (true) {
             is_bool($value) => $value,
-            null !== $value => filter_var($value, Type::Bool->filterFlag()),
             $this->isNullable => $this->default,
             default => throw TypeCastingFailed::dueToNotNullableType('boolean', info: $this->info),
         };
