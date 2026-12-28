@@ -17,6 +17,7 @@ use ReflectionParameter;
 use ReflectionProperty;
 
 use function filter_var;
+use function is_bool;
 
 use const FILTER_NULL_ON_FAILURE;
 
@@ -53,16 +54,17 @@ final class CastToBool implements TypeCasting
      */
     public function toVariable(mixed $value): ?bool
     {
-        if (null !== $value && !is_bool($value)) {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        if (null !== $value) {
             $filtered = filter_var($value, Type::Bool->filterFlag(), FILTER_NULL_ON_FAILURE);
-            if (null === $filtered) {
-                throw TypeCastingFailed::dueToInvalidValue(
-                    $value,
-                    $this->type->value,
-                    info: $this->info
-                );
-            }
-            $value = $filtered;
+            $value = null !== $filtered ? $filtered : throw TypeCastingFailed::dueToInvalidValue(
+                value: $value,
+                type: $this->type->value,
+                info: $this->info,
+            );
         }
 
         $returnValue = match (true) {
@@ -72,13 +74,13 @@ final class CastToBool implements TypeCasting
         };
 
         return match (true) {
-            null === $returnValue => null,
+            null === $returnValue => $this->default,
             Type::True->equals($this->type) && true !== $returnValue,
-            Type::False->equals($this->type) && false !== $returnValue => throw TypeCastingFailed::dueToInvalidValue(match (true) {
-                null === $value => 'null',
-                '' === $value => 'empty string',
-                default => $value,
-            }, $this->type->value, info: $this->info),
+            Type::False->equals($this->type) && false !== $returnValue => throw TypeCastingFailed::dueToInvalidValue(
+                value: $value,
+                type: $this->type->value,
+                info: $this->info,
+            ),
             default => $returnValue,
         };
     }
