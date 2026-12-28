@@ -211,6 +211,21 @@ final class FieldListTest extends TestCase
         self::assertSame($list, $new);
     }
 
+    public function testRemoveByOffsetAllReturnsEmptyList(): void
+    {
+        $single = new FieldList($this->s1);
+        $removedSingle = $single->removeByOffset(0);
+
+        self::assertNotSame($single, $removedSingle);
+        self::assertTrue($removedSingle->isEmpty());
+        self::assertSame([], $removedSingle->all());
+        self::assertSame([$this->s1], $single->all());
+
+        $multiple = new FieldList($this->s1, $this->s2, $this->s3);
+        self::assertSame([], $multiple->removeByOffset(0, 1, 2)->all());
+        self::assertSame([], $multiple->removeByOffset(-1, -2, -3)->all());
+    }
+
     public function testRemoveByType(): void
     {
         $list = new FieldList($this->s1, $this->s2);

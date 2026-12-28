@@ -170,7 +170,7 @@ final class FieldList implements Countable, IteratorAggregate
             }
         }
 
-        return [] === $fields ? $this : new self(...$fields);
+        return new self(...$fields);
     }
 
     public function removeByType(FieldType $fieldType): self
