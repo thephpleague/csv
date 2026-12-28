@@ -21,6 +21,7 @@ use Throwable;
 use function array_map;
 use function implode;
 use function is_numeric;
+use function str_contains;
 use function str_replace;
 use function strtr;
 
@@ -180,12 +181,18 @@ class Writer extends AbstractCsv implements TabularDataWriter
 
     final protected function quoteNonNumeric(array $record): array
     {
-        return array_map(
-            fn ($item): string => !is_numeric($item) || 1 === preg_match(self::REGEXP_FORBIDDEN_NUMERIC_CHARACTERS, (string) $item)
-                ? $this->enclosure.str_replace($this->enclosure, $this->enclosure.$this->enclosure, (string) $item).$this->enclosure
-                : (string) $item,
-            $record
-        );
+        return array_map(function ($item): string {
+            $field = (string) $item;
+            if (is_numeric($item)
+                && !str_contains($field, $this->delimiter)
+                && !str_contains($field, $this->enclosure)
+                && 0 === preg_match(self::REGEXP_FORBIDDEN_NUMERIC_CHARACTERS, $field)
+            ) {
+                return $field;
+            }
+
+            return $this->enclosure.str_replace($this->enclosure, $this->enclosure.$this->enclosure, $field).$this->enclosure;
+        }, $record);
     }
 
     final protected function escapeOnlyField(array $record): array

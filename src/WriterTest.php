@@ -284,8 +284,12 @@ final class WriterTest extends TestCase
     public function test_insert_record_with_non_numeric_enclosure(
         array $record,
         string $expected,
+        string $delimiter = ',',
+        string $enclosure = '"',
     ): void {
         $writer = Writer::fromString();
+        $writer->setDelimiter($delimiter);
+        $writer->setEnclosure($enclosure);
         $writer->setQuoting(Quoting::NonNumeric);
         $writer->insertOne($record);
 
@@ -342,6 +346,19 @@ final class WriterTest extends TestCase
         yield 'empty and numeric values' => [
             ['', 0, 'hello', ''],
             "\"\",0,\"hello\",\"\"\n",
+        ];
+
+        yield 'numeric string containing the delimiter' => [
+            [' 42', '17'],
+            "\" 42\" 17\n",
+            ' ',
+        ];
+
+        yield 'number containing the enclosure' => [
+            [-42, 17],
+            "---42-,17\n",
+            ',',
+            '-',
         ];
 
         yield 'numeric values with forbidden control characters' => [
