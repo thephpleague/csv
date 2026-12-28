@@ -512,6 +512,8 @@ private CarbonInterface $observedOn;
 
 <p class="message-warning">A date missing from the calendar, like <code>2024-02-31</code>, can not be converted and will trigger a <code>TypeCastingFailed</code> exception.</p>
 
+<p class="message-info">An integer, like a timestamp coming from a database, can only be converted if the <code>format</code> argument is given, for instance <code>U</code> for a timestamp.</p>
+
 ### CastToArray
 
 Converts the value into a PHP `array`. You are required to specify the array shape for the conversion to happen. The class

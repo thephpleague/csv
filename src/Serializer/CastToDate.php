@@ -24,6 +24,7 @@ use Throwable;
 
 use function class_exists;
 use function interface_exists;
+use function is_int;
 use function is_string;
 
 /**
@@ -105,6 +106,12 @@ final class CastToDate implements TypeCasting
             }
 
             return ($this->class)::createFromInterface($value);
+        }
+
+        if (null !== $this->format && is_int($value)) {
+            // integers come from sources other than a CSV document, like a timestamp in a database result
+            // without a format PHP would read the integer 2021 as the time 20:21
+            $value = (string) $value;
         }
 
         is_string($value) || throw TypeCastingFailed::dueToInvalidValue($value, $this->class, info: $this->info);

@@ -51,6 +51,33 @@ final class CastToDateTest extends TestCase
         self::assertEquals(new DateTimeZone('Africa/Kinshasa'), $date->getTimezone());
     }
 
+    public function testItCanConvertAnIntegerTimestamp(): void
+    {
+        $cast = new CastToDate(new ReflectionProperty((new class () {
+            public DateTimeImmutable $dateTimeImmutable;
+        })::class, 'dateTimeImmutable'));
+        $cast->setOptions(format: 'U');
+
+        self::assertSame('2025-12-27 01:46:40', $cast->toVariable(1766800000)?->format('Y-m-d H:i:s'));
+        self::assertSame('1970-01-01 00:00:00', $cast->toVariable(0)?->format('Y-m-d H:i:s'));
+    }
+
+    public function testItRequiresAFormatToConvertAnInteger(): void
+    {
+        $cast = new CastToDate(new ReflectionProperty((new class () {
+            public DateTimeImmutable $dateTimeImmutable;
+        })::class, 'dateTimeImmutable'));
+        $cast->setOptions(format: '!Y');
+
+        self::assertSame('2021-01-01 00:00:00', $cast->toVariable(2021)?->format('Y-m-d H:i:s'));
+
+        $cast->setOptions();
+
+        $this->expectException(TypeCastingFailed::class);
+
+        $cast->toVariable(2021);
+    }
+
     public function testItCanConvertAnObjectImplementingTheDateTimeInterface(): void
     {
         $cast = new CastToDate(new ReflectionProperty((new class () {
