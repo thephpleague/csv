@@ -32,6 +32,24 @@ final class CastToBoolTest extends TestCase
         })::class, 'string'));
     }
 
+    #[DataProvider('providesInvalidInputValue')]
+    public function testItFailsWithInvalidInputValue(string $input): void
+    {
+        $cast = new CastToBool(new ReflectionProperty((new class () {
+            public bool $boolean;
+        })::class, 'boolean'));
+
+        $this->expectException(TypeCastingFailed::class);
+
+        $cast->toVariable($input);
+    }
+
+    public static function providesInvalidInputValue(): iterable
+    {
+        yield 'unrecognized word' => ['input' => 'garbage'];
+        yield 'unrecognized number' => ['input' => '2'];
+    }
+
     #[DataProvider('providesValidInputValue')]
     public function testItCanConvertStringToBool(
         ReflectionProperty $propertyType,
@@ -79,7 +97,7 @@ final class CastToBoolTest extends TestCase
                 public bool $boolean;
             })::class, 'boolean'),
             'default' => null,
-            'input' => 'f',
+            'input' => 'false',
             'expected' => false,
         ];
 
