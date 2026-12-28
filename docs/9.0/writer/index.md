@@ -129,7 +129,7 @@ By default, `getFlushTreshold` returns `null`.
 This feature controls how the Writer encloses fields when generating CSV records. It accepts any of the following `League\Csv\Quoting` enum cases:
 
 - `Quoting::All`: All fields are enclosed;
-- `Quoting::NonNumeric`: Only fields containing non-numeric data are enclosed;
+- `Quoting::NonNumeric`: Non-numeric fields are enclosed. Numeric fields are also enclosed if they contain the delimiter, the enclosure character or a forbidden control character;
 - `Quoting::Minimal`: Fields are enclosed according to PHP's `fputcsv()` enclosure rules;
 - `Quoting::EscapeOnly`: No fields are enclosed; the escape character is used to escape itself, the delimiter, carriage returns, and line feeds;
 - `Quoting::None`: No fields are enclosed and no escaping is performed;
