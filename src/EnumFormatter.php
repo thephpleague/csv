@@ -74,7 +74,7 @@ final readonly class EnumFormatter
     {
         $formatted = [];
         foreach ($record as $key => $value) {
-            $formatted[$key] = !$value instanceof UnitEnum ? $value : $this->encode($value, $key);
+            $formatted[$key] = $value instanceof UnitEnum ? $this->encode($value, $key) : $value;
         }
 
         return $formatted;
