@@ -582,9 +582,7 @@ abstract class TabularDataReaderTestCase extends TestCase
             }
         };
 
-        foreach ($this->tabularDataWithHeader()->getRecordsAsObject($class::class) as $object) {
-            self::assertInstanceOf($class::class, $object);
-        }
+        self::assertContainsOnlyInstancesOf($class::class, $this->tabularDataWithHeader()->getRecordsAsObject($class::class));
     }
 
     public function testGetObjectWithoutHeader(): void
@@ -601,9 +599,7 @@ abstract class TabularDataReaderTestCase extends TestCase
             }
         };
 
-        foreach ($this->tabularDataWithHeader()->getRecordsAsObject($class::class) as $object) {
-            self::assertInstanceOf($class::class, $object);
-        }
+        self::assertContainsOnlyInstancesOf($class::class, $this->tabularDataWithHeader()->getRecordsAsObject($class::class));
     }
 
     public function testGetNthObjectWithHeader(): void
