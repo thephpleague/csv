@@ -59,10 +59,10 @@ final class XMLConverterTest extends TestCase
 
         self::assertNotNull($dom->documentElement);
         self::assertSame('csv', $dom->documentElement->tagName);
-        self::assertEquals(5, $record_list->length);
+        self::assertSame(5, $record_list->length);
         self::assertNotNull($record_node);
         self::assertTrue($record_node->hasAttribute('offset'));
-        self::assertEquals(20, $field_list->length);
+        self::assertSame(20, $field_list->length);
         self::assertNotNull($field_node);
         self::assertTrue($field_node->hasAttribute('name'));
     }
