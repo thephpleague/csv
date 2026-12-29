@@ -22,7 +22,9 @@ use function in_array;
 use function is_array;
 use function is_resource;
 use function is_string;
-use function min;
+use function str_contains;
+use function str_replace;
+use function strcspn;
 use function stream_bucket_append;
 use function stream_bucket_make_writeable;
 use function stream_bucket_new;
@@ -30,7 +32,6 @@ use function stream_filter_register;
 use function stream_get_filters;
 use function stream_get_meta_data;
 use function strlen;
-use function strpos;
 use function substr;
 
 use const PSFS_FEED_ME;
@@ -41,9 +42,20 @@ final class SwapDelimiter extends php_user_filter
     private const string FILTER_NAME = 'string.league.csv.delimiter';
     public const string MODE_READ = 'read';
     public const string MODE_WRITE = 'write';
+    private const string BOM = "\xEF\xBB\xBF";
+    private string $mode = '';
     private string $search = '';
     private string $replace = '';
+    private string $enclosure = '"';
+    private string $escape = '\\';
+    /** Bytes held back because they may be completed by the next chunk. */
     private string $buffer = '';
+    /** Current field being written, held back until its end is known. */
+    private string $field = '';
+    private bool $fieldEnclosed = false;
+    private bool $inEnclosure = false;
+    private bool $atFieldStart = true;
+    private bool $atStreamStart = true;
     private ?string $streamStart = null;
     /** Number of bytes compared to recognize the start of the stream. */
     private const int STREAM_START_LENGTH = 32;
@@ -72,11 +84,15 @@ final class SwapDelimiter extends php_user_filter
             ? StreamFilter::appendOnReadTo($csv, self::getFiltername(), [
                 'mb_separator' => $inputDelimiter,
                 'separator' => $csv->getDelimiter(),
+                'enclosure' => $csv->getEnclosure(),
+                'escape' => $csv->getEscape(),
                 'mode' => self::MODE_READ,
             ])
             : StreamFilter::appendOnWriteTo($csv, self::getFiltername(), [
                 'mb_separator' => $inputDelimiter,
                 'separator' => $csv->getDelimiter(),
+                'enclosure' => $csv->getEnclosure(),
+                'escape' => $csv->getEscape(),
                 'mode' => self::MODE_WRITE,
             ]);
     }
@@ -138,7 +154,13 @@ final class SwapDelimiter extends php_user_filter
         $mode = $this->params['mode'] ?? '';
         $mb_separator = $this->params['mb_separator'] ?? '';
         $separator = $this->params['separator'] ?? '';
-        if (!is_string($mb_separator) || !is_string($separator)) {
+        $enclosure = $this->params['enclosure'] ?? '"';
+        $escape = $this->params['escape'] ?? '\\';
+        if (!is_string($mb_separator) || !is_string($separator) || !is_string($enclosure) || !is_string($escape)) {
+            return false;
+        }
+
+        if (1 !== strlen($enclosure) || 1 < strlen($escape)) {
             return false;
         }
 
@@ -152,13 +174,17 @@ final class SwapDelimiter extends php_user_filter
             return false;
         }
 
-        $this->buffer = '';
+        $this->mode = $mode;
+        $this->enclosure = $enclosure;
+        $this->escape = $escape;
+        $this->resetState();
+
         return true;
     }
 
     public function onClose(): void
     {
-        $this->buffer = '';
+        $this->resetState();
         parent::onClose();
     }
 
@@ -170,37 +196,33 @@ final class SwapDelimiter extends php_user_filter
             $consumed += $bucket->datalen;
         }
 
-        // the stream was rewound: a partial delimiter held back belongs to the previous read
+        // the stream was rewound: state held back belongs to the previous read
         if ($this->isStartOfStream($chunk)) {
-            $this->buffer = '';
+            $this->resetState();
         }
 
         $data = $this->buffer.$chunk;
         $this->buffer = '';
 
         $output = '';
-        $searchLength = strlen($this->search);
-        $offset = 0;
+        if ($this->atStreamStart && '' !== $data) {
+            if (!$closing && strlen($data) < strlen(self::BOM) && substr(self::BOM, 0, strlen($data)) === $data) {
+                $this->buffer = $data;
 
-        while (false !== ($position = strpos($data, $this->search, $offset))) {
-            $output .= substr($data, $offset, $position - $offset).$this->replace;
-            $offset = $position + $searchLength;
-        }
+                return PSFS_FEED_ME;
+            }
 
-        $remaining = substr($data, $offset);
-
-        if (!$closing) {
-            for ($length = min($searchLength - 1, strlen($remaining)); 0 < $length; --$length) {
-                if (substr($remaining, -$length) === substr($this->search, 0, $length)) {
-                    $this->buffer = substr($remaining, -$length);
-                    $remaining = substr($remaining, 0, -$length);
-
-                    break;
-                }
+            $this->atStreamStart = false;
+            if (substr($data, 0, strlen(self::BOM)) === self::BOM) {
+                $output = self::BOM;
+                $data = substr($data, strlen(self::BOM));
             }
         }
 
-        $output .= $remaining;
+        $output .= self::MODE_WRITE === $this->mode
+            ? $this->swapOnWrite($data, $closing)
+            : $this->swapOnRead($data, $closing);
+
         if ('' === $output) {
             return PSFS_FEED_ME;
         }
@@ -210,6 +232,249 @@ final class SwapDelimiter extends php_user_filter
         });
 
         return PSFS_PASS_ON;
+    }
+
+    /**
+     * Replaces the multibyte delimiter with the single-byte one, except
+     * inside enclosed fields where it is part of the field value.
+     */
+    private function swapOnRead(string $data, bool $closing): string
+    {
+        $output = '';
+        $offset = 0;
+        $length = strlen($data);
+        $searchLength = strlen($this->search);
+
+        while ($offset < $length) {
+            if ($this->inEnclosure) {
+                $position = $offset + strcspn($data, $this->enclosureMask(), $offset);
+                if ($position >= $length) {
+                    $output .= substr($data, $offset);
+                    break;
+                }
+
+                if ('' !== $this->escape && $data[$position] === $this->escape && $this->escape !== $this->enclosure) {
+                    if ($position + 1 >= $length && !$closing) {
+                        $output .= substr($data, $offset, $position - $offset);
+                        $this->buffer = substr($data, $position);
+                        break;
+                    }
+
+                    $output .= substr($data, $offset, $position - $offset + 2);
+                    $offset = $position + 2;
+                    continue;
+                }
+
+                // an enclosure character at the end of the chunk may be doubled in the next one
+                if ($position + 1 >= $length && !$closing) {
+                    $output .= substr($data, $offset, $position - $offset);
+                    $this->buffer = substr($data, $position);
+                    break;
+                }
+
+                if ($position + 1 < $length && $data[$position + 1] === $this->enclosure) {
+                    $output .= substr($data, $offset, $position - $offset + 2);
+                    $offset = $position + 2;
+                    continue;
+                }
+
+                $output .= substr($data, $offset, $position - $offset + 1);
+                $offset = $position + 1;
+                $this->inEnclosure = false;
+                $this->atFieldStart = false;
+                continue;
+            }
+
+            $position = $offset + strcspn($data, $this->search[0].$this->enclosure."\r\n", $offset);
+            if ($position >= $length) {
+                $output .= substr($data, $offset);
+                $this->atFieldStart = false;
+                break;
+            }
+
+            $character = $data[$position];
+            if ("\r" === $character || "\n" === $character) {
+                $output .= substr($data, $offset, $position - $offset + 1);
+                $offset = $position + 1;
+                $this->atFieldStart = true;
+                continue;
+            }
+
+            if ($character === $this->enclosure && $character !== $this->search[0]) {
+                // an enclosure character only opens a field when it is its first character
+                if ($this->atFieldStart && $position === $offset) {
+                    $this->inEnclosure = true;
+                }
+                $output .= substr($data, $offset, $position - $offset + 1);
+                $offset = $position + 1;
+                $this->atFieldStart = false;
+                continue;
+            }
+
+            // the delimiter may be split between two chunks
+            if (!$closing && $position + $searchLength > $length
+                && substr($this->search, 0, $length - $position) === substr($data, $position)) {
+                $output .= substr($data, $offset, $position - $offset);
+                $this->buffer = substr($data, $position);
+                if ($position > $offset) {
+                    $this->atFieldStart = false;
+                }
+                break;
+            }
+
+            if (substr($data, $position, $searchLength) === $this->search) {
+                $output .= substr($data, $offset, $position - $offset).$this->replace;
+                $offset = $position + $searchLength;
+                $this->atFieldStart = true;
+                continue;
+            }
+
+            $output .= substr($data, $offset, $position - $offset + 1);
+            $offset = $position + 1;
+            $this->atFieldStart = false;
+        }
+
+        return $output;
+    }
+
+    /**
+     * Replaces the single-byte delimiter with the multibyte one, except
+     * inside enclosed fields. A field containing the multibyte delimiter
+     * is enclosed so that it stays a single field.
+     */
+    private function swapOnWrite(string $data, bool $closing): string
+    {
+        $output = '';
+        $offset = 0;
+        $length = strlen($data);
+        $searchLength = strlen($this->search);
+
+        while ($offset < $length) {
+            if ($this->inEnclosure) {
+                $position = $offset + strcspn($data, $this->enclosureMask(), $offset);
+                if ($position >= $length) {
+                    $this->field .= substr($data, $offset);
+                    break;
+                }
+
+                if ('' !== $this->escape && $data[$position] === $this->escape && $this->escape !== $this->enclosure) {
+                    if ($position + 1 >= $length && !$closing) {
+                        $this->field .= substr($data, $offset, $position - $offset);
+                        $this->buffer = substr($data, $position);
+                        break;
+                    }
+
+                    $this->field .= substr($data, $offset, $position - $offset + 2);
+                    $offset = $position + 2;
+                    continue;
+                }
+
+                if ($position + 1 >= $length && !$closing) {
+                    $this->field .= substr($data, $offset, $position - $offset);
+                    $this->buffer = substr($data, $position);
+                    break;
+                }
+
+                if ($position + 1 < $length && $data[$position + 1] === $this->enclosure) {
+                    $this->field .= substr($data, $offset, $position - $offset + 2);
+                    $offset = $position + 2;
+                    continue;
+                }
+
+                $this->field .= substr($data, $offset, $position - $offset + 1);
+                $offset = $position + 1;
+                $this->inEnclosure = false;
+                $this->atFieldStart = false;
+                continue;
+            }
+
+            $position = $offset + strcspn($data, $this->search[0].$this->enclosure."\r\n", $offset);
+            if ($position >= $length) {
+                $this->field .= substr($data, $offset);
+                $this->atFieldStart = false;
+                break;
+            }
+
+            $character = $data[$position];
+            if ("\r" === $character || "\n" === $character) {
+                $this->field .= substr($data, $offset, $position - $offset);
+                $output .= $this->flushField().$character;
+                $offset = $position + 1;
+                continue;
+            }
+
+            if ($character === $this->enclosure && $character !== $this->search[0]) {
+                if ($this->atFieldStart && $position === $offset) {
+                    $this->inEnclosure = true;
+                    $this->fieldEnclosed = true;
+                }
+                $this->field .= substr($data, $offset, $position - $offset + 1);
+                $offset = $position + 1;
+                $this->atFieldStart = false;
+                continue;
+            }
+
+            if (!$closing && $position + $searchLength > $length
+                && substr($this->search, 0, $length - $position) === substr($data, $position)) {
+                $this->field .= substr($data, $offset, $position - $offset);
+                $this->buffer = substr($data, $position);
+                if ($position > $offset) {
+                    $this->atFieldStart = false;
+                }
+                break;
+            }
+
+            if (substr($data, $position, $searchLength) === $this->search) {
+                $this->field .= substr($data, $offset, $position - $offset);
+                $output .= $this->flushField().$this->replace;
+                $offset = $position + $searchLength;
+                continue;
+            }
+
+            $this->field .= substr($data, $offset, $position - $offset + 1);
+            $offset = $position + 1;
+            $this->atFieldStart = false;
+        }
+
+        if ($closing) {
+            $output .= $this->flushField();
+        }
+
+        return $output;
+    }
+
+    private function flushField(): string
+    {
+        $field = $this->field;
+        $enclosed = $this->fieldEnclosed;
+        $this->field = '';
+        $this->fieldEnclosed = false;
+        $this->atFieldStart = true;
+
+        if (!$enclosed && str_contains($field, $this->replace)) {
+            return $this->enclosure
+                .str_replace($this->enclosure, $this->enclosure.$this->enclosure, $field)
+                .$this->enclosure;
+        }
+
+        return $field;
+    }
+
+    private function enclosureMask(): string
+    {
+        return '' !== $this->escape && $this->escape !== $this->enclosure
+            ? $this->enclosure.$this->escape
+            : $this->enclosure;
+    }
+
+    private function resetState(): void
+    {
+        $this->buffer = '';
+        $this->field = '';
+        $this->fieldEnclosed = false;
+        $this->inEnclosure = false;
+        $this->atFieldStart = true;
+        $this->atStreamStart = true;
     }
 
     /**
