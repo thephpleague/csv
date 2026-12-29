@@ -52,6 +52,7 @@ All Notable changes to `Csv` will be documented in this file
 - `Reader` skips the BOM converted by a stream filter, like with `CharsetConverter::addTo($reader, 'UTF-16LE', 'UTF-8')`, instead of returning unreadable records.
 - `ResultSet::firstAsObject()`, `ResultSet::nthAsObject()` and `ResultSet::lastAsObject()` apply the header mapper directly to the underlying record instead of remapping the already-headered row.
 - `AbstractCsv::output()` keeps the original exception as the previous one of the `InvalidArgument` it throws.
+- Preserve numeric delimiter keys in Info::getDelimiterStats()
 
 ### Remove
 
