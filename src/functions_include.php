@@ -9,6 +9,8 @@
  * file that was distributed with this source code.
  */
 
+declare(strict_types=1);
+
 if (!function_exists('League\Csv\delimiter_detect')) {
     require __DIR__.'/functions.php';
 }
