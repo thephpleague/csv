@@ -16,7 +16,6 @@ namespace League\Csv;
 use PhpBench\Attributes\BeforeMethods;
 
 use function assert;
-use function dirname;
 use function is_string;
 
 final class BufferReduceBench
@@ -25,7 +24,7 @@ final class BufferReduceBench
 
     public function loadBuffer(): void
     {
-        $reader = Reader::fromPath(dirname(__DIR__).'/test_files/prenoms.csv')
+        $reader = Reader::fromPath(__DIR__.'/../test_files/prenoms.csv')
             ->setDelimiter(';')
             ->setEscape('')
             ->setHeaderOffset(0);

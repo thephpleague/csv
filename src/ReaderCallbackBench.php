@@ -20,7 +20,7 @@ final class ReaderCallbackBench
 {
     private function reader(): Reader
     {
-        return Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+        return Reader::from(__DIR__.'/../test_files/prenoms.csv')
             ->setDelimiter(';')
             ->setEscape('')
             ->setHeaderOffset(0);
