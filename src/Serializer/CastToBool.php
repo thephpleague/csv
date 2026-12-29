@@ -54,11 +54,7 @@ final class CastToBool implements TypeCasting
      */
     public function toVariable(mixed $value): ?bool
     {
-        if (is_bool($value)) {
-            return $value;
-        }
-
-        if (null !== $value) {
+        if (null !== $value && !is_bool($value)) {
             $filtered = filter_var($value, Type::Bool->filterFlag(), FILTER_NULL_ON_FAILURE);
             $value = null !== $filtered ? $filtered : throw TypeCastingFailed::dueToInvalidValue(
                 value: $value,
