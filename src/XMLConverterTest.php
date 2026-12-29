@@ -236,6 +236,26 @@ final class XMLConverterTest extends TestCase
         self::assertSame($expected, XMLConverter::supportsHeader($header));
     }
 
+    #[Test]
+    public function it_strips_characters_that_are_invalid_in_xml(): void
+    {
+        $converter = (new XMLConverter())
+            ->recordElement('row', 'offset')
+            ->fieldElement('cell', 'name');
+
+        $dom = class_exists(XMLDocument::class) ? XMLDocument::createEmpty() : new DOMDocument(encoding: 'UTF-8');
+        $dom->appendChild($converter->import(
+            ["k\x02" => ["a\x01b" => "x\x0By\x0Cz\x1F\u{FFFE}\u{FFFF}w\t\n"]],
+            $dom
+        ));
+
+        $generatedXml = (string) $dom->saveXML();
+        $reparsed = new DOMDocument();
+        self::assertTrue($reparsed->loadXML($generatedXml));
+        self::assertStringContainsString('<row offset="k">', $generatedXml);
+        self::assertStringContainsString('<cell name="ab">xyz'."w\t\n".'</cell>', $generatedXml);
+    }
+
     public static function provideHeader(): iterable
     {
         yield 'no header' => ['header' => [], 'expected' => false];
