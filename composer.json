@@ -61,6 +61,8 @@
         "phpstan-build": "phpstan analyse -c phpstan-build.neon --ansi --memory-limit=256M",
         "phpunit": "XDEBUG_MODE=coverage phpunit --coverage-text",
         "phpunit:min": "phpunit --no-coverage",
+        "rector": "rector process --dry-run --ansi",
+        "rector:fix": "rector process --ansi",
         "docs:lint": "npx --yes markdownlint-cli2 --config docs/.markdownlint.yml \"docs/**/*.md\"",
         "docs:fix": "npx --yes markdownlint-cli2 --fix --config docs/.markdownlint.yml \"docs/**/*.md\"",
         "test": [
@@ -74,6 +76,7 @@
         "phpcs": "Runs coding style test suite",
         "phpstan": "Runs complete codebase static analysis",
         "phpunit": "Runs unit and functional testing",
+        "rector": "Reports code that Rector would change",
         "test": "Runs full test suite"
     },
     "suggest": {

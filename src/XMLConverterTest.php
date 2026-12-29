@@ -50,7 +50,6 @@ final class XMLConverterTest extends TestCase
             ->fieldElement('field', 'name')
         ;
 
-        /** @var DOMDocument|XMLDocument $dom */
         $dom = class_exists(XMLDocument::class) ? XMLDocument::createEmpty() : new DOMDocument(encoding: 'UTF-8');
         $dom->appendChild($converter->import($records, $dom));
         $record_list = $dom->getElementsByTagName('record');
@@ -60,10 +59,10 @@ final class XMLConverterTest extends TestCase
 
         self::assertNotNull($dom->documentElement);
         self::assertSame('csv', $dom->documentElement->tagName);
-        self::assertEquals(5, $record_list->length);
+        self::assertSame(5, $record_list->length);
         self::assertNotNull($record_node);
         self::assertTrue($record_node->hasAttribute('offset'));
-        self::assertEquals(20, $field_list->length);
+        self::assertSame(20, $field_list->length);
         self::assertNotNull($field_node);
         self::assertTrue($field_node->hasAttribute('name'));
     }
@@ -156,7 +155,6 @@ final class XMLConverterTest extends TestCase
             ->formatter(fn (array $record, int|string $key): array => array_map(strtoupper(...), $record));
         ;
 
-        /** @var DOMDocument|XMLDocument $dom */
         $dom = class_exists(XMLDocument::class) ? XMLDocument::createEmpty() : new DOMDocument(encoding: 'UTF-8');
         $dom->appendChild($converter->import($records, $dom));
 
@@ -176,7 +174,6 @@ final class XMLConverterTest extends TestCase
             ->recordElement('user', 'id')
             ->fieldElement(null);
 
-        /** @var DOMDocument|XMLDocument $dom */
         $dom = class_exists(XMLDocument::class) ? XMLDocument::createEmpty() : new DOMDocument(encoding: 'UTF-8');
         $dom->appendChild($converter->import($records, $dom));
 
@@ -199,7 +196,6 @@ final class XMLConverterTest extends TestCase
             ->recordElement('per_name', 'offset')
             ->fieldElement(null);
 
-        /** @var DOMDocument|XMLDocument $dom */
         $dom = class_exists(XMLDocument::class) ? XMLDocument::createEmpty() : new DOMDocument(encoding: 'UTF-8');
         $dom->appendChild($converter->import($csv, $dom));
         $dom->formatOutput = true;
@@ -224,7 +220,6 @@ final class XMLConverterTest extends TestCase
             ->recordElement('per_name', 'offset')
             ->fieldElement(null);
 
-        /** @var DOMDocument|XMLDocument $dom */
         $dom = class_exists(XMLDocument::class) ? XMLDocument::createEmpty() : new DOMDocument(encoding: 'UTF-8');
 
         $this->expectException(Throwable::class);

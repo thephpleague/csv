@@ -89,7 +89,7 @@ enum Bom: string
      */
     private static function getResourceContents($resource, int $length, int $offset): ?string
     {
-        if (true !== stream_get_meta_data($resource)['seekable']) {
+        if (!stream_get_meta_data($resource)['seekable']) {
             return null;
         }
 

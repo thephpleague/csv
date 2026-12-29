@@ -144,7 +144,6 @@ final class Stream implements SeekableIterator
 
         if (is_string($filename)) {
             $should_close_stream = true;
-            /** @var resource|false $resource */
             $resource = @fopen(filename: $filename, mode: $mode, context: $context);
             is_resource($resource) || throw UnavailableStream::dueToPathNotFound($filename);
 
@@ -306,7 +305,7 @@ final class Stream implements SeekableIterator
     public function rewind(): void
     {
         $this->is_seekable || throw UnavailableFeature::dueToMissingStreamSeekability();
-        false !== rewind($this->stream) || throw new RuntimeException('Unable to rewind the document.');
+        rewind($this->stream) || throw new RuntimeException('Unable to rewind the document.');
 
         $this->offset = 0;
         $this->value = false;
@@ -437,7 +436,7 @@ final class Stream implements SeekableIterator
         $offset >= 0 || throw InvalidArgument::dueToInvalidSeekingPosition($offset, __METHOD__);
 
         $this->rewind();
-        while ($this->key() !== $offset && $this->valid()) {
+        while ($this->offset !== $offset && $this->valid()) {
             $this->current();
             $this->next();
         }

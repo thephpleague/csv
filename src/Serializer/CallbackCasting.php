@@ -355,7 +355,7 @@ final class CallbackCasting implements TypeCasting
                     $type = $foundType;
                 }
 
-                if (true !== $hasMixed && Type::Mixed->value === $instanceName) {
+                if (!$hasMixed && Type::Mixed->value === $instanceName) {
                     $hasMixed = true;
                 }
             }

@@ -146,7 +146,6 @@ class XMLConverter
      */
     public function download(TabularDataProvider|TabularData|iterable $records, ?string $filename = null, string $encoding = 'utf-8', bool $formatOutput = false): int|false
     {
-        /** @var XMLDocument|DOMDocument $document */
         $document = self::newXmlDocument(XMLDocument::class);
         $document->appendChild($this->import($records, $document));
         $document->formatOutput = $formatOutput;

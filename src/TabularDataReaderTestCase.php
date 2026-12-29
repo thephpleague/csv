@@ -667,7 +667,7 @@ abstract class TabularDataReaderTestCase extends TestCase
         self::assertInstanceOf($weather::class, $objLast);
         self::assertEquals(new DateTimeImmutable('2011-01-03'), $objLast->date);
         self::assertSame(5, $objLast->temperature);
-        self::assertEquals('Berkeley', $objLast->place);
+        self::assertSame('Berkeley', $objLast->place);
     }
 }
 
