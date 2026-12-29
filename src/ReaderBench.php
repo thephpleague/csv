@@ -22,7 +22,7 @@ final class ReaderBench
 {
     public function benchAggregatingRecordsWithHeader(): void
     {
-        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+        $reader = Reader::from(__DIR__.'/../test_files/prenoms.csv')
             ->setEscape('')
             ->setDelimiter(';')
             ->setHeaderOffset(0);
@@ -42,7 +42,7 @@ final class ReaderBench
     #[Bench\Assert('mode(variant.mem.peak) < 2097152'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchReading1MRowsCSVUsingSplFileObject(): void
     {
-        $path = dirname(__DIR__).'/test_files/csv_with_one_million_rows.csv';
+        $path = __DIR__.'/../test_files/csv_with_one_million_rows.csv';
 
         $numReadRows = 0;
         foreach (Reader::from(new SplFileObject($path)) as $__) {
@@ -56,7 +56,7 @@ final class ReaderBench
     #[Bench\Assert('mode(variant.mem.peak) < 2097152'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchReading1MRowsCSVUsingStream(): void
     {
-        $path = dirname(__DIR__).'/test_files/csv_with_one_million_rows.csv';
+        $path = __DIR__.'/../test_files/csv_with_one_million_rows.csv';
 
         $numReadRows = 0;
         foreach (Reader::from($path) as $__) {

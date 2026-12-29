@@ -17,14 +17,13 @@ use PhpBench\Attributes as Bench;
 use SplFileObject;
 
 use function assert;
-use function dirname;
 use function is_string;
 
 final class BufferBench
 {
     public function benchFetchColumnByName(): void
     {
-        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+        $reader = Reader::from(__DIR__.'/../test_files/prenoms.csv')
             ->setDelimiter(';')
             ->setEscape('')
             ->setHeaderOffset(0);
@@ -40,7 +39,7 @@ final class BufferBench
 
     public function benchSampleRecords(): void
     {
-        $buffer = Buffer::from(Reader::fromPath(dirname(__DIR__).'/test_files/prenoms.csv')->setDelimiter(';')->setEscape(''));
+        $buffer = Buffer::from(Reader::fromPath(__DIR__.'/../test_files/prenoms.csv')->setDelimiter(';')->setEscape(''));
         $count = 0;
         for ($i = 0; $i < 500; ++$i) {
             if ([] !== $buffer->nth(($i * 7919) % 10000)) {
@@ -55,14 +54,14 @@ final class BufferBench
     #[Bench\Assert('mode(variant.mem.peak) < 4700000'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchLoadingRecordsUsingFromSplFileObject(): void
     {
-        $path = dirname(__DIR__).'/test_files/prenoms.csv';
+        $path = __DIR__.'/../test_files/prenoms.csv';
 
         Buffer::from(Reader::from(new SplFileObject($path)));
     }
 
     public function benchUpdateAndDeleteRecords(): void
     {
-        $reader = Reader::fromPath(dirname(__DIR__).'/test_files/prenoms.csv')
+        $reader = Reader::fromPath(__DIR__.'/../test_files/prenoms.csv')
             ->setDelimiter(';')
             ->setEscape('')
             ->setHeaderOffset(0);
@@ -78,14 +77,14 @@ final class BufferBench
     #[Bench\Assert('mode(variant.mem.peak) < 4700000'), Bench\Assert('mode(variant.time.avg) < 10000000')]
     public function benchLoadingRecordsUsingFromStreamResource(): void
     {
-        $path = dirname(__DIR__).'/test_files/prenoms.csv';
+        $path = __DIR__.'/../test_files/prenoms.csv';
 
         Buffer::from(Reader::from($path));
     }
 
     public function benchInsertAssociativeRecords(): void
     {
-        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+        $reader = Reader::from(__DIR__.'/../test_files/prenoms.csv')
             ->setDelimiter(';')
             ->setEscape('')
             ->setHeaderOffset(0);
@@ -124,7 +123,7 @@ final class BufferBench
 
     public function benchReadWithCustomHeader(): void
     {
-        $reader = Reader::from(dirname(__DIR__).'/test_files/prenoms.csv')
+        $reader = Reader::from(__DIR__.'/../test_files/prenoms.csv')
             ->setDelimiter(';')
             ->setEscape('')
             ->setHeaderOffset(0);

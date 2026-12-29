@@ -36,7 +36,7 @@ final class WriterBench
     public function benchWriting1MRowsCSVUsingFileObject(): void
     {
         $numRows = 1_000_000;
-        $path = dirname(__DIR__).'/test_files/csv_write_with_one_million_rows.csv';
+        $path = __DIR__.'/../test_files/csv_write_with_one_million_rows.csv';
 
         $writer = Writer::from(new SplFileObject($path, 'w'));
         for ($i = 1; $i <= $numRows; ++$i) {
@@ -51,7 +51,7 @@ final class WriterBench
     public function benchWriting1MRowsCSVUsingStream(): void
     {
         $numRows = 1_000_000;
-        $path = dirname(__DIR__).'/test_files/csv_write_with_one_million_rows.csv';
+        $path = __DIR__.'/../test_files/csv_write_with_one_million_rows.csv';
 
         $writer = Writer::from($path, 'w');
         for ($i = 1; $i <= $numRows; ++$i) {
