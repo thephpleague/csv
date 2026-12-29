@@ -46,7 +46,7 @@ All Notable changes to `Csv` will be documented in this file
 - `CastToDate` casts integer record values, like a timestamp of a database result, to a date when the `format` option is set instead of throwing `TypeCastingFailed`.
 - A class using a `Closure` with `MapCell::$cast` can be mapped more than once instead of throwing `MappingFailed` on the second call.
 - `firstAsObject()`, `nthAsObject()` and `lastAsObject()` map the columns with a numeric name, like `2025`, instead of throwing `MappingFailed`.
-- `CastToBool` throws `TypeCastingFailed` when a converted value or default does not match a nullable `true` or `false` type.
+- `CastToBool` throws `TypeCastingFailed` when a value (including a native boolean) or default does not match a nullable `true` or `false` type.
 - `CharsetConverter` converts numeric strings, which were left in the input encoding when converting records to or from encodings like `UTF-16LE`.
 - `Reader` skips the BOM converted by a stream filter, like with `CharsetConverter::addTo($reader, 'UTF-16LE', 'UTF-8')`, instead of returning unreadable records.
 - `ResultSet::firstAsObject()`, `ResultSet::nthAsObject()` and `ResultSet::lastAsObject()` apply the header mapper directly to the underlying record instead of remapping the already-headered row.
