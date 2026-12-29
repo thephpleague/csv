@@ -280,7 +280,7 @@ EOF;
         $csv = Reader::fromString($source);
         $csv->setHeaderOffset(0);
         $expected = ['parent name' => 'parentA', 'child name' => 'childA', 'title' => 'titleA'];
-        foreach ($csv->getRecords() as $offset => $record) {
+        foreach ($csv->getRecords() as $record) {
             self::assertSame($expected, $record);
         }
     }
@@ -317,7 +317,7 @@ EOF;
         $csv = Reader::from($fp);
         $csv->includeInputBOM();
         self::assertSame(Bom::Utf16Le->value, $csv->getInputBOM());
-        foreach ($csv as $offset => $record) {
+        foreach ($csv as $record) {
             self::assertSame($expected_record, $record);
         }
         $csv = null;
