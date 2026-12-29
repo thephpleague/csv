@@ -4,7 +4,7 @@ includes:
     - vendor/phpstan/phpstan-phpunit/extension.neon
     - vendor/phpstan/phpstan-phpunit/rules.neon
 parameters:
-    level: 9
+    level: 10
     paths:
         - src
     ignoreErrors:
@@ -14,10 +14,6 @@ parameters:
            identifiers:
              - missingType.generics
              - missingType.iterableValue
-        -
-          identifier: binaryOp.invalid
-          paths:
-            - src/RFC4180Field.php
         -
           identifier: class.implementsDeprecatedInterface
           paths:
