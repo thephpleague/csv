@@ -64,6 +64,14 @@ final class InfoTest extends TestCase
         self::assertSame(['toto' => 0], Info::getDelimiterStats($csv, ['toto'], 5));
     }
 
+    public function testDelimiterStatsPreserveNumericDelimiterKeys(): void
+    {
+        self::assertSame(
+            [7 => 3, ',' => 0],
+            Info::getDelimiterStats(Reader::fromString('a7b'), ['7', ','])
+        );
+    }
+
     public function testDetectDelimiterListWithInconsistentCSV(): void
     {
         $data = tmpfile();

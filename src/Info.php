@@ -18,6 +18,7 @@ use Deprecated;
 use function array_fill_keys;
 use function array_filter;
 use function array_reduce;
+use function array_replace;
 use function array_unique;
 use function count;
 use function strlen;
@@ -51,7 +52,7 @@ final class Info implements ByteSequence
      * @param array<string> $delimiters
      * @param int<-1, max> $limit
      *
-     * @return array<string, int>
+     * @return array<array-key, int>
      */
     public static function getDelimiterStats(Reader $csv, array $delimiters, int $limit = 1): array
     {
@@ -60,16 +61,16 @@ final class Info implements ByteSequence
 
         $stats = array_reduce(
             array_unique(array_filter($delimiters, fn (string $value): bool => 1 === strlen($value))),
-            fn (array $stats, string $delimiter): array => [
-                ...$stats,
-                ...[$delimiter => count([
+            fn (array $stats, string $delimiter): array => array_replace(
+                $stats,
+                [$delimiter => count([
                     ...$csv
                         ->setHeaderOffset(null)
                         ->setDelimiter($delimiter)
                         ->slice(0, $limit)
                         ->filter(fn (array $record, int|string $key): bool => 1 < count($record)),
                 ], COUNT_RECURSIVE)],
-            ],
+            ),
             array_fill_keys($delimiters, 0)
         );
 
