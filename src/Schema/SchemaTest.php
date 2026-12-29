@@ -148,7 +148,7 @@ final class SchemaTest extends TestCase
         ]);
 
         $result = iterator_to_array(
-            $schema->map(fn (Field $field, $key) => $field->name())
+            $schema->map(fn (Field $field, $key): string => $field->name())
         );
 
         self::assertSame([

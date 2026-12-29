@@ -107,7 +107,7 @@ class FragmentFinder
     {
         $tabularData = self::tabularData($tabularData);
         $parsedExpression = $this->parseExpression($expression, $tabularData);
-        if ([] !== array_filter($parsedExpression['selections'], fn (array $selection) => -1 === $selection['start'])) {
+        if ([] !== array_filter($parsedExpression['selections'], fn (array $selection): bool => -1 === $selection['start'])) {
             throw new FragmentNotFound('The expression `'.$expression.'` contains an invalid or an unsupported selection for the tabular data.');
         }
 
@@ -132,7 +132,7 @@ class FragmentFinder
     {
         ['type' => $type, 'selections' => $selections] = $parsedExpression;
 
-        $selections = array_filter($selections, fn (array $selection) => -1 !== $selection['start']);
+        $selections = array_filter($selections, fn (array $selection): bool => -1 !== $selection['start']);
         if ([] === $selections) {
             return [new ResultSet()];
         }
@@ -140,7 +140,7 @@ class FragmentFinder
         if (self::TYPE_ROW === $type) {
             $rowFilter = fn (array $record, int $offset): bool => [] !== array_filter(
                 $selections,
-                fn (array $selection) =>
+                fn (array $selection): bool =>
                         $offset >= $selection['start'] &&
                         (null === $selection['end'] || $offset <= $selection['end'])
             );
@@ -155,7 +155,7 @@ class FragmentFinder
         if (self::TYPE_COLUMN === $type) {
             $columns = array_reduce(
                 $selections,
-                fn (array $columns, array $selection) => [...$columns, ...$selection['columns']],
+                fn (array $columns, array $selection): array => [...$columns, ...$selection['columns']],
                 []
             );
 
@@ -166,7 +166,7 @@ class FragmentFinder
         }
 
         return array_map(
-            fn (array $selection) => (new Statement())
+            fn (array $selection): TabularDataReader => (new Statement())
                 ->offset($selection['start'])
                 ->limit($selection['length'])
                 ->select(...$selection['columns'])

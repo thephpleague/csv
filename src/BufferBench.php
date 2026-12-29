@@ -118,7 +118,7 @@ final class BufferBench
             );
         }
 
-        $buffer->delete(fn (array $row, int $offset) => ($offset % 2) === 0);
+        $buffer->delete(fn (array $row, int $offset): bool => ($offset % 2) === 0);
         assert(50_000 === $buffer->recordCount());
     }
 

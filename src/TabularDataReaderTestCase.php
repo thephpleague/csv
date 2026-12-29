@@ -34,8 +34,8 @@ abstract class TabularDataReaderTestCase extends TestCase
 
     public function testExistsRecord(): void
     {
-        self::assertFalse((new Statement())->process($this->tabularDataWithoutHeader())->exists(fn (array $record) => array_key_exists('foobar', $record)));
-        self::assertTrue((new Statement())->process($this->tabularDataWithoutHeader())->exists(fn (array $record) => count($record) < 5));
+        self::assertFalse((new Statement())->process($this->tabularDataWithoutHeader())->exists(fn (array $record): bool => array_key_exists('foobar', $record)));
+        self::assertTrue((new Statement())->process($this->tabularDataWithoutHeader())->exists(fn (array $record): bool => count($record) < 5));
     }
 
     /***************************
@@ -481,7 +481,7 @@ abstract class TabularDataReaderTestCase extends TestCase
     {
         $recordsCopy = [];
         $tabularData = $this->tabularDataWithoutHeader();
-        $tabularData->each(function (array $record, string|int $offset) use (&$recordsCopy) {
+        $tabularData->each(function (array $record, string|int $offset) use (&$recordsCopy): bool {
             $recordsCopy[$offset] = $record;
 
             return true;
@@ -494,7 +494,7 @@ abstract class TabularDataReaderTestCase extends TestCase
     {
         $recordsCopy = [];
         $tabularData = $this->tabularDataWithHeader();
-        $tabularData->each(function (array $record) use (&$recordsCopy) {
+        $tabularData->each(function (array $record) use (&$recordsCopy): bool {
             if (4 > count($recordsCopy)) {
                 $recordsCopy[] = $record;
 

@@ -127,7 +127,7 @@ final class TimeField extends FieldEvaluator implements Field
      */
     private function generatePattern(): string
     {
-        $digit = fn () => TimePadding::Padded === $this->padding ? '\d{2}' : '\d{1,2}';
+        $digit = fn (): string => TimePadding::Padded === $this->padding ? '\d{2}' : '\d{1,2}';
 
         $patternParts = array_map(
             fn (string $part): string => "(?<{$part}>".$digit().')',

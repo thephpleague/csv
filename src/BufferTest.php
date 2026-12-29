@@ -115,7 +115,7 @@ final class BufferTest extends TestCase
         self::assertSame('2011-01-01', $collection[0]->date->format('Y-m-d'));
 
         $mappedCollection = $buffer->map(
-            fn (array $item) => new ($weather::class)(new DateTimeImmutable($item[0]), (int) $item[1], (string) $item[2])
+            fn (array $item): object => new ($weather::class)(new DateTimeImmutable($item[0]), (int) $item[1], (string) $item[2])
         );
 
         $mappedCollection = iterator_to_array($mappedCollection);

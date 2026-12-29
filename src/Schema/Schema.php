@@ -106,7 +106,7 @@ final readonly class Schema implements Countable, IteratorAggregate
      */
     public function types(): array
     {
-        return array_map(fn (Field $field) => $field->name(), $this->fields);
+        return array_map(fn (Field $field): string => $field->name(), $this->fields);
     }
 
     /**
