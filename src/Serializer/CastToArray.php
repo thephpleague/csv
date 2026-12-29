@@ -27,8 +27,8 @@ use function is_array;
 use function is_string;
 use function json_decode;
 use function strlen;
-
 use function trim;
+
 use const FILTER_NULL_ON_FAILURE;
 use const FILTER_REQUIRE_ARRAY;
 use const FILTER_VALIDATE_BOOLEAN;

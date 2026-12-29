@@ -26,8 +26,8 @@ use function array_values;
 use function class_exists;
 use function enum_exists;
 use function in_array;
-
 use function interface_exists;
+
 use const FILTER_UNSAFE_RAW;
 use const FILTER_VALIDATE_BOOL;
 use const FILTER_VALIDATE_FLOAT;
@@ -128,9 +128,9 @@ enum Type: string
 
         return match (true) {
             enum_exists($propertyType),
-                $interfaceExists && (new ReflectionClass($propertyType))->implementsInterface(UnitEnum::class) => self::Enum,
+            $interfaceExists && (new ReflectionClass($propertyType))->implementsInterface(UnitEnum::class) => self::Enum,
             $interfaceExists && (new ReflectionClass($propertyType))->implementsInterface(DateTimeInterface::class),
-                class_exists($propertyType) && (new ReflectionClass($propertyType))->implementsInterface(DateTimeInterface::class) => self::Date,
+            class_exists($propertyType) && (new ReflectionClass($propertyType))->implementsInterface(DateTimeInterface::class) => self::Date,
             default => self::tryFrom($propertyType),
         };
     }

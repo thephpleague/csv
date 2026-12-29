@@ -126,7 +126,7 @@ final class CallbackCasting implements TypeCasting
             self::$types[$type] = match (true) {
                 class_exists($type),
                 interface_exists($type),
-                    Type::tryFrom($type) instanceof Type => $callback,
+                Type::tryFrom($type) instanceof Type => $callback,
                 default => throw new MappingFailed('The `'.$type.'` could not be register.'),
             };
 
@@ -144,7 +144,7 @@ final class CallbackCasting implements TypeCasting
         self::$aliases[$type][$alias] = match (true) {
             class_exists($type),
             interface_exists($type),
-                Type::tryFrom($type) instanceof Type => $callback,
+            Type::tryFrom($type) instanceof Type => $callback,
             default => throw new MappingFailed('The `'.$type.'` could not be register.'),
         };
     }

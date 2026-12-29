@@ -316,7 +316,7 @@ final class Denormalizer
 
         return match (true) {
             false === $offset,
-                null === $reflectionProperty->getType() => null,
+            null === $reflectionProperty->getType() => null,
             default => new PropertySetter(
                 $accessor,
                 $offset,
