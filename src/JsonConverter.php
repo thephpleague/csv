@@ -277,6 +277,7 @@ final class JsonConverter
      */
     private static function methodToFlag(string $method, int $prefixSize): int
     {
+        /** @var array<string, int>|null $suffix2Flag */
         static $suffix2Flag;
 
         if (null === $suffix2Flag) {

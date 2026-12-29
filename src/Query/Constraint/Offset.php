@@ -66,7 +66,10 @@ final readonly class Offset implements Query\Predicate
     public function __invoke(mixed $value, int|string $key): bool
     {
         if ($this->operator instanceof Closure) {
-            return ($this->operator)($key);
+            /** @var bool $result */
+            $result = ($this->operator)($key);
+
+            return $result;
         }
 
         return $this->operator->compare($key, $this->value);

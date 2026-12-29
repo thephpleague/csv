@@ -151,7 +151,9 @@ class RFC4180Field extends php_user_filter
         }
 
         Warning::cloak(function () use ($data, $out): void {
-            stream_bucket_append($out, stream_bucket_new($this->stream, $data));
+            /** @var resource $stream */
+            $stream = $this->stream;
+            stream_bucket_append($out, stream_bucket_new($stream, $data));
         });
 
         return PSFS_PASS_ON;
@@ -164,26 +166,29 @@ class RFC4180Field extends php_user_filter
             throw new TypeError('The filter parameters must be an array.');
         }
 
+        /** @var array{enclosure?: string, escape?: string, mode?: int, whitespace_replace?: string} $params */
+        $params = $this->params;
+        /** @var array<int, int> $mode_list */
         static $mode_list = [STREAM_FILTER_READ => 1, STREAM_FILTER_WRITE => 1];
 
-        $state = isset($this->params['enclosure'], $this->params['escape'], $this->params['mode'], $mode_list[$this->params['mode']])
-            && 1 === strlen((string) $this->params['enclosure'])
-            && 1 === strlen((string) $this->params['escape']);
+        $state = isset($params['enclosure'], $params['escape'], $params['mode'], $mode_list[$params['mode']])
+            && 1 === strlen((string) $params['enclosure'])
+            && 1 === strlen((string) $params['escape']);
 
         if (false === $state) {
             return false;
         }
 
-        $this->search = [$this->params['escape'].$this->params['enclosure']];
-        $this->replace = [$this->params['enclosure'].$this->params['enclosure']];
-        if (STREAM_FILTER_WRITE !== $this->params['mode']) {
+        $this->search = [$params['escape'].$params['enclosure']];
+        $this->replace = [$params['enclosure'].$params['enclosure']];
+        if (STREAM_FILTER_WRITE !== $params['mode']) {
             return true;
         }
 
-        $this->search = [$this->params['escape'].$this->params['enclosure']];
-        $this->replace = [$this->params['escape'].$this->params['enclosure'].$this->params['enclosure']];
-        if ($this->isValidSequence($this->params)) {
-            $this->search[] = $this->params['whitespace_replace'];
+        $this->search = [$params['escape'].$params['enclosure']];
+        $this->replace = [$params['escape'].$params['enclosure'].$params['enclosure']];
+        if (isset($params['whitespace_replace']) && $this->isValidSequence($params)) {
+            $this->search[] = $params['whitespace_replace'];
             $this->replace[] = ' ';
         }
 
@@ -193,9 +198,12 @@ class RFC4180Field extends php_user_filter
     /**
      * @codeCoverageIgnore
      * Validate params property.
+     *
+     * @param array{enclosure?: string, escape?: string, mode?: int} $params
      */
     protected function isValidParams(array $params): bool
     {
+        /** @var array<int, int> $mode_list */
         static $mode_list = [STREAM_FILTER_READ => 1, STREAM_FILTER_WRITE => 1];
 
         return isset($params['enclosure'], $params['escape'], $params['mode'], $mode_list[$params['mode']])
@@ -205,6 +213,8 @@ class RFC4180Field extends php_user_filter
 
     /**
      * Is Valid White space replaced sequence.
+     *
+     * @param array{whitespace_replace?: string} $params
      */
     protected function isValidSequence(array $params): bool
     {

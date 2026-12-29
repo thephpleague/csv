@@ -262,6 +262,8 @@ final class Stream implements SeekableIterator
     /**
      * Writes a field array as a CSV line.
      *
+     * @param array<bool|float|int|string|null> $fields
+     *
      * @see https://www.php.net/manual/en/splfileobject.fputcsv.php
      *
      * @throws InvalidArgument If the CSV control character is not exactly one character.

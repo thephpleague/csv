@@ -88,7 +88,12 @@ class EncloseField extends php_user_filter
         }
 
         return $csv
-            ->addFormatter(fn (array $record): array => array_map(fn (?string $value): string => $sequence.$value, $record))
+            ->addFormatter(function (array $record) use ($sequence): array {
+                /** @var array<string|null> $fields */
+                $fields = $record;
+
+                return array_map(fn (?string $value): string => $sequence.$value, $fields);
+            })
             ->addStreamFilter(self::FILTERNAME, ['sequence' => $sequence]);
     }
 
@@ -124,7 +129,7 @@ class EncloseField extends php_user_filter
             $consumed += $bucket->datalen;
         }
 
-        /** @var array $params */
+        /** @var array{sequence: string} $params */
         $params = $this->params;
         try {
             $data = str_replace($params['sequence'], '', $data);
@@ -135,7 +140,9 @@ class EncloseField extends php_user_filter
         }
 
         Warning::cloak(function () use ($data, $out): void {
-            stream_bucket_append($out, stream_bucket_new($this->stream, $data));
+            /** @var resource $stream */
+            $stream = $this->stream;
+            stream_bucket_append($out, stream_bucket_new($stream, $data));
         });
 
         return PSFS_PASS_ON;

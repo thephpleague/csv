@@ -38,6 +38,8 @@ use const ARRAY_FILTER_USE_BOTH;
 final readonly class TwoColumns implements Predicate
 {
     /**
+     * @param array<string|int>|string|int $second
+     *
      * @throws QueryException
      */
     private function __construct(
@@ -56,6 +58,8 @@ final readonly class TwoColumns implements Predicate
     }
 
     /**
+     * @param array<string|int>|string|int $secondColumn
+     *
      * @throws QueryException
      */
     public static function filterOn(
@@ -86,7 +90,10 @@ final readonly class TwoColumns implements Predicate
             : $row->value($this->second);
 
         if ($this->operator instanceof Closure) {
-            return ($this->operator)($row->value($this->first), $reference);
+            /** @var bool $result */
+            $result = ($this->operator)($row->value($this->first), $reference);
+
+            return $result;
         }
 
         // Reject an invalid reference before accessing the first column, as Column::filterOn() does.

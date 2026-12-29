@@ -149,21 +149,33 @@ class Statement
         return $this->appendWhere('xor', Query\Constraint\Column::filterOn($column, $operator, $value));
     }
 
+    /**
+     * @param array<string|int>|string|int $second
+     */
     public function andWhereColumn(string|int $first, Query\Constraint\Comparison|callable|string $operator, array|int|string $second): self
     {
         return $this->appendWhere('and', Query\Constraint\TwoColumns::filterOn($first, $operator, $second));
     }
 
+    /**
+     * @param array<string|int>|string|int $second
+     */
     public function orWhereColumn(string|int $first, Query\Constraint\Comparison|callable|string $operator, array|int|string $second): self
     {
         return $this->appendWhere('or', Query\Constraint\TwoColumns::filterOn($first, $operator, $second));
     }
 
+    /**
+     * @param array<string|int>|string|int $second
+     */
     public function xorWhereColumn(string|int $first, Query\Constraint\Comparison|callable|string $operator, array|int|string $second): self
     {
         return $this->appendWhere('xor', Query\Constraint\TwoColumns::filterOn($first, $operator, $second));
     }
 
+    /**
+     * @param array<string|int>|string|int $second
+     */
     public function whereNotColumn(string|int $first, Query\Constraint\Comparison|callable|string $operator, array|int|string $second): self
     {
         return $this->appendWhere('not', Query\Constraint\TwoColumns::filterOn($first, $operator, $second));
@@ -328,9 +340,8 @@ class Statement
             $tabular_data = $tabular_data->getTabularData();
         }
 
-        if ([] === $header) {
-            $header = $tabular_data->getHeader();
-        }
+        /** @var array<int, string> $header */
+        $header = [] === $header ? $tabular_data->getHeader() : $header;
 
         $iterator = $tabular_data->getRecords($header);
         if ([] !== $this->where) {
@@ -357,9 +368,11 @@ class Statement
     /**
      * DEPRECATION WARNING! This method will be removed in the next major point release.
      *
-     * @throws InvalidArgument
+     * @param array<int|string> $select
      *
+     * @throws InvalidArgument
      * @throws SyntaxError
+     *
      * @see Statement::process()
      * @deprecated Since version 9.16.0, this method no longer affects on the outcome of the class, use League\Csv\Statement::process() instead
      */

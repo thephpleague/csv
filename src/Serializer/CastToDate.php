@@ -100,12 +100,14 @@ final class CastToDate implements TypeCasting
      */
     private function cast(mixed $value): DateTimeImmutable|DateTime
     {
+        /** @var class-string<DateTimeImmutable|DateTime> $class */
+        $class = $this->class;
         if ($value instanceof DateTimeInterface) {
-            if ($value instanceof $this->class) {
+            if ($value instanceof $class) {
                 return $value;
             }
 
-            return ($this->class)::createFromInterface($value);
+            return $class::createFromInterface($value);
         }
 
         if (null !== $this->format && is_int($value)) {
@@ -118,10 +120,11 @@ final class CastToDate implements TypeCasting
 
         try {
             $date = null !== $this->format ?
-                ($this->class)::createFromFormat($this->format, $value, $this->timezone) :
-                new ($this->class)($value, $this->timezone);
+                $class::createFromFormat($this->format, $value, $this->timezone) :
+                new $class($value, $this->timezone);
+            false !== $date || throw TypeCastingFailed::dueToInvalidValue($value, $this->class, info: $this->info);
 
-            $lastErrors = ($this->class)::getLastErrors();
+            $lastErrors = $class::getLastErrors();
             if (false === $lastErrors) {
                 return $date;
             }

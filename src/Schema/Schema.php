@@ -35,6 +35,9 @@ final readonly class Schema implements Countable, IteratorAggregate
     /** @var array<array-key, Field> */
     private array $fields;
 
+    /**
+     * @param iterable<array-key, Field> $fields
+     */
     public function __construct(iterable $fields = [])
     {
         $newFields = [];
@@ -148,7 +151,10 @@ final readonly class Schema implements Countable, IteratorAggregate
      */
     public function parse(TabularData $tabularData, array $header = []): Iterator
     {
-        return MapIterator::fromIterable($tabularData->getRecords($header), $this->format(...));
+        /** @var array<int, string> $columns */
+        $columns = $header;
+
+        return MapIterator::fromIterable($tabularData->getRecords($columns), $this->format(...));
     }
 
     public function format(array $row): array

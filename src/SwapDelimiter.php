@@ -206,7 +206,9 @@ final class SwapDelimiter extends php_user_filter
         }
 
         Warning::cloak(function () use ($output, $out): void {
-            stream_bucket_append($out, stream_bucket_new($this->stream, $output));
+            /** @var resource $stream */
+            $stream = $this->stream;
+            stream_bucket_append($out, stream_bucket_new($stream, $output));
         });
 
         return PSFS_PASS_ON;

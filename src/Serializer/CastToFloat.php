@@ -57,6 +57,7 @@ final class CastToFloat implements TypeCasting
 
         is_scalar($value) || throw TypeCastingFailed::dueToInvalidValue($value, Type::Float->value, info: $this->info);
 
+        /** @var float|false $float */
         $float = filter_var($value, Type::Float->filterFlag());
 
         return false !== $float ? $float : throw TypeCastingFailed::dueToInvalidValue($value, Type::Float->value, info: $this->info);

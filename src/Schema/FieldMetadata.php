@@ -26,6 +26,9 @@ final readonly class FieldMetadata implements Countable, IteratorAggregate
 {
     private array $data;
 
+    /**
+     * @param iterable<array-key, mixed> $data
+     */
     public function __construct(iterable $data = [])
     {
         $newData = [];

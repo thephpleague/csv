@@ -79,7 +79,10 @@ final readonly class Column implements Query\Predicate
             : Query\Row::from($value)->value($this->column);
 
         if ($this->operator instanceof Closure) {
-            return ($this->operator)($subject);
+            /** @var bool $result */
+            $result = ($this->operator)($subject);
+
+            return $result;
         }
 
         return $this->operator->compare($subject, $this->value);

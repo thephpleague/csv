@@ -392,6 +392,8 @@ class Writer extends AbstractCsv implements TabularDataWriter
      *   - scalar types values,
      *   - NULL values,
      *   - or objects implementing the __toString() method.
+     *
+     * @param callable(array): array $formatter
      */
     #[Deprecated(message:'no longer affecting the class behaviour', since:'league/csv:9.8.0')]
     protected function formatRecord(array $record, callable $formatter): array

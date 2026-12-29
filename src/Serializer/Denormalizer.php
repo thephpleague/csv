@@ -423,9 +423,9 @@ final class Denormalizer
      */
     private function resolveTypeCasting(ReflectionProperty|ReflectionParameter $reflectionProperty, array $options = []): TypeCasting
     {
-        $castResolver = function (ReflectionProperty|ReflectionParameter $reflectionProperty, $options): CallbackCasting {
+        $castResolver = function (ReflectionProperty|ReflectionParameter $reflectionProperty, array $options): CallbackCasting {
             $cast = new CallbackCasting($reflectionProperty);
-            $cast->setOptions(...$options);
+            $cast->setOptions(...$options); /* @phpstan-ignore argument.type */
 
             return $cast;
         };

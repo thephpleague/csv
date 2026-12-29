@@ -260,6 +260,7 @@ class CharsetConverter extends php_user_filter
      */
     final protected static function filterEncoding(string $encoding): string
     {
+        /** @var array<string, string>|null $encoding_list */
         static $encoding_list;
 
         $encoding_list ??= array_reduce(mb_list_encodings(), fn (array $list, string $encoding): array => [...$list, ...[strtolower($encoding) => $encoding]], []);
@@ -395,7 +396,9 @@ class CharsetConverter extends php_user_filter
             Warning::cloak(function () use ($inputBuffer, $inputEncoding, $out, $closing): void {
                 if (!$closing || is_resource($this->stream)) {
                     $outputBuffer = (string) mb_convert_encoding($inputBuffer, $this->output_encoding, $inputEncoding);
-                    $streamBucket = stream_bucket_new($this->stream, $outputBuffer);
+                    /** @var resource $stream */
+                    $stream = $this->stream;
+                    $streamBucket = stream_bucket_new($stream, $outputBuffer);
 
                     stream_bucket_append($out, $streamBucket);
                 }
@@ -516,14 +519,18 @@ class CharsetConverter extends php_user_filter
 
     /**
      * Walker method to convert the offset and the value of a CSV record field.
+     *
+     * @return array{0: int|string, 1: int|float|string|null}
      */
     final protected function encodeField(int|float|string|null $value, int|string $offset): array
     {
         if (is_string($value)) {
+            /** @var string $value */
             $value = mb_convert_encoding($value, $this->output_encoding, $this->input_encoding);
         }
 
         if (is_string($offset)) {
+            /** @var string $offset */
             $offset = mb_convert_encoding($offset, $this->output_encoding, $this->input_encoding);
         }
 

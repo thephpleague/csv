@@ -194,6 +194,7 @@ final class CastToArray implements TypeCasting
             $options |= FILTER_NULL_ON_FAILURE;
         }
 
+        /** @var array<mixed> $result */
         $result = filter_var($record, $this->filterFlag, $options);
         $invalidValue = $isBoolean
             ? in_array(null, $result, true)

@@ -122,7 +122,7 @@ class FragmentFinder
     }
 
     /**
-     * @param array{type:string, selections:non-empty-array<selection>} $parsedExpression
+     * @param array{type:string, selections:non-empty-array<int, selection>} $parsedExpression
      *
      * @throws SyntaxError
      *
@@ -176,7 +176,7 @@ class FragmentFinder
     }
 
     /**
-     * @return array{type:string, selections:non-empty-array<selection>}
+     * @return array{type:string, selections:non-empty-array<int, selection>}
      */
     private function parseExpression(string $expression, TabularData $tabularData): array
     {
@@ -197,7 +197,7 @@ class FragmentFinder
 
         $type = strtolower($matches['type']);
 
-        /** @var non-empty-array<selection> $res */
+        /** @var non-empty-array<int, selection> $res */
         $res = array_reduce(
             explode(';', $matches['selections']),
             fn (array $selections, string $selection): array => [...$selections, match ($type) {

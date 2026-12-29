@@ -66,7 +66,9 @@ abstract class AbstractCsv implements ByteSequence, Stringable
      */
     protected function __construct(protected readonly SplFileObject|Stream $document)
     {
-        [$this->delimiter, $this->enclosure, $this->escape] = $this->document->getCsvControl();
+        /** @var array{0: non-empty-string, 1: non-empty-string, 2: string} $csvControl */
+        $csvControl = $this->document->getCsvControl();
+        [$this->delimiter, $this->enclosure, $this->escape] = $csvControl;
         $this->resetProperties();
     }
 

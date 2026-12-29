@@ -85,7 +85,7 @@ enum Type: string
                 null => throw MappingFailed::dueToUnsupportedType($reflectionProperty),
             };
 
-            $cast->setOptions(...$arguments);
+            $cast->setOptions(...$arguments); /* @phpstan-ignore argument.type */
 
             return $cast;
         } catch (MappingFailed $exception) {
@@ -115,11 +115,14 @@ enum Type: string
             return $res;
         };
 
-        return array_values(match (true) {
+        /** @var list<array{0: Type, 1: ReflectionNamedType}> $types */
+        $types = array_values(match (true) {
             $reflectionType instanceof ReflectionNamedType => $foundTypes([], $reflectionType),
             $reflectionType instanceof ReflectionUnionType => array_reduce($reflectionType->getTypes(), $foundTypes, []),
             default => [],
         });
+
+        return $types;
     }
 
     public static function tryFromName(string $propertyType): ?self

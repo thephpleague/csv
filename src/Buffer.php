@@ -30,6 +30,7 @@ use PgSql\Result;
 use ReflectionException;
 use RuntimeException;
 use SQLite3Result;
+use Stringable;
 
 use function array_combine;
 use function array_diff;
@@ -126,7 +127,10 @@ final class Buffer implements TabularData
             $bytes += $dataStorage->insertOne($header);
         }
 
-        return $bytes + $dataStorage->insertAll($this->getRecords());
+        /** @var Iterator<int, array<null|int|float|string|Stringable>> $records */
+        $records = $this->getRecords();
+
+        return $bytes + $dataStorage->insertAll($records);
     }
 
     public function isEmpty(): bool
@@ -161,6 +165,7 @@ final class Buffer implements TabularData
     {
         return MapIterator::fromIterable($this->rows, function (array $row) use ($header): array {
             // Validate on first access, independently for each iterator.
+            /** @var array<string>|null $validatedHeader */
             static $validatedHeader = null;
 
             return $this->rowToRecord($row, $validatedHeader ??= $this->filterHeader($header));
@@ -180,7 +185,10 @@ final class Buffer implements TabularData
      */
     public function getRecordsAsObject(string $className, array $header = []): Iterator
     {
-        return Denormalizer::assignAll($className, $this->getRecords($header), array_values($this->filterHeader($header)));
+        /** @var array<int, string> $columns */
+        $columns = $header;
+
+        return Denormalizer::assignAll($className, $this->getRecords($columns), array_values($this->filterHeader($header)));
     }
 
     /**

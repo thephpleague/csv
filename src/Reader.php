@@ -805,7 +805,9 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
                 return $record;
             }
 
-            $record = $this->removeBOM($record, $bomLength, $this->enclosure);
+            /** @var array<string> $fields */
+            $fields = $record;
+            $record = $this->removeBOM($fields, $bomLength, $this->enclosure);
 
             return match ($record) {
                 [''] => [null],

@@ -84,7 +84,9 @@ final readonly class MultiSort implements SortCombinator
     public function __invoke(mixed $valueA, mixed $valueB): int
     {
         foreach ($this->sorts as $sort) {
-            if (0 !== ($result = $sort($valueA, $valueB))) {
+            /** @var int $result */
+            $result = $sort($valueA, $valueB);
+            if (0 !== $result) {
                 return $result;
             }
         }

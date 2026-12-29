@@ -100,7 +100,9 @@ final class CallbackStreamFilter extends php_user_filter
             $this->buffer = '';
 
             if ('' !== $result) {
-                stream_bucket_append($out, stream_bucket_new($this->stream, $result));
+                /** @var resource $stream */
+                $stream = $this->stream;
+                stream_bucket_append($out, stream_bucket_new($stream, $result));
             }
 
             return PSFS_PASS_ON;
@@ -138,9 +140,8 @@ final class CallbackStreamFilter extends php_user_filter
      */
     private static function normalizeCallback(callable $callback): Closure
     {
-        if (!$callback instanceof Closure) {
-            $callback = $callback(...);
-        }
+        /** @var Closure(string, mixed=, bool=): ?string $callback */
+        $callback = $callback instanceof Closure ? $callback : $callback(...);
 
         $reflection = new ReflectionFunction($callback);
         $numberOfParameters = $reflection->getNumberOfParameters();
