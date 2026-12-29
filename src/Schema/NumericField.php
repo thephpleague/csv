@@ -19,6 +19,7 @@ use ValueError;
 use function filter_var;
 use function is_float;
 use function is_int;
+use function is_nan;
 use function is_numeric;
 use function is_string;
 use function trim;
@@ -104,6 +105,10 @@ final class NumericField extends FieldEvaluator implements Field
         }
 
         if (!is_float($value) && !is_int($value)) {
+            return null;
+        }
+
+        if (is_float($value) && is_nan($value)) {
             return null;
         }
 
