@@ -380,7 +380,7 @@ EOF;
         $csv->appendStreamFilterOnRead('string.tolower');
         $csv->appendStreamFilterOnRead('string.toupper');
         foreach ($csv as $row) {
-            self::assertSame($row, ['WBUA', 'QBR', 'WBUA.QBR@RKNZCYR.PBZ']);
+            self::assertSame(['WBUA', 'QBR', 'WBUA.QBR@RKNZCYR.PBZ'], $row);
         }
     }
 
