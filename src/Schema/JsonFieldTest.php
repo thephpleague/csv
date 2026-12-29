@@ -130,7 +130,7 @@ final class JsonFieldTest extends TestCase
 
     public function test_metadata_contains_expected_structure(): void
     {
-        $field = new JsonField(depth: 2, flags: JSON_BIGINT_AS_STRING);
+        $field = new JsonField(flags: JSON_BIGINT_AS_STRING, depth: 2);
 
         self::assertSame([
             'flags' => JSON_BIGINT_AS_STRING,
