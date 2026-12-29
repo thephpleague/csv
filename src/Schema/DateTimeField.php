@@ -23,6 +23,7 @@ use Stringable;
 use Throwable;
 use ValueError;
 
+use function is_int;
 use function is_string;
 use function is_subclass_of;
 use function trim;
@@ -183,6 +184,11 @@ final class DateTimeField extends FieldEvaluator implements Field
         }
 
         if ($value instanceof Stringable) {
+            $value = (string) $value;
+        }
+
+        if (is_int($value)) {
+            // integers come from sources other than a CSV document, like a timestamp in a database result
             $value = (string) $value;
         }
 

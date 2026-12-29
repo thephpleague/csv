@@ -65,6 +65,19 @@ final class DateTimeFieldTest extends TestCase
         self::assertNull($this->field->parse(123));
     }
 
+    public function testItParsesIntegersLikeStrings(): void
+    {
+        $timestamp = DateTimeField::timestamp();
+
+        self::assertSame('2025-12-27 01:46:40', $timestamp->parse(1766800000)?->format('Y-m-d H:i:s'));
+        self::assertSame('1970-01-01 00:00:00', $timestamp->parse(0)?->format('Y-m-d H:i:s'));
+        self::assertSame('1969-12-31 00:00:00', $timestamp->parse(-86400)?->format('Y-m-d H:i:s'));
+        self::assertSame('2025-12-27', (new DateTimeField('!Ymd'))->parse(20251227)?->format('Y-m-d'));
+
+        self::assertNull($timestamp->parse(1766800000.0));
+        self::assertNull($timestamp->parse(true));
+    }
+
     public function test_it_can_return_another_implementing_datetime_interface(): void
     {
         $field = new DateTimeField('Y-m-d', outputClass: MyDate::class);
