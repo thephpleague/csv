@@ -37,7 +37,7 @@ final class CustomFieldTest extends TestCase
 
     public function testParseUsesCallable(): void
     {
-        $callable = (fn ($value): int|float|null => is_int($value) ? $value * 2 : null);
+        $callable = (fn ($value): ?int => is_int($value) ? $value * 2 : null);
 
         $field = new CustomField($callable, 'custom');
 
