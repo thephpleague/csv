@@ -231,6 +231,9 @@ final class XMLConverterTest extends TestCase
         $converter->import($csv, $dom);
     }
 
+    /**
+     * @param array<string> $header
+     */
     #[Test]
     #[DataProvider('provideHeader')]
     public function it_will_tell_if_it_can_use_a_specific_header(array $header, bool $expected): void

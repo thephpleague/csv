@@ -44,6 +44,9 @@ class SyntaxError extends Exception
         return new self('The header record contains non string column names.');
     }
 
+    /**
+     * @param array<int|string> $header
+     */
     public static function dueToDuplicateHeaderColumnNames(array $header): self
     {
         $instance = new self('The header record contains duplicate column names.');

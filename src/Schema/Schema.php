@@ -142,6 +142,8 @@ final readonly class Schema implements Countable, IteratorAggregate
     }
 
     /**
+     * @param array<string> $header
+     *
      * @return Iterator<int, array<mixed>>
      */
     public function parse(TabularData $tabularData, array $header = []): Iterator
