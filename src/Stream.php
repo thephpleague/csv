@@ -437,7 +437,7 @@ final class Stream implements SeekableIterator
         $offset >= 0 || throw InvalidArgument::dueToInvalidSeekingPosition($offset, __METHOD__);
 
         $this->rewind();
-        while ($this->key() !== $offset && $this->valid()) {
+        while ($this->offset !== $offset && $this->valid()) {
             $this->current();
             $this->next();
         }

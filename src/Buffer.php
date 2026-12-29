@@ -121,7 +121,7 @@ final class Buffer implements TabularData
     public function to(TabularDataWriter $dataStorage, int $options = self::INCLUDE_HEADER): int
     {
         $bytes = 0;
-        $header = $this->getHeader();
+        $header = $this->header;
         if (self::INCLUDE_HEADER === $options && [] !== $header) {
             $bytes += $dataStorage->insertOne($header);
         }
