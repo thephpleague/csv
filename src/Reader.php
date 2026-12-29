@@ -159,6 +159,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
     protected function setHeader(int $offset): array
     {
         $header = [];
+        /** @var array<string> $record */
         foreach ($this->getInnerIterator() as $key => $record) {
             if ($key === $offset) {
                 $header = $record;

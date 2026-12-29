@@ -500,6 +500,8 @@ class CharsetConverter extends php_user_filter
 
     /**
      * Enable using the class as a formatter for the {@link Writer}.
+     *
+     * @param array<int|float|string|null> $record
      */
     public function __invoke(array $record): array
     {

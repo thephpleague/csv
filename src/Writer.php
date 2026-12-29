@@ -16,6 +16,7 @@ namespace League\Csv;
 use Closure;
 use Deprecated;
 use SplFileInfo;
+use Stringable;
 use Throwable;
 
 use function array_map;
@@ -155,6 +156,8 @@ class Writer extends AbstractCsv implements TabularDataWriter
     }
 
     /**
+     * @param array<bool|float|int|string|null> $record
+     *
      * @throws InvalidArgument
      */
     protected function insertRecord(array $record): int|false
@@ -168,6 +171,11 @@ class Writer extends AbstractCsv implements TabularDataWriter
         };
     }
 
+    /**
+     * @param array<scalar|Stringable|null> $record
+     *
+     * @return array<string>
+     */
     final protected function quoteAll(array $record): array
     {
         return array_map(
@@ -179,6 +187,11 @@ class Writer extends AbstractCsv implements TabularDataWriter
         );
     }
 
+    /**
+     * @param array<scalar|Stringable|null> $record
+     *
+     * @return array<string>
+     */
     final protected function quoteNonNumeric(array $record): array
     {
         return array_map(function ($item): string {
@@ -195,6 +208,11 @@ class Writer extends AbstractCsv implements TabularDataWriter
         }, $record);
     }
 
+    /**
+     * @param array<scalar|Stringable|null> $record
+     *
+     * @return array<string>
+     */
     final protected function escapeOnlyField(array $record): array
     {
         $replacements = [

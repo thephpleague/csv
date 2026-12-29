@@ -22,6 +22,7 @@ use DOMElement;
 use DOMException;
 use Exception;
 use RuntimeException;
+use Stringable;
 use Throwable;
 use ValueError;
 
@@ -190,6 +191,10 @@ class XMLConverter
 
         $root = $doc->createElement($this->root_name);
         false !== $root || throw new DOMException('The record could not be created.');
+        /**
+         * @var int|string $offset
+         * @var array<scalar|Stringable|null> $record
+         */
         foreach ($records as $offset => $record) {
             $root->appendChild($this->recordToElement($doc, $record, $offset));
         }
@@ -200,6 +205,8 @@ class XMLConverter
     /**
      * Converts a CSV record into a DOMElement and
      * adds its offset as DOMElement attribute.
+     *
+     * @param array<scalar|Stringable|null> $record
      *
      * @return ($document is DOMDocument ? DOMElement : Element)
      */
