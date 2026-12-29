@@ -252,7 +252,7 @@ final class Denormalizer
     private function setPropertySetters(array $propertyNames): array
     {
         $propertySetters = [];
-        $methodNames = array_map(fn (string $propertyName) => 'set'.ucfirst($propertyName), $propertyNames);
+        $methodNames = array_map(fn (string $propertyName): string => 'set'.ucfirst($propertyName), $propertyNames);
 
         foreach ([...$this->properties, ...$this->class->getMethods()] as $accessor) {
             $attributes = $accessor->getAttributes(MapCell::class, ReflectionAttribute::IS_INSTANCEOF);

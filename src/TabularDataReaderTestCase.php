@@ -34,8 +34,8 @@ abstract class TabularDataReaderTestCase extends TestCase
 
     public function testExistsRecord(): void
     {
-        self::assertFalse((new Statement())->process($this->tabularDataWithoutHeader())->exists(fn (array $record) => array_key_exists('foobar', $record)));
-        self::assertTrue((new Statement())->process($this->tabularDataWithoutHeader())->exists(fn (array $record) => count($record) < 5));
+        self::assertFalse((new Statement())->process($this->tabularDataWithoutHeader())->exists(fn (array $record): bool => array_key_exists('foobar', $record)));
+        self::assertTrue((new Statement())->process($this->tabularDataWithoutHeader())->exists(fn (array $record): bool => count($record) < 5));
     }
 
     /***************************

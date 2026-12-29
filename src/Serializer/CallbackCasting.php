@@ -380,7 +380,7 @@ final class CallbackCasting implements TypeCasting
             $type instanceof ReflectionNamedType => [$type],
             $type instanceof ReflectionUnionType => array_filter(
                 $type->getTypes(),
-                fn (ReflectionType $innerType) => $innerType instanceof ReflectionNamedType
+                fn (ReflectionType $innerType): bool => $innerType instanceof ReflectionNamedType
             ),
             default => [],
         };

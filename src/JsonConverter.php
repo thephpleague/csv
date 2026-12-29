@@ -285,7 +285,7 @@ final class JsonConverter
             $jsonFlags = get_defined_constants(true)['json'];
             $jsonEncodeFlags = array_filter(
                 $jsonFlags,
-                fn (string $key) => 1 !== preg_match('/^(JSON_BIGINT_AS_STRING|JSON_OBJECT_AS_ARRAY|JSON_ERROR_)(.*)?$/', $key),
+                fn (string $key): bool => 1 !== preg_match('/^(JSON_BIGINT_AS_STRING|JSON_OBJECT_AS_ARRAY|JSON_ERROR_)(.*)?$/', $key),
                 ARRAY_FILTER_USE_KEY
             );
 

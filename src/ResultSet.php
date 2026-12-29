@@ -86,7 +86,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
     {
         return match (true) {
             $header !== array_unique($header) => throw SyntaxError::dueToDuplicateHeaderColumnNames($header),
-            [] !== array_filter(array_keys($header), fn (string|int $value) => !is_int($value) || $value < 0) => throw new SyntaxError('The header mapper indexes should only contain positive integer or 0.'),
+            [] !== array_filter(array_keys($header), fn (string|int $value): bool => !is_int($value) || $value < 0) => throw new SyntaxError('The header mapper indexes should only contain positive integer or 0.'),
             default => $header,
         };
     }

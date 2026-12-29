@@ -500,7 +500,7 @@ final class DenormalizerTest extends TestCase
             public string $foo;
         };
 
-        Denormalizer::registerType('string', fn (?string $value) => 'yolo!');
+        Denormalizer::registerType('string', fn (?string $value): string => 'yolo!');
 
         self::assertSame('yolo!', Denormalizer::assign($foobar::class, $record)->foo); /* @phpstan-ignore-line */
 
@@ -515,7 +515,7 @@ final class DenormalizerTest extends TestCase
         $this->expectException(MappingFailed::class);
         $this->expectExceptionMessage('The `'.$type.'` could not be register.');
 
-        Denormalizer::registerType($type, fn (?string $value) => 'yolo!');
+        Denormalizer::registerType($type, fn (?string $value): string => 'yolo!');
     }
 
     public function testEmptyStringHandling(): void
@@ -609,7 +609,7 @@ final class DenormalizerTest extends TestCase
         self::assertSame([], Denormalizer::aliases());
         self::assertFalse(Denormalizer::supportsAlias('@strtoupper'));
 
-        Denormalizer::registerAlias('@strtoupper', 'string', fn (?string $str) => null === $str ? '' : strtoupper($str));
+        Denormalizer::registerAlias('@strtoupper', 'string', fn (?string $str): string => null === $str ? '' : strtoupper($str));
 
         self::assertSame(['@strtoupper' => 'string'], Denormalizer::aliases());
         self::assertTrue(Denormalizer::supportsAlias('@strtoupper'));
@@ -643,7 +643,7 @@ final class DenormalizerTest extends TestCase
         $this->expectException(MappingFailed::class);
         $this->expectExceptionMessage("The alias `$invalidAlias` is invalid. It must start with an `@` character and contain alphanumeric (letters, numbers, regardless of case) plus underscore (_).");
 
-        Denormalizer::registerAlias($invalidAlias, 'string', fn (?string $str) => null === $str ? '' : strtoupper($str));
+        Denormalizer::registerAlias($invalidAlias, 'string', fn (?string $str): string => null === $str ? '' : strtoupper($str));
     }
 
     #[Test]
@@ -654,14 +654,14 @@ final class DenormalizerTest extends TestCase
         $this->expectException(MappingFailed::class);
         $this->expectExceptionMessage('The alias `'.$validAlias.'` is already registered. Please choose another name.');
 
-        Denormalizer::registerAlias($validAlias, 'string', fn (?string $str) => null === $str ? '' : strtoupper($str));
-        Denormalizer::registerAlias($validAlias, 'int', fn (?string $str) => null === $str ? '' : strtoupper($str));
+        Denormalizer::registerAlias($validAlias, 'string', fn (?string $str): string => null === $str ? '' : strtoupper($str));
+        Denormalizer::registerAlias($validAlias, 'int', fn (?string $str): string => null === $str ? '' : strtoupper($str));
     }
 
     #[Test]
     public function it_will_succeed_with_an_alias_on_an_untyped_property(): void
     {
-        Denormalizer::registerAlias('@lowercase', 'string', fn (?string $str) => strtolower((string) $str));
+        Denormalizer::registerAlias('@lowercase', 'string', fn (?string $str): string => strtolower((string) $str));
 
         $class = new class ('toto') {
             /**
@@ -716,7 +716,7 @@ final class DenormalizerTest extends TestCase
     #[Test]
     public function it_will_tell_whether_the_type_or_alias_is_supported(): void
     {
-        Denormalizer::registerType(SplFileObject::class, fn (?string $value) => new SplFileObject((string) $value, 'r'));
+        Denormalizer::registerType(SplFileObject::class, fn (?string $value): SplFileObject => new SplFileObject((string) $value, 'r'));
         Denormalizer::registerAlias('@file', SplTempFileObject::class, function (?string $value) {
             $file = new SplTempFileObject();
             $file->fwrite((string) $value);

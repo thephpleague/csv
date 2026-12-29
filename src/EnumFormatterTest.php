@@ -46,7 +46,7 @@ final class EnumFormatterTest extends TestCase
     {
         $arr = ['city' => City::Brussels, 'habitants' => 7_000_000];
         $doc = Writer::fromString();
-        $doc->addFormatter(EnumFormatter::usingCallback(fn (UnitEnum $value) => 'fourty-two'));
+        $doc->addFormatter(EnumFormatter::usingCallback(fn (UnitEnum $value): string => 'fourty-two'));
         $doc->insertOne($arr);
 
         self::assertSame('fourty-two,7000000'."\n", $doc->toString());
@@ -112,7 +112,7 @@ final class EnumFormatterTest extends TestCase
     {
         $arr = ['city' => Pure::Foo, 'habitants' => 7_000_000];
         $doc = Writer::fromString();
-        $doc->addFormatter(EnumFormatter::usingCallback(fn (UnitEnum $value) => 'fourty-two'));
+        $doc->addFormatter(EnumFormatter::usingCallback(fn (UnitEnum $value): string => 'fourty-two'));
         $doc->insertOne($arr);
 
         self::assertSame('fourty-two,7000000'."\n", $doc->toString());

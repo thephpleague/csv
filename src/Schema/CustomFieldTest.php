@@ -27,7 +27,7 @@ final class CustomFieldTest extends TestCase
     public function testParseUsesClosure(): void
     {
         $field = new CustomField(
-            fn ($value) => 'ok' === $value ? 'parsed' : null,
+            fn ($value): ?string => 'ok' === $value ? 'parsed' : null,
             'custom',
         );
 
@@ -37,7 +37,7 @@ final class CustomFieldTest extends TestCase
 
     public function testParseUsesCallable(): void
     {
-        $callable = (fn ($value) => is_int($value) ? $value * 2 : null);
+        $callable = (fn ($value): int|float|null => is_int($value) ? $value * 2 : null);
 
         $field = new CustomField($callable, 'custom');
 
@@ -52,7 +52,7 @@ final class CustomFieldTest extends TestCase
     public function testEvaluateUsesParse(): void
     {
         $field = new CustomField(
-            fn ($value) => 'valid' === $value ? true : null,
+            fn ($value): ?bool => 'valid' === $value ? true : null,
             'custom'
         );
 
@@ -72,7 +72,7 @@ final class CustomFieldTest extends TestCase
 
     public function testTypeIsCustom(): void
     {
-        $field = new CustomField(fn () => null, 'custom');
+        $field = new CustomField(fn (): null => null, 'custom');
 
         self::assertSame(FieldType::Custom, $field->type());
     }
@@ -83,7 +83,7 @@ final class CustomFieldTest extends TestCase
 
     public function testConfidenceThresholdIsInherited(): void
     {
-        $field = new CustomField(fn () => null, 'custom', 0.8);
+        $field = new CustomField(fn (): null => null, 'custom', 0.8);
 
         self::assertSame(0.8, $field->confidenceThreshold());
     }
