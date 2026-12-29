@@ -144,7 +144,6 @@ final class Stream implements SeekableIterator
 
         if (is_string($filename)) {
             $should_close_stream = true;
-            /** @var resource|false $resource */
             $resource = @fopen(filename: $filename, mode: $mode, context: $context);
             is_resource($resource) || throw UnavailableStream::dueToPathNotFound($filename);
 
