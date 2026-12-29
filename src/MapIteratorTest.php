@@ -41,7 +41,7 @@ final class MapIteratorTest extends TestCase
             'bar' => 'bar => baz',
         ];
         $iterator = new ArrayIterator(['foo' => 'bar', 'bar' => 'baz']);
-        $mapper = fn (string $value, $offset): string =>  $offset.' => '.$value;
+        $mapper = fn (string $value, string $offset): string =>  $offset.' => '.$value;
 
         self::assertSame($expected, [...new MapIterator($iterator, $mapper)]);
     }

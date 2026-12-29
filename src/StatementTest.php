@@ -30,6 +30,7 @@ final class StatementTest extends TestCase
 {
     private Reader $csv;
     private Statement $stmt;
+    /** @var list<list<string>> */
     private array $expected = [
         ['john', 'doe', 'john.doe@example.com'],
         ['jane', 'doe', 'jane.doe@example.com'],
@@ -330,7 +331,7 @@ CSV;
         $csv->setHeaderOffset(0);
         $constraints = (new Statement())
             ->select('Integer', 'Text', 'Date and Time')
-            ->where(fn (array $record): bool => (float) $record['Float'] < 1.3)
+            ->where(fn (array $record): bool => (float) $record['Float'] < 1.3) /* @phpstan-ignore cast.double */
             ->orderBy(fn (array $record1, array $record2): int => (int) $record2['Integer'] <=> (int) $record1['Integer']) /* @phpstan-ignore-line */
             ->limit(5)
             ->offset(2);

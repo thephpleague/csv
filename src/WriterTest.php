@@ -112,6 +112,9 @@ final class WriterTest extends TestCase
         ];
     }
 
+    /**
+     * @param iterable<array<string>> $argument
+     */
     #[DataProvider('dataToSave')]
     public function testSave(iterable $argument, string $expected): void
     {
@@ -388,7 +391,7 @@ final class WriterTest extends TestCase
 
     public function testFormatterRules(): void
     {
-        $this->csv->addFormatter(fn (array $row): array => array_map(strtoupper(...), $row));
+        $this->csv->addFormatter(fn (array $row): array => array_map(strtoupper(...), $row)); /* @phpstan-ignore argument.type */
         $this->csv->insertOne(['jane', 'doe']);
         self::assertSame("JANE,DOE\n", $this->csv->toString());
     }

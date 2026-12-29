@@ -115,7 +115,7 @@ final class JsonConverterTest extends TestCase
     public function it_can_manipulate_the_record_prior_to_json_encode(): void
     {
         $converter = (new JsonConverter())
-            ->formatter(fn (array $value, int|string $offset): array => array_map(strtoupper(...), $value));
+            ->formatter(fn (array $value, int|string $offset): array => array_map(strtoupper(...), $value)); /* @phpstan-ignore argument.type */
 
         self::assertSame('[{"foo":"BAR"}]', $converter->encode([['foo' => 'bar']]));
     }
@@ -148,6 +148,7 @@ final class JsonConverterTest extends TestCase
         ob_start();
         (new JsonConverter())->download([['foo' => 'bar']], 'foobar.json');
         $output = ob_get_clean();
+        /** @var list<string> $headers */
         $headers = xdebug_get_headers();
         if ([] === $headers) {
             self::markTestSkipped(__METHOD__.' needs the xdebug function `xdebug_get_headers` to run and returns actual data.');

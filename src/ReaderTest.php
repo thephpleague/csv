@@ -36,6 +36,7 @@ use function unlink;
 final class ReaderTest extends TabularDataReaderTestCase
 {
     private Reader $csv;
+    /** @var list<list<string>> */
     private array $expected = [
         ['john', 'doe', 'john.doe@example.com', '0123456789'],
         ['jane', 'doe', 'jane.doe@example.com'],
@@ -713,7 +714,9 @@ CSV;
         ], [...$reader]);
 
         $reader->addFormatter(function (array $record): array {
-            $record['Year'] = (int) $record['Year'];
+            /** @var string $year */
+            $year = $record['Year'];
+            $record['Year'] = (int) $year;
 
             return $record;
         });

@@ -115,7 +115,7 @@ final class BufferTest extends TestCase
         self::assertSame('2011-01-01', $collection[0]->date->format('Y-m-d'));
 
         $mappedCollection = $buffer->map(
-            fn (array $item): object => new ($weather::class)(new DateTimeImmutable($item[0]), (int) $item[1], (string) $item[2])
+            fn (array $item): object => new ($weather::class)(new DateTimeImmutable($item[0]), (int) $item[1], (string) $item[2]) /* @phpstan-ignore argument.type, cast.int, cast.string */
         );
 
         $mappedCollection = iterator_to_array($mappedCollection);
@@ -293,7 +293,7 @@ final class BufferTest extends TestCase
     public function it_keeps_values_under_their_header_when_a_formatter_changes_the_field_order(): void
     {
         $buffer = new Buffer(['id', 'name']);
-        $buffer->addFormatter(fn (array $row): array => ['name' => $row['name'], 'id' => trim($row['id'])]);
+        $buffer->addFormatter(fn (array $row): array => ['name' => $row['name'], 'id' => trim($row['id'])]); /* @phpstan-ignore argument.type */
 
         $buffer->insert(['id' => ' 7 ', 'name' => 'ann']);
         self::assertSame(['id' => '7', 'name' => 'ann'], $buffer->first());
@@ -704,7 +704,7 @@ SQL;
         $buffer = new Buffer(['id', 'status']);
         $buffer->insert([10, 'new'], [20, 'new'], [30, 'new']);
         $buffer->delete(Offset::filterOn('=', 1));
-        $buffer->addFormatter(fn (array $row): array => ['id' => $row['id'], 'status' => strtoupper($row['status'])]);
+        $buffer->addFormatter(fn (array $row): array => ['id' => $row['id'], 'status' => strtoupper($row['status'])]); /* @phpstan-ignore argument.type */
 
         $count = $buffer->update(fn (array $row, int $offset): bool => 2 === $offset && 30 === $row['id'], ['status' => 'paid']);
 
@@ -871,7 +871,10 @@ SQL;
                 $buffer->insert([30]);
             }
 
-            return ($sum ?? 0) + $row[0];
+            /** @var int $value */
+            $value = $row[0];
+
+            return ($sum ?? 0) + $value;
         }, 5);
 
         self::assertSame(35, $total);
@@ -1030,7 +1033,7 @@ SQL;
     public function it_can_format_the_data_inserted(): void
     {
         $buffer = new Buffer();
-        $buffer->addFormatter(fn (array $row): array => array_map(strtoupper(...), $row));
+        $buffer->addFormatter(fn (array $row): array => array_map(strtoupper(...), $row)); /* @phpstan-ignore argument.type */
         $buffer->insert(['jane', 'doe']);
         self::assertSame(['JANE', 'DOE'], $buffer->nth(0));
     }
@@ -1039,8 +1042,8 @@ SQL;
     public function it_formats_the_data_before_validation(): void
     {
         $buffer = new Buffer();
-        $buffer->addFormatter(fn (array $row): array => array_map(strtoupper(...), $row));
-        $buffer->addValidator(fn (array $row): bool => strtolower((string) $row[1]) === $row[1], 'func1');
+        $buffer->addFormatter(fn (array $row): array => array_map(strtoupper(...), $row)); /* @phpstan-ignore argument.type */
+        $buffer->addValidator(fn (array $row): bool => strtolower((string) $row[1]) === $row[1], 'func1'); /* @phpstan-ignore cast.string */
 
         $this->expectException(CannotInsertRecord::class);
         $buffer->insert(['jane', 'doe']);

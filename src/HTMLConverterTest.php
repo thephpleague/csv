@@ -177,7 +177,7 @@ final class HTMLConverterTest extends TestCase
             ->table('table-csv-data', 'test')
             ->td('title')
             ->tr('data-record-offset')
-            ->formatter(fn (array $record, int|string $key): array => array_map(strtoupper(...), $record));
+            ->formatter(fn (array $record, int|string $key): array => array_map(strtoupper(...), $record)); /* @phpstan-ignore argument.type */
 
         self::assertStringContainsString('ABEL', $converter->convert($records));
     }

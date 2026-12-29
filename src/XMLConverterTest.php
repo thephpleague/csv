@@ -111,6 +111,7 @@ final class XMLConverterTest extends TestCase
         ob_start();
         (new XMLConverter())->fieldElement('cell', 'name')->download([['foo' => 'bar']], 'foobar.xml');
         $output = (string) ob_get_clean();
+        /** @var list<string> $headers */
         $headers = xdebug_get_headers();
         if ([] === $headers) {
             self::markTestSkipped(__METHOD__.' needs the xdebug function `xdebug_get_headers` to run and returns actual data.');
@@ -152,7 +153,7 @@ final class XMLConverterTest extends TestCase
             ->rootElement('csv')
             ->recordElement('record', 'offset')
             ->fieldElement('field', 'name')
-            ->formatter(fn (array $record, int|string $key): array => array_map(strtoupper(...), $record));
+            ->formatter(fn (array $record, int|string $key): array => array_map(strtoupper(...), $record)); /* @phpstan-ignore argument.type */
         ;
 
         $dom = class_exists(XMLDocument::class) ? XMLDocument::createEmpty() : new DOMDocument(encoding: 'UTF-8');

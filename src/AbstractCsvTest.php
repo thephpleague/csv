@@ -38,6 +38,7 @@ use const PHP_EOL;
 final class AbstractCsvTest extends TestCase
 {
     private Reader $csv;
+    /** @var list<list<string>> */
     private array $expected = [
         ['john', 'doe', 'john.doe@example.com'],
         ['jane', 'doe', 'jane.doe@example.com'],
@@ -147,6 +148,7 @@ EOF;
         ob_start();
         $csv->download('tést.csv');
         ob_end_clean();
+        /** @var list<string> $headers */
         $headers = xdebug_get_headers();
         if ([] === $headers) {
             self::markTestSkipped(__METHOD__.' needs the xdebug function `xdebug_get_headers` to run and returns actual data.');

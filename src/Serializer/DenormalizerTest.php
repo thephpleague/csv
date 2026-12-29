@@ -539,7 +539,7 @@ final class DenormalizerTest extends TestCase
             #[MapCell] /** @phpstan-ignore-line  */
             public function setFoobar($foobar): void
             {
-                $this->foobar = $foobar;
+                $this->foobar = $foobar; /* @phpstan-ignore assign.propertyType */
             }
 
             public function getFoobar(): ?string

@@ -253,6 +253,7 @@ final class StreamWrapper
 
     public function stream_open(string $path, string $mode, int $options, ?string &$opened_path = null): bool
     {
+        /** @var array{leaguetest?: array{stream?: resource}} $options */
         $options = stream_context_get_options($this->context);
         if (!isset($options[self::PROTOCOL]['stream'])) {
             return false;

@@ -30,6 +30,7 @@ final class ResultSetTest extends TabularDataReaderTestCase
 {
     private Reader $csv;
     private Statement $stmt;
+    /** @var list<list<string>> */
     private array $expected = [
         ['john', 'doe', 'john.doe@example.com'],
         ['jane', 'doe', 'jane.doe@example.com'],
@@ -315,11 +316,16 @@ final class ResultSetTest extends TabularDataReaderTestCase
         $this->stmt->process($this->csv)->nth(-5);
     }
 
+    /**
+     * @param array<array<string>> $expected
+     */
     #[DataProvider('fetchPairsDataProvider')]
     public function testFetchPairsIteratorMode(int|string $index, int|string $item, array $expected): void
     {
         $iterator = $this->stmt->process($this->csv)->fetchPairs($index, $item);
+        /** @var string $key */
         foreach ($iterator as $key => $value) {
+            /** @var array<string> $res */
             $res = current($expected);
             self::assertSame($value, $res[$key]);
             next($expected);
@@ -436,14 +442,14 @@ final class ResultSetTest extends TabularDataReaderTestCase
 
     public function testOrderBy(): void
     {
-        $calculated = (new Statement())->process($this->csv)->sorted(fn (array $rowA, array $rowB): int => strcmp((string) $rowA[0], (string) $rowB[0]));
+        $calculated = (new Statement())->process($this->csv)->sorted(fn (array $rowA, array $rowB): int => strcmp((string) $rowA[0], (string) $rowB[0])); /* @phpstan-ignore cast.string, cast.string */
 
         self::assertSame(array_reverse($this->expected), array_values([...$calculated]));
     }
 
     public function testOrderByWithEquity(): void
     {
-        $calculated = (new Statement())->process($this->csv)->sorted(fn (array $rowA, array $rowB): int => strlen((string) $rowA[0]) <=> strlen((string) $rowB[0]));
+        $calculated = (new Statement())->process($this->csv)->sorted(fn (array $rowA, array $rowB): int => strlen((string) $rowA[0]) <=> strlen((string) $rowB[0])); /* @phpstan-ignore cast.string, cast.string */
 
         self::assertSame($this->expected, array_values([...$calculated]));
     }

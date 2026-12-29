@@ -34,6 +34,8 @@ final class RFC4180FieldTest extends TestCase
 {
     /**
      * @see https://en.wikipedia.org/wiki/Comma-separated_values#Example
+     *
+     * @var list<list<int|string|null>>
      */
     private array $records = [
         ['Year', 'Make', 'Model', 'Description', 'Price'],

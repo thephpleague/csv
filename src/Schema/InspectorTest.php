@@ -149,6 +149,9 @@ CSV);
      * FUZZY Tests
      *******************/
 
+    /**
+     * @param array<array<scalar|null>> $rows
+     */
     private function csvFromRows(array $rows): Reader
     {
         $content = implode(
@@ -167,7 +170,7 @@ CSV);
         return substr(str_shuffle(str_repeat('abcdefghijklmnopqrstuvwxyz', 5)), 0, random_int(1, 10));
     }
 
-    private function randomValue(): mixed
+    private function randomValue(): string|int|float|null
     {
         return match (random_int(0, 5)) {
             0 => random_int(0, 1000),            // int
