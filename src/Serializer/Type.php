@@ -139,7 +139,7 @@ enum Type: string
     {
         $type = $reflectionProperty->getType();
         if (null === $type) {
-            return Type::Mixed;
+            return self::Mixed;
         }
 
         if ($type instanceof ReflectionNamedType) {
