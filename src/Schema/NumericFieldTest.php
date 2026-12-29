@@ -73,6 +73,7 @@ final class NumericFieldTest extends TestCase
             [null],
             [[]],
             [new stdClass()],
+            [NAN],
         ];
     }
 
@@ -80,6 +81,21 @@ final class NumericFieldTest extends TestCase
     public function testParseInvalidValues(mixed $input): void
     {
         self::assertNull($this->field->parse($input));
+    }
+
+    public function testItRejectsNanWithBounds(): void
+    {
+        foreach ([
+            NumericField::min(0),
+            NumericField::max(0),
+            NumericField::between(-4, 4),
+            NumericField::positive(),
+            NumericField::negative(),
+            NumericField::fixed(4),
+        ] as $field) {
+            self::assertNull($field->parse(NAN));
+            self::assertSame(-1, $field->evaluate(NAN));
+        }
     }
 
     public function test_metadata_contains_expected_structure(): void
