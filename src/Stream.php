@@ -306,7 +306,7 @@ final class Stream implements SeekableIterator
     public function rewind(): void
     {
         $this->is_seekable || throw UnavailableFeature::dueToMissingStreamSeekability();
-        false !== rewind($this->stream) || throw new RuntimeException('Unable to rewind the document.');
+        rewind($this->stream) || throw new RuntimeException('Unable to rewind the document.');
 
         $this->offset = 0;
         $this->value = false;
