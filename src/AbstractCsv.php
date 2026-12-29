@@ -382,7 +382,7 @@ abstract class AbstractCsv implements ByteSequence, Stringable
      */
     public function addFormatter(callable $formatter): static
     {
-        $this->formatters[] = !$formatter instanceof Closure ? $formatter(...) : $formatter;
+        $this->formatters[] = $formatter instanceof Closure ? $formatter : $formatter(...);
 
         return $this;
     }

@@ -218,7 +218,7 @@ class Writer extends AbstractCsv implements TabularDataWriter
      */
     public function addValidator(callable $validator, string $validator_name): self
     {
-        $this->validators[$validator_name] = !$validator instanceof Closure ? $validator(...) : $validator;
+        $this->validators[$validator_name] = $validator instanceof Closure ? $validator : $validator(...);
 
         return $this;
     }

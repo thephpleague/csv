@@ -86,7 +86,7 @@ final readonly class FieldMetadata implements Countable, IteratorAggregate
         return $this->has($offset) ? $this->data[$offset] : throw new ValueError('The key does not exist: '.$offset);
     }
 
-    public function union(FieldMetadata ...$metadatas): self
+    public function union(self ...$metadatas): self
     {
         if ([] === $metadatas) {
             return $this;

@@ -422,7 +422,7 @@ final class Buffer implements TabularData
      */
     public function addValidator(callable $validator, string $name): self
     {
-        $this->validators[$name] = !$validator instanceof Closure ? $validator(...) : $validator;
+        $this->validators[$name] = $validator instanceof Closure ? $validator : $validator(...);
 
         return $this;
     }
@@ -434,7 +434,7 @@ final class Buffer implements TabularData
      */
     public function addFormatter(callable $formatter): self
     {
-        $this->formatters[] = !$formatter instanceof Closure ? $formatter(...) : $formatter;
+        $this->formatters[] = $formatter instanceof Closure ? $formatter : $formatter(...);
 
         return $this;
     }
@@ -610,7 +610,7 @@ final class Buffer implements TabularData
 
     private function filterPredicate(Predicate|Closure|callable $predicate): Predicate
     {
-        return !$predicate instanceof Predicate ? Criteria::all($predicate) : $predicate;
+        return $predicate instanceof Predicate ? $predicate : Criteria::all($predicate);
     }
 
     private function rowToRecord(array $row, array $header): array

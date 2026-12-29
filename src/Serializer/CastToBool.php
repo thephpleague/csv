@@ -68,7 +68,7 @@ final class CastToBool implements TypeCasting
 
         if (null !== $value) {
             $filtered = filter_var($value, Type::Bool->filterFlag(), FILTER_NULL_ON_FAILURE);
-            $value = null !== $filtered ? $filtered : throw TypeCastingFailed::dueToInvalidValue(
+            $value = $filtered ?? throw TypeCastingFailed::dueToInvalidValue(
                 value: $value,
                 type: $this->type->value,
                 info: $this->info,

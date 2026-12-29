@@ -43,6 +43,7 @@ use function array_search;
 use function array_unique;
 use function array_values;
 use function count;
+use function in_array;
 use function is_int;
 use function is_string;
 use function iterator_count;
@@ -652,7 +653,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
     protected function getColumnIndexByValue(string $value, string $type, string $method): string
     {
         return match (true) {
-            false === array_search($value, $this->header, true) => throw InvalidArgument::dueToInvalidColumnIndex($value, $type, $method),
+            !in_array($value, $this->header, true) => throw InvalidArgument::dueToInvalidColumnIndex($value, $type, $method),
             default => $value,
         };
     }

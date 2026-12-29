@@ -33,7 +33,7 @@ use function str_replace;
 
 final readonly class Row
 {
-    public static function from(mixed $value): Row
+    public static function from(mixed $value): self
     {
         if (!is_array($value) && !is_object($value)) {
             throw new TypeError('The value must be an array or an object; received '.get_debug_type($value).'.');
