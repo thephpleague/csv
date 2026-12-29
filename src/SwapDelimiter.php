@@ -42,7 +42,6 @@ final class SwapDelimiter extends php_user_filter
     private const string FILTER_NAME = 'string.league.csv.delimiter';
     public const string MODE_READ = 'read';
     public const string MODE_WRITE = 'write';
-    private const string BOM = "\xEF\xBB\xBF";
     private string $mode = '';
     private string $search = '';
     private string $replace = '';
@@ -197,7 +196,9 @@ final class SwapDelimiter extends php_user_filter
         }
 
         // the stream was rewound: state held back belongs to the previous read
-        if ($this->isStartOfStream($chunk)) {
+        // unless a BOM prefix is still held back, as its next bytes may repeat
+        // the first one (the UTF-32BE BOM starts with two null bytes)
+        if (!($this->atStreamStart && '' !== $this->buffer) && $this->isStartOfStream($chunk)) {
             $this->resetState();
         }
 
@@ -206,16 +207,19 @@ final class SwapDelimiter extends php_user_filter
 
         $output = '';
         if ($this->atStreamStart && '' !== $data) {
-            if (!$closing && strlen($data) < strlen(self::BOM) && substr(self::BOM, 0, strlen($data)) === $data) {
+            // a chunk may end inside a BOM, or with bytes that could still
+            // grow into a longer one (the UTF-16LE BOM prefixes UTF-32LE)
+            if (!$closing && $this->mayBeBomPrefix($data)) {
                 $this->buffer = $data;
 
                 return PSFS_FEED_ME;
             }
 
             $this->atStreamStart = false;
-            if (substr($data, 0, strlen(self::BOM)) === self::BOM) {
-                $output = self::BOM;
-                $data = substr($data, strlen(self::BOM));
+            $bom = Bom::tryFromSequence($data);
+            if (null !== $bom) {
+                $output = $bom->value;
+                $data = substr($data, $bom->length());
             }
         }
 
@@ -465,6 +469,20 @@ final class SwapDelimiter extends php_user_filter
         return '' !== $this->escape && $this->escape !== $this->enclosure
             ? $this->enclosure.$this->escape
             : $this->enclosure;
+    }
+
+    /**
+     * Tells whether the data could still be completed into a BOM by the next chunk.
+     */
+    private function mayBeBomPrefix(string $data): bool
+    {
+        foreach (Bom::cases() as $bom) {
+            if (strlen($data) < $bom->length() && substr($bom->value, 0, strlen($data)) === $data) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function resetState(): void
