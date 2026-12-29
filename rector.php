@@ -8,6 +8,7 @@ use Rector\CodeQuality\Rector\If_\ExplicitNullableObjectInstanceRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
+use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitSelfCallRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeFromPropertyTypeRector;
 
@@ -23,8 +24,11 @@ return RectorConfig::configure()
         phpunitNarrowAsserts: true,
         phpunitMockToStub: true,
     )
+    ->withRules([
+        PreferPHPUnitSelfCallRector::class,
+    ])
     ->withSkip([
-        // the tests use self::assert*()
+        // the opposite of PreferPHPUnitSelfCallRector
         PreferPHPUnitThisCallRector::class,
         // "condition || throw" is the preferred style
         InlineIfToExplicitIfRector::class,
