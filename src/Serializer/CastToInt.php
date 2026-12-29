@@ -53,20 +53,14 @@ final class CastToInt implements TypeCasting
     public function toVariable(mixed $value): ?int
     {
         if (null === $value) {
-            return match ($this->isNullable) {
-                true => $this->default,
-                false => throw TypeCastingFailed::dueToNotNullableType('integer', info: $this->info),
-            };
+            return $this->isNullable ? $this->default : throw TypeCastingFailed::dueToNotNullableType('integer', info: $this->info);
         }
 
         is_scalar($value) || throw TypeCastingFailed::dueToInvalidValue($value, Type::Int->value, info: $this->info);
 
         $int = filter_var($value, FILTER_VALIDATE_INT);
 
-        return match ($int) {
-            false => throw TypeCastingFailed::dueToInvalidValue($value, Type::Int->value, info: $this->info),
-            default => $int,
-        };
+        return false !== $int ? $int : throw TypeCastingFailed::dueToInvalidValue($value, Type::Int->value, info: $this->info);
     }
 
     private function init(ReflectionProperty|ReflectionParameter $reflectionProperty): bool
