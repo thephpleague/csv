@@ -57,7 +57,7 @@ final class CastToBool implements TypeCasting
         if (is_bool($value)) {
             return match (true) {
                 Type::True->equals($this->type) && true !== $value,
-                Type::False->equals($this->type) && false !== $value => throw TypeCastingFailed::dueToInvalidValue(
+                    Type::False->equals($this->type) && false !== $value => throw TypeCastingFailed::dueToInvalidValue(
                     value: $value,
                     type: $this->type->value,
                     info: $this->info,
@@ -84,7 +84,7 @@ final class CastToBool implements TypeCasting
         return match (true) {
             null === $returnValue => $this->default,
             Type::True->equals($this->type) && true !== $returnValue,
-            Type::False->equals($this->type) && false !== $returnValue => throw TypeCastingFailed::dueToInvalidValue(
+                Type::False->equals($this->type) && false !== $returnValue => throw TypeCastingFailed::dueToInvalidValue(
                 value: $value,
                 type: $this->type->value,
                 info: $this->info,

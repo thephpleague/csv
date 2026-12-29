@@ -23,8 +23,12 @@ use ReflectionType;
 use ReflectionUnionType;
 use Throwable;
 
+use function array_filter;
 use function array_key_exists;
+use function array_keys;
 use function class_exists;
+use function interface_exists;
+use function preg_match;
 
 /**
  * @internal Container for registering Closure as type and/or type alias casting
@@ -122,7 +126,7 @@ final class CallbackCasting implements TypeCasting
             self::$types[$type] = match (true) {
                 class_exists($type),
                 interface_exists($type),
-                Type::tryFrom($type) instanceof Type => $callback,
+                    Type::tryFrom($type) instanceof Type => $callback,
                 default => throw new MappingFailed('The `'.$type.'` could not be register.'),
             };
 
@@ -140,7 +144,7 @@ final class CallbackCasting implements TypeCasting
         self::$aliases[$type][$alias] = match (true) {
             class_exists($type),
             interface_exists($type),
-            Type::tryFrom($type) instanceof Type => $callback,
+                Type::tryFrom($type) instanceof Type => $callback,
             default => throw new MappingFailed('The `'.$type.'` could not be register.'),
         };
     }

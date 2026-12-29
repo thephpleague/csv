@@ -19,6 +19,10 @@ use ReflectionParameter;
 use ReflectionProperty;
 use Throwable;
 use UnitEnum;
+use function filter_var;
+use function in_array;
+use function is_int;
+use function is_string;
 
 /**
  * @implements TypeCasting<BackedEnum|UnitEnum|null>

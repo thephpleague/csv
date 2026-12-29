@@ -18,6 +18,7 @@ use Throwable;
 
 use function get_debug_type;
 use function is_int;
+use function is_scalar;
 
 final class TypeCastingFailed extends RuntimeException implements SerializationFailed
 {

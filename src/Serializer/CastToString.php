@@ -16,6 +16,10 @@ namespace League\Csv\Serializer;
 use ReflectionParameter;
 use ReflectionProperty;
 
+use function is_float;
+use function is_int;
+use function is_string;
+
 /**
  * @implements TypeCasting<?string>
  */
@@ -49,24 +53,21 @@ final class CastToString implements TypeCasting
      */
     public function toVariable(mixed $value): ?string
     {
-        if (is_string($value)) {
-            $result = $value;
-        } elseif (is_int($value) || is_float($value)) {
-            $result = (string) $value;
-        } elseif (null === $value && $this->isNullable) {
-            $result = $this->default;
-        } elseif (null === $value) {
-            throw TypeCastingFailed::dueToNotNullableType($this->type->value, info: $this->variableName);
-        } else {
-            throw TypeCastingFailed::dueToInvalidValue($value, $this->type->value, info: $this->variableName);
-        }
+        $result = match (true) {
+            is_string($value) => $value,
+            is_int($value) || is_float($value) => (string) $value,
+            null === $value => $this->isNullable ? $this->default : throw TypeCastingFailed::dueToNotNullableType($this->type->value, info: $this->variableName),
+            default => throw TypeCastingFailed::dueToInvalidValue($value, $this->type->value, info: $this->variableName),
+        };
 
         if (Type::Null === $this->type && null !== $result) {
-            throw TypeCastingFailed::dueToInvalidValue(match (true) {
+            $debugValue = match (true) {
                 null === $value => 'null',
                 '' === $value => 'empty string',
                 default => $value,
-            }, $this->type->value, info: $this->variableName);
+            };
+
+            throw TypeCastingFailed::dueToInvalidValue($debugValue, $this->type->value, info: $this->variableName);
         }
 
         return $result;

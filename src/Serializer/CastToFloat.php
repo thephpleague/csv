@@ -17,6 +17,7 @@ use ReflectionParameter;
 use ReflectionProperty;
 
 use function filter_var;
+use function is_scalar;
 
 /**
  * @implements TypeCasting<?float>

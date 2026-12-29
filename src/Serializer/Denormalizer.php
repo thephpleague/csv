@@ -25,11 +25,19 @@ use ReflectionParameter;
 use ReflectionProperty;
 use Throwable;
 
+use function array_column;
+use function array_keys;
+use function array_map;
 use function array_search;
+use function array_unique;
 use function array_values;
+use function class_exists;
 use function count;
 use function is_int;
 use function str_replace;
+use function strlen;
+use function substr;
+use function ucfirst;
 
 final class Denormalizer
 {
@@ -308,7 +316,7 @@ final class Denormalizer
 
         return match (true) {
             false === $offset,
-            null === $reflectionProperty->getType() => null,
+                null === $reflectionProperty->getType() => null,
             default => new PropertySetter(
                 $accessor,
                 $offset,

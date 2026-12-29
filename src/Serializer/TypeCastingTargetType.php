@@ -21,10 +21,6 @@ enum TypeCastingTargetType
 
     public static function fromAccessor(ReflectionParameter|ReflectionProperty $accessor): self
     {
-        if ($accessor instanceof ReflectionProperty) {
-            return self::PropertyName;
-        }
-
-        return self::MethodFirstArgument;
+        return $accessor instanceof ReflectionProperty ? self::PropertyName : self::MethodFirstArgument;
     }
 }

@@ -19,6 +19,8 @@ use ReflectionClass;
 use ReflectionException;
 use ReflectionMethod;
 use ValueError;
+use function count;
+use function is_string;
 
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class MapRecord
