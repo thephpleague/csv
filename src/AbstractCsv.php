@@ -628,7 +628,7 @@ abstract class AbstractCsv implements ByteSequence, Stringable
         try {
             return $this->download($filename);
         } catch (InvalidArgumentException $exception) {
-            throw new InvalidArgument($exception->getMessage());
+            throw new InvalidArgument($exception->getMessage(), previous: $exception);
         }
     }
 

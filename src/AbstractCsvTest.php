@@ -126,6 +126,16 @@ EOF;
         $this->csv->download('invalid/file.csv');
     }
 
+    public function testOutputKeepsPreviousException(): void
+    {
+        try {
+            $this->csv->output('invalid/file.csv'); /* @phpstan-ignore-line */
+            self::fail('An exception should have been thrown.');
+        } catch (InvalidArgument $exception) {
+            self::assertInstanceOf(InvalidArgumentException::class, $exception->getPrevious());
+        }
+    }
+
     public function testOutputHeaders(): void
     {
         if (!function_exists('xdebug_get_headers')) {

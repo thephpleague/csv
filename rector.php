@@ -11,6 +11,7 @@ return RectorConfig::configure()
     ])
     ->withPaths([__DIR__.'/src'])
     ->withRules([
+        \Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector::class,
         \Rector\Instanceof_\Rector\Ternary\FlipNegatedTernaryInstanceofRector::class,
         \Rector\CodeQuality\Rector\Identical\SimplifyArraySearchRector::class,
     ])
