@@ -65,6 +65,9 @@ class XMLConverter
         };
     }
 
+    /**
+     * @param array<string> $header
+     */
     public static function supportsHeader(array $header): bool
     {
         $document = self::newXmlDocument(XMLDocument::class);

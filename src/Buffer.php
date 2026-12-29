@@ -219,16 +219,25 @@ final class Buffer implements TabularData
         return $initial;
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function inferSchema(?Inspector $inspector = null, array $header = []): Schema
     {
         return ($inspector ?? Inspector::default())->schema($this, $this->filterHeader($header));
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function inferRecords(?Inspector $inspector = null, array $header = []): Iterator
     {
         return $this->inferSchema($inspector, $this->filterHeader($header))->parse($this, $header);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function firstInferred(?Inspector $inspector = null, array $header = []): array
     {
         $header = $this->filterHeader($header);
@@ -236,6 +245,9 @@ final class Buffer implements TabularData
         return $this->inferSchema($inspector, $header)->format($this->first($header));
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function lastInferred(?Inspector $inspector = null, array $header = []): array
     {
         $header = $this->filterHeader($header);
@@ -245,6 +257,7 @@ final class Buffer implements TabularData
 
     /**
      * @param int<0, max> $nth
+     * @param array<string> $header
      *
      * @throws InvalidArgument
      */
@@ -255,6 +268,9 @@ final class Buffer implements TabularData
         return $this->inferSchema($inspector, $header)->format($this->nth($nth, $header));
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function valueInferred(int|string $column = 0, ?Inspector $inspector = null, array $header = []): mixed
     {
         return $this->selectedColumnValue($this->firstInferred($inspector, $this->filterHeader($header)), $column);
@@ -280,6 +296,7 @@ final class Buffer implements TabularData
 
     /**
      * @param non-negative-int $nth
+     * @param array<string> $header
      *
      * @throws InvalidArgument
      */
@@ -315,6 +332,9 @@ final class Buffer implements TabularData
         return array_key_first($this->rows);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function first(array $header = []): array
     {
         return null === ($offset = $this->firstOffset()) ? [] : $this->rowToRecord($this->rows[$offset], $this->filterHeader($header));
@@ -351,6 +371,9 @@ final class Buffer implements TabularData
         return array_key_last($this->rows);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function last(array $header = []): array
     {
         return null === ($offset = $this->lastOffset()) ? [] : $this->rowToRecord($this->rows[$offset], $this->filterHeader($header));
@@ -613,6 +636,9 @@ final class Buffer implements TabularData
         return $predicate instanceof Predicate ? $predicate : Criteria::all($predicate);
     }
 
+    /**
+     * @param array<string> $header
+     */
     private function rowToRecord(array $row, array $header): array
     {
         if ([] === $header) {

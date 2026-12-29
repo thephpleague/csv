@@ -81,7 +81,11 @@ class ResultSet implements TabularDataReader, JsonSerializable
     }
 
     /**
+     * @param array<string> $header
+     *
      * @throws SyntaxError if the header syntax is invalid
+     *
+     * @return array<string>
      */
     protected function validateHeader(array $header): array
     {
@@ -212,21 +216,33 @@ class ResultSet implements TabularDataReader, JsonSerializable
         return MapIterator::fromIterable($this, $callback);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function inferSchema(?Inspector $inspector = null, array $header = []): Schema
     {
         return ($inspector ?? Inspector::default())->schema($this, $header);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function inferRecords(?Inspector $inspector = null, array $header = []): Iterator
     {
         return $this->inferSchema($inspector, $header)->parse($this, $header);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function firstInferred(?Inspector $inspector = null, array $header = []): array
     {
         return $this->inferSchema($inspector, $header)->format($this->first($header));
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function lastInferred(?Inspector $inspector = null, array $header = []): array
     {
         return $this->inferSchema($inspector, $header)->format($this->last($header));
@@ -234,6 +250,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
     /**
      * @param int<0, max> $nth
+     * @param array<string> $header
      *
      * @throws Exception
      */
@@ -242,6 +259,9 @@ class ResultSet implements TabularDataReader, JsonSerializable
         return $this->inferSchema($inspector, $header)->format($this->nth($nth, $header));
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function valueInferred(int|string $column = 0, ?Inspector $inspector = null, array $header = []): mixed
     {
         return $this->selectedColumnValue($this->firstInferred($inspector, $header), $column);
@@ -547,11 +567,17 @@ class ResultSet implements TabularDataReader, JsonSerializable
         return array_values([...$this->getRecords()]);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function first(array $header = []): array
     {
         return $this->nth(0, $header);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function last(array $header = []): array
     {
         foreach ($this->getRecords($header) as $last);
@@ -564,6 +590,9 @@ class ResultSet implements TabularDataReader, JsonSerializable
         return $this->selectedColumnValue($this->first(), $column);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function nth(int $nth, array $header = []): array
     {
         0 <= $nth || throw InvalidArgument::dueToInvalidRecordOffset($nth, __METHOD__);
@@ -584,6 +613,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
     /**
      * @param class-string $className
+     * @param array<string> $header
      *
      * @throws InvalidArgument|ReflectionException|SyntaxError
      */
@@ -596,6 +626,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
     /**
      * @param class-string $className
+     * @param array<string> $header
      *
      * @throws InvalidArgument|ReflectionException|SyntaxError
      */
@@ -606,6 +637,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
 
     /**
      * @param class-string $className
+     * @param array<string> $header
      *
      * @throws SyntaxError|ReflectionException
      */

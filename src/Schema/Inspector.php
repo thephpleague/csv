@@ -66,6 +66,8 @@ final readonly class Inspector
     }
 
     /**
+     * @param array<string> $header
+     *
      * @throws InvalidArgument
      * @throws SyntaxError
      * @throws \League\Csv\Exception

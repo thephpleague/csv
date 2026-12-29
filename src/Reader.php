@@ -231,6 +231,8 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
     }
 
     /**
+     * @param array<string> $header
+     *
      * @throws Exception
      */
     public function first(array $header = []): array
@@ -238,11 +240,17 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
         return $this->nth(0, $header);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function last(array $header = []): array
     {
         return $this->getLastRecord($header);
     }
 
+    /**
+     * @param array<string> $header
+     */
     protected function getLastRecord(array $header): array
     {
         foreach ($this->getRecords($header) as $record);
@@ -252,6 +260,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
 
     /**
      * @param class-string $className
+     * @param array<string> $header
      *
      * @throws ReflectionException
      */
@@ -263,6 +272,8 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
     }
 
     /**
+     * @param array<string> $header
+     *
      * @throws Exception
      */
     public function nth(int $nth, array $header = []): array
@@ -281,6 +292,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
 
     /**
      * @param class-string $className
+     * @param array<string> $header
      *
      * @throws Exception
      * @throws ReflectionException
@@ -294,6 +306,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
 
     /**
      * @param class-string $className
+     * @param array<string> $header
      *
      * @throws Exception
      */
@@ -394,21 +407,33 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
         return MapIterator::fromIterable($this, $callback);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function inferSchema(?Inspector $inspector = null, array $header = []): Schema
     {
         return ($inspector ?? Inspector::default())->schema($this, $header);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function inferRecords(?Inspector $inspector = null, array $header = []): Iterator
     {
         return $this->inferSchema($inspector, $header)->parse($this, $header);
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function firstInferred(?Inspector $inspector = null, array $header = []): array
     {
         return $this->inferSchema($inspector, $header)->format($this->first($header));
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function lastInferred(?Inspector $inspector = null, array $header = []): array
     {
         return $this->inferSchema($inspector, $header)->format($this->last($header));
@@ -416,6 +441,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
 
     /**
      * @param int<0, max> $nth
+     * @param array<string> $header
      *
      * @throws Exception
      */
@@ -424,6 +450,9 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
         return $this->inferSchema($inspector, $header)->format($this->nth($nth, $header));
     }
 
+    /**
+     * @param array<string> $header
+     */
     public function valueInferred(int|string $column = 0, ?Inspector $inspector = null, array $header = []): mixed
     {
         return $this->selectedColumnValue($this->firstInferred($inspector, $header), $column);
@@ -651,12 +680,17 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
         };
     }
 
+    /**
+     * @param array<int|string> $header
+     */
     protected function combineHeader(Iterator $iterator, array $header): Iterator
     {
         return $this->mapRecords($iterator, $header);
     }
 
     /**
+     * @param array<int|string> $header
+     *
      * @throws Exception
      *
      * @return Iterator<array-key, array>
