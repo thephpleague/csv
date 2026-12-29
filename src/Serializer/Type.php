@@ -102,7 +102,7 @@ enum Type: string
     {
         $reflectionType = $reflectionProperty->getType() ?? throw MappingFailed::dueToUnsupportedType($reflectionProperty);
 
-        $foundTypes = static function (array $res, ReflectionType $reflectionType) {
+        $foundTypes = static function (array $res, ReflectionType $reflectionType): array {
             if (!$reflectionType instanceof ReflectionNamedType) {
                 return $res;
             }

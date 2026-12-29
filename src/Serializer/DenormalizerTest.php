@@ -717,7 +717,7 @@ final class DenormalizerTest extends TestCase
     public function it_will_tell_whether_the_type_or_alias_is_supported(): void
     {
         Denormalizer::registerType(SplFileObject::class, fn (?string $value): SplFileObject => new SplFileObject((string) $value, 'r'));
-        Denormalizer::registerAlias('@file', SplTempFileObject::class, function (?string $value) {
+        Denormalizer::registerAlias('@file', SplTempFileObject::class, function (?string $value): SplTempFileObject {
             $file = new SplTempFileObject();
             $file->fwrite((string) $value);
 
