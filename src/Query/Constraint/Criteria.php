@@ -98,7 +98,7 @@ final readonly class Criteria implements PredicateCombinator
     {
         return new self(fn (mixed $value, int|string $key): bool => array_reduce(
             $predicates,
-            fn (bool $bool, Predicate|Closure|callable $predicate) => $predicate($value, $key) xor $bool,
+            fn (bool $bool, Predicate|Closure|callable $predicate): bool => $predicate($value, $key) xor $bool,
             false
         ));
     }
