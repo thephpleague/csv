@@ -592,17 +592,18 @@ $reader = Reader::from('/path/to/my/file.csv')
 <p class="message-notice">Added in version <code>9.12.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
 <p class="message-info"> Wraps the functionality of <code>Statement::select</code>.</p>
 
-In the event where you have a lot of fields to select but a few to remove you may use the `selectAllExcept` method
-to select all the fields except the one you will specify as argument to the method:
+Use `selectAllExcept` to remove one or more columns. Without a header, the remaining fields keep
+their original keys. Use those keys with `fetchColumn`, or call `array_values` on a record to reindex it.
 
 ```php
 use League\Csv\Reader;
 
-$reader = Reader::from('/path/to/my/file.csv')
-    ->selectAllExcept(3);
+$reader = Reader::fromString("a,b,c\nd,e,f")
+    ->selectAllExcept(1);
 
-//$reader is a new TabularDataReader with all the fields except the 4th one.
-// fields are re-indexed.
+$reader->first(); // [0 => 'a', 2 => 'c']
+iterator_to_array($reader->fetchColumn(2)); // ['c', 'f']
+array_values($reader->first()); // ['a', 'c']
 ```
 
 <p class="message-notice">Added in version <code>9.22.0</code> for <code>Reader</code> and <code>ResultSet</code>.</p>
