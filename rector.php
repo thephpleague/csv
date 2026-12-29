@@ -5,5 +5,8 @@ declare(strict_types=1);
 use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
+    ->withRules([
+        \Rector\TypeDeclaration\Rector\ClassLike\OwnClassNameToSelfRector::class,
+    ])
     ->withPaths([__DIR__.'/src'])
     ->withPhpSets(php83: true);
