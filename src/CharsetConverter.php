@@ -392,7 +392,7 @@ class CharsetConverter extends php_user_filter
         }
 
         try {
-            Warning::cloak(function () use ($inputBuffer, $inputEncoding, $out, $closing) {
+            Warning::cloak(function () use ($inputBuffer, $inputEncoding, $out, $closing): void {
                 if (!$closing || is_resource($this->stream)) {
                     $outputBuffer = (string) mb_convert_encoding($inputBuffer, $this->output_encoding, $inputEncoding);
                     $streamBucket = stream_bucket_new($this->stream, $outputBuffer);

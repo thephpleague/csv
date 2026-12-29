@@ -150,7 +150,7 @@ class RFC4180Field extends php_user_filter
             return PSFS_ERR_FATAL;
         }
 
-        Warning::cloak(function () use ($data, $out) {
+        Warning::cloak(function () use ($data, $out): void {
             stream_bucket_append($out, stream_bucket_new($this->stream, $data));
         });
 
