@@ -95,9 +95,7 @@ final class DenormalizerTest extends TestCase
 
         $results = [...Denormalizer::assignAll($class::class, $records, ['date', 'temperature', 'place'])];
         self::assertCount(2, $results);
-        foreach ($results as $result) {
-            self::assertInstanceOf($class::class, $result);
-        }
+        self::assertContainsOnlyInstancesOf($class::class, $results);
     }
 
     public function testItConvertsARecordsToAnObjectUsingRecordAttribute(): void
