@@ -81,10 +81,9 @@ class HTMLConverter
         }
 
         $this->appendHeaderSection('thead', $header_record, $table);
-        $this->appendHeaderSection('tfoot', $footer_record, $table);
 
         $tbody = $table;
-        if ($table->hasChildNodes()) {
+        if ([] !== $header_record || [] !== $footer_record) {
             $tbody = $document->createElement('tbody');
             $table->appendChild($tbody);
         }
@@ -110,6 +109,9 @@ class HTMLConverter
 
             $tbody->appendChild($tr);
         }
+
+        // The HTML table content model requires <tfoot> to follow <tbody>
+        $this->appendHeaderSection('tfoot', $footer_record, $table);
 
         $document->appendChild($table);
 

@@ -14,6 +14,7 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
+- `HTMLConverter` now outputs the `<tfoot>` section after `<tbody>`, as required by the HTML table content model, instead of before it.
 - `Writer` now encloses numeric fields containing the delimiter or enclosure character when using `Quoting::NonNumeric`.
 - Changing the input BOM setting with `includeInputBOM()` or `skipInputBOM()` now refreshes the cached `Reader` header and record count.
 - `Statement::whereNot()`, `Statement::whereNotColumn()` and `Statement::whereNotOffset()` negated every condition chained before them, they now only negate their own condition.
