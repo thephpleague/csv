@@ -6,4 +6,7 @@ use Rector\Config\RectorConfig;
 
 return RectorConfig::configure()
     ->withPaths([__DIR__.'/src'])
+    ->withRules([
+        \Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector::class,
+    ])
     ->withPhpSets(php83: true);
