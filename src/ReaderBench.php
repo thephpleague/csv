@@ -28,6 +28,7 @@ final class ReaderBench
             ->setHeaderOffset(0);
 
         $total = 0;
+        /** @var array<string> $record */
         foreach ($reader as $record) {
             if ('2004' === $record['annee']) {
                 $total += (int) $record['nombre'];

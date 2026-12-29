@@ -21,6 +21,7 @@ use Dom\XMLDocument;
 use DOMDocument;
 use DOMElement;
 use DOMException;
+use Stringable;
 
 use function is_bool;
 use function preg_match;
@@ -88,6 +89,10 @@ class HTMLConverter
             $table->appendChild($tbody);
         }
 
+        /**
+         * @var int|string $offset
+         * @var array<scalar|Stringable|null> $record
+         */
         foreach ($records as $offset => $record) {
             $tr = $document->createElement('tr');
             if ('' !== $this->offset_attr) {
@@ -113,6 +118,8 @@ class HTMLConverter
 
     /**
      * Creates a DOMElement representing an HTML table heading section.
+     *
+     * @param array<string> $record
      *
      * @throws DOMException
      */

@@ -224,6 +224,9 @@ EOF;
         [...$this->csv->getRecords(['field1', 2, 'field3'])]; /* @phpstan-ignore-line */
     }
 
+    /**
+     * @param array<string> $record
+     */
     #[DataProvider('validBOMSequences')]
     public function testStripBOM(array $record, string $expected_bom, string $expected): void
     {

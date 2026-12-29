@@ -62,7 +62,7 @@ final class CharsetConverterTest extends TestCase
     {
         $converter = new CharsetConverter();
         $expected = new ArrayIterator([['a' => 'bé']]);
-        /** @var array $record */
+        /** @var array<string> $record */
         $record = $expected[0];
         self::assertEquals($expected, $converter->convert($expected));
         self::assertEquals($record, ($converter)($record));
