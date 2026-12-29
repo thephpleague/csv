@@ -55,7 +55,15 @@ final class CastToBool implements TypeCasting
     public function toVariable(mixed $value): ?bool
     {
         if (is_bool($value)) {
-            return $value;
+            return match (true) {
+                Type::True->equals($this->type) && true !== $value,
+                Type::False->equals($this->type) && false !== $value => throw TypeCastingFailed::dueToInvalidValue(
+                    value: $value,
+                    type: $this->type->value,
+                    info: $this->info,
+                ),
+                default => $value,
+            };
         }
 
         if (null !== $value) {

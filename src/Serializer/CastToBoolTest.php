@@ -233,6 +233,9 @@ final class CastToBoolTest extends TestCase
         yield 'wrong value for nullable true property' => ['no', false, false, null, null, true];
         yield 'wrong value for nullable false setter' => [true, 'yes', false, null, null, true];
         yield 'wrong value for nullable union with false' => [true, false, 'yes', null, null, true];
+        yield 'wrong boolean for nullable true property' => [false, false, false, null, null, true];
+        yield 'wrong boolean for nullable false setter' => [true, true, false, null, null, true];
+        yield 'wrong boolean for nullable union with false' => [true, false, true, null, null, true];
     }
 
     public function testItRejectsAnIncompatibleDefaultForANullableBooleanLiteral(): void
