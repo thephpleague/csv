@@ -207,6 +207,9 @@ new JsonField(),
 `9400111899223197428490`. A float does not keep all their digits, so columns made of such values are inferred as strings too.
 With the `JSON_BIGINT_AS_STRING` flag, `JsonField` matches them and returns them as strings.
 
+`DateTimeField` does not match years with less than 4 digits when its format uses `Y`. To parse dates like `31/12/26`,
+use a format with `y`, like `new DateTimeField('!d/m/y')`.
+
 Other built-in fields can be added when required:
 
 ```php
