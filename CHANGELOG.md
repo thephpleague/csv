@@ -54,6 +54,7 @@ All Notable changes to `Csv` will be documented in this file
 - `AbstractCsv::output()` keeps the original exception as the previous one of the `InvalidArgument` it throws.
 - Preserve numeric delimiter keys in Info::getDelimiterStats()
 - `NumericField::parse()` returns `null` for strings with leading zeros, like the postal code `02134`, so that such columns are inferred as strings instead of being converted to floats without their zeros.
+- `NumericField::parse()` and, without the `JSON_BIGINT_AS_STRING` flag, `JsonField::parse()` return `null` for whole numbers too large for an integer, like the tracking number `9400111899223197428490`, so that such columns are inferred as strings instead of being converted to floats which lose digits.
 
 ### Remove
 

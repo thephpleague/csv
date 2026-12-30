@@ -203,6 +203,10 @@ new JsonField(),
 `NumericField` does not match values with leading zeros, like the postal code `02134` or the phone number
 `0033612345678`. Casting them to a number would remove the zeros, so columns made of such values are inferred as strings.
 
+`NumericField` and `JsonField` do not match whole numbers too large for a PHP integer, like the tracking number
+`9400111899223197428490`. A float does not keep all their digits, so columns made of such values are inferred as strings too.
+With the `JSON_BIGINT_AS_STRING` flag, `JsonField` matches them and returns them as strings.
+
 Other built-in fields can be added when required:
 
 ```php

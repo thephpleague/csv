@@ -53,6 +53,9 @@ final class NumericFieldTest extends TestCase
             'string negative float starting with zero' => ['-0.5', -0.5],
             'string float without integer part' => ['.5', 0.5],
             'string power float starting with zero' => ['0e3', 0.0],
+            'largest string int' => [(string) PHP_INT_MAX, PHP_INT_MAX],
+            'smallest string int' => [(string) PHP_INT_MIN, PHP_INT_MIN],
+            'string float with a large integer part' => ['9400111899223197428490.5', 9400111899223197428490.5],
         ];
     }
 
@@ -86,6 +89,11 @@ final class NumericFieldTest extends TestCase
             'only zeros' => ['000'],
             'float with a leading zero' => ['01.5'],
             'leading zero with extra spaces' => [' 007 '],
+            'tracking number too large for an int' => ['9400111899223197428490'],
+            'signed string too large for an int' => ['+9400111899223197428490'],
+            'first string above the largest int' => ['9223372036854775808'],
+            'first string below the smallest int' => ['-9223372036854775809'],
+            'too large for an int with extra spaces' => [' 9400111899223197428490 '],
         ];
     }
 
