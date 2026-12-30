@@ -59,24 +59,24 @@ final class Info implements ByteSequence
         $currentHeaderOffset = $csv->getHeaderOffset();
         $currentDelimiter = $csv->getDelimiter();
 
-        $stats = array_reduce(
-            array_unique(array_filter($delimiters, fn (string $value): bool => 1 === strlen($value))),
-            fn (array $stats, string $delimiter): array => array_replace(
-                $stats,
-                [$delimiter => count([
-                    ...$csv
-                        ->setHeaderOffset(null)
-                        ->setDelimiter($delimiter)
-                        ->slice(0, $limit)
-                        ->filter(fn (array $record, int|string $key): bool => 1 < count($record)),
-                ], COUNT_RECURSIVE)],
-            ),
-            array_fill_keys($delimiters, 0)
-        );
-
-        $csv->setHeaderOffset($currentHeaderOffset);
-        $csv->setDelimiter($currentDelimiter);
-
-        return $stats;
+        try {
+            return array_reduce(
+                array_unique(array_filter($delimiters, fn (string $value): bool => 1 === strlen($value))),
+                fn (array $stats, string $delimiter): array => array_replace(
+                    $stats,
+                    [$delimiter => count([
+                        ...$csv
+                            ->setHeaderOffset(null)
+                            ->setDelimiter($delimiter)
+                            ->slice(0, $limit)
+                            ->filter(fn (array $record, int|string $key): bool => 1 < count($record)),
+                    ], COUNT_RECURSIVE)],
+                ),
+                array_fill_keys($delimiters, 0)
+            );
+        } finally {
+            $csv->setHeaderOffset($currentHeaderOffset);
+            $csv->setDelimiter($currentDelimiter);
+        }
     }
 }
