@@ -363,7 +363,7 @@ final class CallbackCasting implements TypeCasting
 
         return match (true) {
             $type instanceof ReflectionNamedType => [$type->getName(), $isNullable],
-            $hasMixed => [Type::Mixed->value, true],
+            $hasMixed => [Type::Mixed->value, $isNullable],
             default => throw new MappingFailed(match (true) {
                 $reflectionProperty instanceof ReflectionParameter => 'The method `'.$reflectionProperty->getDeclaringClass()?->getName().'::'.$reflectionProperty->getDeclaringFunction()->getName().'` argument `'.$reflectionProperty->getName().'` must be typed with a supported type.',
                 $reflectionProperty instanceof ReflectionProperty => 'The property `'.$reflectionProperty->getDeclaringClass()->getName().'::'.$reflectionProperty->getName().'` must be typed with a supported type.',
