@@ -45,6 +45,9 @@ final class StringFieldTest extends TestCase
             [123, '123'],
             [0, '0'],
             [12.5, '12.5'],
+            [2.0, '2'],
+            [0.3, '0.3'],
+            [0.1 + 0.2, '0.30000000000000004'],
         ];
     }
 
@@ -57,6 +60,8 @@ final class StringFieldTest extends TestCase
     public static function provideInvalidParseValues(): array
     {
         return [
+            [INF],
+            [NAN],
             [true],
             [false],
             [null],
