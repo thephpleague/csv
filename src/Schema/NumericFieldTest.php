@@ -47,6 +47,12 @@ final class NumericFieldTest extends TestCase
             'string positive int with extra spaces' => [' 12 ', 12],
             'string positive float with extra spaces' => [' 3.14 ', 3.14],
             'string positive power float with extra spaces' => [' 3e14 ', 3e14],
+            'string zero' => ['0', 0],
+            'string negative zero' => ['-0', 0],
+            'string float starting with zero' => ['0.5', 0.5],
+            'string negative float starting with zero' => ['-0.5', -0.5],
+            'string float without integer part' => ['.5', 0.5],
+            'string power float starting with zero' => ['0e3', 0.0],
         ];
     }
 
@@ -74,6 +80,12 @@ final class NumericFieldTest extends TestCase
             [[]],
             [new stdClass()],
             [NAN],
+            'postal code with a leading zero' => ['02134'],
+            'phone number with leading zeros' => ['0033612345678'],
+            'signed string with a leading zero' => ['-007'],
+            'only zeros' => ['000'],
+            'float with a leading zero' => ['01.5'],
+            'leading zero with extra spaces' => [' 007 '],
         ];
     }
 

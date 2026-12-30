@@ -22,6 +22,7 @@ use function is_int;
 use function is_nan;
 use function is_numeric;
 use function is_string;
+use function preg_match;
 use function trim;
 
 use const FILTER_VALIDATE_INT;
@@ -97,6 +98,11 @@ final class NumericField extends FieldEvaluator implements Field
         if (is_string($value)) {
             $value = trim($value);
             if ('' === $value || !is_numeric($value)) {
+                return null;
+            }
+
+            // leading zeros belong to identifiers, like a postal code or a phone number; casting would remove them
+            if (1 === preg_match('/^[+-]?0\d/', $value)) {
                 return null;
             }
 

@@ -200,6 +200,9 @@ new NumericField(),
 new JsonField(),
 ```
 
+`NumericField` does not match values with leading zeros, like the postal code `02134` or the phone number
+`0033612345678`. Casting them to a number would remove the zeros, so columns made of such values are inferred as strings.
+
 Other built-in fields can be added when required:
 
 ```php
