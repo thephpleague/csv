@@ -102,6 +102,24 @@ CSV);
         self::assertSame(['age' => 'numeric'], $schema->types());
     }
 
+    public function testSchemaKeepsIdentifiersWithLeadingZerosAsStrings(): void
+    {
+        $csv = $this->csv(<<<CSV
+name;zip;quantity
+Ada;02134;10
+Bob;00501;0
+CSV);
+
+        self::assertSame(
+            ['name' => 'string', 'zip' => 'string', 'quantity' => 'numeric'],
+            $csv->inferSchema()->types()
+        );
+        self::assertSame(
+            ['name' => 'Ada', 'zip' => '02134', 'quantity' => 10],
+            $csv->firstInferred()
+        );
+    }
+
     public function testSchemaIgnoresEmptyValues(): void
     {
         $csv = $this->csv(<<<CSV

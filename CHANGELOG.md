@@ -53,6 +53,7 @@ All Notable changes to `Csv` will be documented in this file
 - `ResultSet::firstAsObject()`, `ResultSet::nthAsObject()` and `ResultSet::lastAsObject()` apply the header mapper directly to the underlying record instead of remapping the already-headered row.
 - `AbstractCsv::output()` keeps the original exception as the previous one of the `InvalidArgument` it throws.
 - Preserve numeric delimiter keys in Info::getDelimiterStats()
+- `NumericField::parse()` returns `null` for strings with leading zeros, like the postal code `02134`, so that such columns are inferred as strings instead of being converted to floats without their zeros.
 
 ### Remove
 
