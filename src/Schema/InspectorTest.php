@@ -120,6 +120,18 @@ CSV);
         );
     }
 
+    public function testSchemaKeepsIntegersTooLargeForAnIntAsStrings(): void
+    {
+        $csv = $this->csv(<<<CSV
+order;tracking
+1001;9400111899223197428490
+1002;9400111899223197428513
+CSV);
+
+        self::assertSame(['order' => 'numeric', 'tracking' => 'string'], $csv->inferSchema()->types());
+        self::assertSame(['order' => 1001, 'tracking' => '9400111899223197428490'], $csv->firstInferred());
+    }
+
     public function testSchemaIgnoresEmptyValues(): void
     {
         $csv = $this->csv(<<<CSV

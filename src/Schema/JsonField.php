@@ -18,12 +18,14 @@ use JsonSerializable;
 use Stringable;
 use ValueError;
 
+use function is_float;
 use function is_scalar;
 use function is_string;
 use function json_decode;
 use function json_encode;
 use function json_last_error;
 use function json_last_error_msg;
+use function preg_match;
 use function trim;
 
 use const JSON_ERROR_NONE;
@@ -92,6 +94,11 @@ final class JsonField extends FieldEvaluator implements Field
         }
 
         $res = json_decode(json: $value, associative: true, depth: $this->depth, flags: $this->flags & ~JSON_THROW_ON_ERROR);
+
+        // a float does not keep all the digits of a whole number too large for an int, see NumericField::parse()
+        if (is_float($res) && 1 === preg_match('/^-?[1-9]\d*$/', $value)) {
+            return null;
+        }
 
         return JSON_ERROR_NONE === json_last_error() ? $res : null;
     }

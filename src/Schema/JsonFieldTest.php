@@ -121,6 +121,21 @@ final class JsonFieldTest extends TestCase
         self::assertIsString($flagResult['big']);
     }
 
+    public function testIntegersTooLargeForAnIntAreNotCastToFloat(): void
+    {
+        $withFlag = new JsonField(flags: JSON_BIGINT_AS_STRING);
+
+        foreach (['9400111899223197428490', '-9400111899223197428490', '9223372036854775808'] as $value) {
+            self::assertNull($this->field->parse($value));
+            self::assertSame($value, $withFlag->parse($value));
+        }
+
+        self::assertSame(PHP_INT_MAX, $this->field->parse((string) PHP_INT_MAX));
+        self::assertSame(PHP_INT_MIN, $this->field->parse((string) PHP_INT_MIN));
+        self::assertSame(1.5, $this->field->parse('1.5'));
+        self::assertSame(1e25, $this->field->parse('1e25'));
+    }
+
     public function testInvalidConstructorArgumentsThrow(): void
     {
         $this->expectException(ValueError::class);

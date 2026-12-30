@@ -107,6 +107,12 @@ final class NumericField extends FieldEvaluator implements Field
             }
 
             $filterValue = filter_var($value, FILTER_VALIDATE_INT);
+
+            // a float does not keep all the digits of a whole number too large for an int, like a tracking number
+            if (false === $filterValue && 1 === preg_match('/^[+-]?\d+$/', $value)) {
+                return null;
+            }
+
             $value = false === $filterValue ? (float) $value : $filterValue;
         }
 
