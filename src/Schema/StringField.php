@@ -16,6 +16,8 @@ namespace League\Csv\Schema;
 use BackedEnum;
 use Stringable;
 
+use function is_float;
+use function is_int;
 use function is_string;
 
 final class StringField extends FieldEvaluator implements Field
@@ -110,6 +112,11 @@ final class StringField extends FieldEvaluator implements Field
         }
 
         if ($value instanceof Stringable) {
+            $value = (string) $value;
+        }
+
+        if (is_int($value) || is_float($value)) {
+            // numbers come from sources other than a CSV document, like a database result
             $value = (string) $value;
         }
 

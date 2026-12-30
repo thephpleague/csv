@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace League\Csv\Schema;
 
+use League\Csv\Buffer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,9 @@ final class StringFieldTest extends TestCase
             [' world ', ' world '],
             ['', null],
             ['123', '123'],
+            [123, '123'],
+            [0, '0'],
+            [12.5, '12.5'],
         ];
     }
 
@@ -53,8 +57,6 @@ final class StringFieldTest extends TestCase
     public static function provideInvalidParseValues(): array
     {
         return [
-            [123],
-            [12.5],
             [true],
             [false],
             [null],
@@ -64,9 +66,30 @@ final class StringFieldTest extends TestCase
     }
 
     #[DataProvider('provideInvalidParseValues')]
-    public function testParseReturnsNullForNonStrings(mixed $input): void
+    public function testParseReturnsNullForValuesThatAreNeitherStringsNorNumbers(mixed $input): void
     {
         self::assertNull($this->field->parse($input));
+    }
+
+    public function testItAppliesTheConstraintToNumbers(): void
+    {
+        $field = StringField::fixed(5);
+
+        self::assertSame('90210', $field->parse(90210));
+        self::assertNull($field->parse(902));
+        self::assertSame(1, $field->evaluate(90210));
+        self::assertSame(-1, $field->evaluate(902));
+    }
+
+    public function testInferredStringColumnKeepsItsNumbers(): void
+    {
+        $buffer = new Buffer(['reference']);
+        $buffer->insert(['A-1'], ['B-2'], [77], [1.5]);
+
+        self::assertSame(
+            [['reference' => 'A-1'], ['reference' => 'B-2'], ['reference' => '77'], ['reference' => '1.5']],
+            iterator_to_array($buffer->inferRecords())
+        );
     }
 
     // --------------------------------------------------------
