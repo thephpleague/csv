@@ -207,8 +207,14 @@ new JsonField(),
 `9400111899223197428490`. A float does not keep all their digits, so columns made of such values are inferred as strings too.
 With the `JSON_BIGINT_AS_STRING` flag, `JsonField` matches them and returns them as strings.
 
-`DateTimeField` does not match years with less than 4 digits when its format uses `Y`. To parse dates like `31/12/26`,
-use a format with `y`, like `new DateTimeField('!d/m/y')`.
+`DateTimeField` follows the PHP parsing rules, where `Y` also accepts years with less than 4 digits. With the formats of
+`DateTimeField::common()`, `31/12/26` is a date in the year 26 and a column of codes like `1.2.3` is inferred as dates.
+If your document has dates with short years, use `DateTimeField::fromFormat()` with your own formats instead:
+
+```php
+$fieldList = FieldList::default()
+    ->append(DateTimeField::fromFormat(['!d/m/y']));
+```
 
 Other built-in fields can be added when required:
 
