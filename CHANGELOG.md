@@ -56,6 +56,8 @@ All Notable changes to `Csv` will be documented in this file
 - `NumericField::parse()` returns `null` for strings with leading zeros, like the postal code `02134`, so that such columns are inferred as strings instead of being converted to floats without their zeros.
 - `NumericField::parse()` and, without the `JSON_BIGINT_AS_STRING` flag, `JsonField::parse()` return `null` for whole numbers too large for an integer, like the tracking number `9400111899223197428490`, so that such columns are inferred as strings instead of being converted to floats which lose digits.
 - `Writer::setQuoting()`, `setDelimiter()`, `setEnclosure()`, and `setEscape()` restore the previous setting when an incompatible quoting and CSV control combination throws `InvalidArgument`.
+- `Info::getDelimiterStats()` now restores the reader’s delimiter and header offset even when reading records throws an exception.
+- `StringField::parse()` casts integer and float values, like the ones of a database result, to string instead of returning `null`.
 
 ### Remove
 

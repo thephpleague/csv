@@ -16,7 +16,10 @@ namespace League\Csv\Schema;
 use BackedEnum;
 use Stringable;
 
+use function is_float;
+use function is_int;
 use function is_string;
+use function json_encode;
 
 final class StringField extends FieldEvaluator implements Field
 {
@@ -111,6 +114,16 @@ final class StringField extends FieldEvaluator implements Field
 
         if ($value instanceof Stringable) {
             $value = (string) $value;
+        }
+
+        // numbers come from sources other than a CSV document, like a database result
+        if (is_int($value)) {
+            $value = (string) $value;
+        }
+
+        if (is_float($value)) {
+            // unlike a string cast, it keeps all the digits; it returns false for INF and NAN
+            $value = json_encode($value);
         }
 
         if (!is_string($value)) {
