@@ -52,7 +52,8 @@ final readonly class StructuredStringConstraint implements StringConstraint
     {
         return new self(
             fieldTypeName: 'jwt_token',
-            pattern: '/^[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/i',
+            // the header is a JSON object: once encoded, its opening brace and the next character start with "ey" or "ew"
+            pattern: '/^e[wy][A-Za-z0-9-_]+\.[A-Za-z0-9-_]+\.[A-Za-z0-9-_]+$/',
         );
     }
 

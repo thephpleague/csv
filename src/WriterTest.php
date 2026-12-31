@@ -636,4 +636,106 @@ CSV;
             ->setQuoting(Quoting::NonNumeric)
             ->setDelimiter('.');
     }
+
+    public function test_failed_set_quoting_preserves_previous_quoting(): void
+    {
+        $writer = Writer::fromString()->setEscape('');
+
+        try {
+            $writer->setQuoting(Quoting::EscapeOnly);
+            self::fail('Expected InvalidArgument to be thrown.');
+        } catch (InvalidArgument) {
+        }
+
+        self::assertSame(Quoting::Minimal, $writer->getQuoting());
+
+        $writer->insertOne(['a,b', "c\nd"]);
+        self::assertSame("\"a,b\",\"c\nd\"\n", $writer->toString());
+
+        $this->expectException(InvalidArgument::class);
+        $writer->setQuoting(Quoting::EscapeOnly);
+    }
+
+    public function test_failed_set_quoting_non_numeric_preserves_previous_quoting(): void
+    {
+        $writerWithDotDelimiter = Writer::fromString()->setDelimiter('.');
+
+        try {
+            $writerWithDotDelimiter->setQuoting(Quoting::NonNumeric);
+            self::fail('Expected InvalidArgument to be thrown.');
+        } catch (InvalidArgument) {
+        }
+
+        self::assertSame(Quoting::Minimal, $writerWithDotDelimiter->getQuoting());
+
+        $writerWithDotEnclosure = Writer::fromString()->setEnclosure('.');
+
+        try {
+            $writerWithDotEnclosure->setQuoting(Quoting::NonNumeric);
+            self::fail('Expected InvalidArgument to be thrown.');
+        } catch (InvalidArgument) {
+        }
+
+        self::assertSame(Quoting::Minimal, $writerWithDotEnclosure->getQuoting());
+
+        $this->expectException(InvalidArgument::class);
+        $writerWithDotEnclosure->setQuoting(Quoting::NonNumeric);
+    }
+
+    public function test_failed_set_escape_preserves_previous_escape(): void
+    {
+        $writer = Writer::fromString()->setQuoting(Quoting::EscapeOnly);
+
+        try {
+            $writer->setEscape('');
+            self::fail('Expected InvalidArgument to be thrown.');
+        } catch (InvalidArgument) {
+        }
+
+        self::assertSame('\\', $writer->getEscape());
+
+        $writer->insertOne(['a,b', "c\nd"]);
+        self::assertSame("a\\,b,c\\nd\n", $writer->toString());
+
+        $this->expectException(InvalidArgument::class);
+        $writer->setEscape('');
+    }
+
+    public function test_failed_set_delimiter_preserves_previous_delimiter(): void
+    {
+        $writer = Writer::fromString()->setQuoting(Quoting::NonNumeric);
+
+        try {
+            $writer->setDelimiter('.');
+            self::fail('Expected InvalidArgument to be thrown.');
+        } catch (InvalidArgument) {
+        }
+
+        self::assertSame(',', $writer->getDelimiter());
+
+        $writer->insertOne([1.5, 'foo']);
+        self::assertSame("1.5,\"foo\"\n", $writer->toString());
+
+        $this->expectException(InvalidArgument::class);
+        $writer->setDelimiter('.');
+    }
+
+    public function test_failed_set_enclosure_preserves_previous_enclosure(): void
+    {
+        $writer = Writer::fromString()->setQuoting(Quoting::NonNumeric);
+
+        try {
+            $writer->setEnclosure('.');
+            self::fail('Expected InvalidArgument to be thrown.');
+        } catch (InvalidArgument) {
+        }
+
+        self::assertSame('"', $writer->getEnclosure());
+
+        $writer->insertOne([1.5, 'foo']);
+        self::assertSame("1.5,\"foo\"\n", $writer->toString());
+
+        $this->expectException(InvalidArgument::class);
+        $writer->setEnclosure('.');
+    }
 }

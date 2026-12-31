@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace League\Csv\Schema;
 
 use League\Csv\Buffer;
+use League\Csv\Reader;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -259,5 +260,44 @@ final class StringFieldTest extends TestCase
         $field = StringField::jwtToken();
 
         self::assertSame('string(jwt_token)', $field->name());
+    }
+
+    #[DataProvider('jwtTokenProvider')]
+    public function testJwtTokenRequiresAJsonHeader(string $token, ?string $expected): void
+    {
+        self::assertSame($expected, StringField::jwtToken()->parse($token));
+    }
+
+    /**
+     * @return iterable<string, array{token: string, expected: ?string}>
+     */
+    public static function jwtTokenProvider(): iterable
+    {
+        $payload = '.eyJzdWIiOiIxIn0.c2ln';
+
+        yield 'compact JSON header' => ['token' => 'eyJhbGciOiJIUzI1NiJ9'.$payload, 'expected' => 'eyJhbGciOiJIUzI1NiJ9'.$payload];
+        yield 'header with a space after the brace' => ['token' => 'eyAiYWxnIjoiSFMyNTYifQ'.$payload, 'expected' => 'eyAiYWxnIjoiSFMyNTYifQ'.$payload];
+        yield 'header with a new line after the brace' => ['token' => 'ewoiYWxnIjoiSFMyNTYifQ'.$payload, 'expected' => 'ewoiYWxnIjoiSFMyNTYifQ'.$payload];
+        yield 'domain name' => ['token' => 'www.example.com', 'expected' => null];
+        yield 'version number' => ['token' => '1.10.0', 'expected' => null];
+        yield 'date' => ['token' => '31.12.2025', 'expected' => null];
+        yield 'header in the wrong case' => ['token' => 'EYJHBGCIOIJIUZI1NIJ9'.$payload, 'expected' => null];
+    }
+
+    public function testValuesWithTwoDotsAreNotInferredAsJwtTokens(): void
+    {
+        $document = <<<CSV
+site,release,born,token
+www.example.com,25.13.1,31.12.2025,eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2ln
+docs.example.com,25.14.0,24.12.2025,eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIyIn0.c2ln
+CSV;
+        $inspector = Inspector::default()->appendFields(StringField::builtIns(), DateTimeField::common());
+
+        self::assertSame([
+            'site' => 'string',
+            'release' => 'string',
+            'born' => 'datetime(format=!d.m.Y,timezone=UTC)',
+            'token' => 'string(jwt_token)',
+        ], Reader::fromString($document)->setHeaderOffset(0)->inferSchema($inspector)->types());
     }
 }
