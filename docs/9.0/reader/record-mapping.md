@@ -602,11 +602,11 @@ use App\Domain\Money\Naira;
 use League\Csv\Serializer;
 
 $castToNaira = function (mixed $value, bool $isNullable, int $default = null): ?Naira {
-    if (null === $value && $isNullable) {
-        if (null !== $default) {
-            return Naira::fromKobos($default);
-        }
+    if (null === $value && null !== $default) {
+        return Naira::fromKobos($default);
+    }
 
+    if (null === $value && $isNullable) {
         return null;
     }
 
@@ -653,7 +653,7 @@ Closure(?string $value, bool $isNullable, ...$options): mixed;
 where:
 
 - the `$value` is the record value
-- the `$isNullable` tells whether the argument or property is nullable
+- the `$isNullable` tells whether the argument or property is nullable, whether the callback is registered for a type, as an alias, or given directly to the `MapCell` attribute. If it is `false`, the callback should not return `null`
 - the `$options` are the extra configuration options you can pass to the `MapCell` attribute via `options`
 
 To complete the feature you can use:
