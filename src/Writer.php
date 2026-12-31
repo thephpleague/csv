@@ -284,8 +284,16 @@ class Writer extends AbstractCsv implements TabularDataWriter
             return $this;
         }
 
+        $previous = $this->quoting;
         $this->quoting = $quoting;
-        $this->resetProperties();
+
+        try {
+            $this->resetProperties();
+        } catch (Throwable $exception) {
+            $this->quoting = $previous;
+
+            throw $exception;
+        }
 
         return $this;
     }

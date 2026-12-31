@@ -331,8 +331,16 @@ abstract class AbstractCsv implements ByteSequence, Stringable
 
         1 === strlen($delimiter) || throw InvalidArgument::dueToInvalidDelimiterCharacter($delimiter, __METHOD__);
 
+        $previous = $this->delimiter;
         $this->delimiter = $delimiter;
-        $this->resetProperties();
+
+        try {
+            $this->resetProperties();
+        } catch (Throwable $exception) {
+            $this->delimiter = $previous;
+
+            throw $exception;
+        }
 
         return $this;
     }
@@ -350,8 +358,16 @@ abstract class AbstractCsv implements ByteSequence, Stringable
 
         1 === strlen($enclosure) || throw InvalidArgument::dueToInvalidEnclosureCharacter($enclosure, __METHOD__);
 
+        $previous = $this->enclosure;
         $this->enclosure = $enclosure;
-        $this->resetProperties();
+
+        try {
+            $this->resetProperties();
+        } catch (Throwable $exception) {
+            $this->enclosure = $previous;
+
+            throw $exception;
+        }
 
         return $this;
     }
@@ -369,8 +385,16 @@ abstract class AbstractCsv implements ByteSequence, Stringable
 
         '' === $escape || 1 === strlen($escape) || throw InvalidArgument::dueToInvalidEscapeCharacter($escape, __METHOD__);
 
+        $previous = $this->escape;
         $this->escape = $escape;
-        $this->resetProperties();
+
+        try {
+            $this->resetProperties();
+        } catch (Throwable $exception) {
+            $this->escape = $previous;
+
+            throw $exception;
+        }
 
         return $this;
     }
