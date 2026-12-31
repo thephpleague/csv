@@ -634,6 +634,74 @@ final class DenormalizerTest extends TestCase
     }
 
     #[Test]
+    public function it_tells_a_mixed_alias_whether_the_property_or_argument_is_nullable(): void
+    {
+        // An alias registered for the type of a property hides the issue.
+        Denormalizer::unregisterAllAliases();
+        Denormalizer::registerAlias('@place', 'mixed', fn (?string $value, bool $isNullable): ?string => match (true) {
+            null !== $value => $value,
+            $isNullable => null,
+            default => 'unknown',
+        });
+
+        $class = new class () {
+            #[MapCell(column: 'place', cast: '@place')]
+            public string $required;
+            #[MapCell(column: 'place', cast: '@place')]
+            public int|string $requiredUnion;
+            #[MapCell(column: 'place', cast: '@place')]
+            public ?string $nullable;
+            #[MapCell(column: 'place', cast: '@place')]
+            public int|string|null $nullableUnion;
+            #[MapCell(column: 'place', cast: '@place')]
+            public mixed $mixed;
+            #[MapCell(column: 'place', cast: '@place')]
+            public $untyped; /* @phpstan-ignore-line */
+            private string $requiredArgument;
+            private ?string $nullableArgument;
+
+            #[MapCell(column: 'place', cast: '@place')]
+            public function setRequiredArgument(string $value): void
+            {
+                $this->requiredArgument = $value;
+            }
+
+            #[MapCell(column: 'place', cast: '@place')]
+            public function setNullableArgument(?string $value): void
+            {
+                $this->nullableArgument = $value;
+            }
+
+            public function toArray(): array
+            {
+                return get_object_vars($this);
+            }
+        };
+
+        try {
+            $empty = Denormalizer::assign($class::class, ['place' => '']);
+            $filled = Denormalizer::assign($class::class, ['place' => 'Abidjan']);
+        } finally {
+            Denormalizer::unregisterAllAliases();
+        }
+
+        self::assertInstanceOf($class::class, $empty);
+        self::assertSame([
+            'required' => 'unknown',
+            'requiredUnion' => 'unknown',
+            'nullable' => null,
+            'nullableUnion' => null,
+            'mixed' => null,
+            'untyped' => null,
+            'requiredArgument' => 'unknown',
+            'nullableArgument' => null,
+        ], $empty->toArray());
+
+        self::assertInstanceOf($class::class, $filled);
+        self::assertSame(['Abidjan'], array_values(array_unique($filled->toArray())));
+    }
+
+    #[Test]
     public function it_will_fail_to_registered_an_invalid_alias_name(): void
     {
         $invalidAlias = 'invalidAlias';
