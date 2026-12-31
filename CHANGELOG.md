@@ -55,7 +55,6 @@ All Notable changes to `Csv` will be documented in this file
 - Preserve numeric delimiter keys in Info::getDelimiterStats()
 - `NumericField::parse()` returns `null` for strings with leading zeros, like the postal code `02134`, so that such columns are inferred as strings instead of being converted to floats without their zeros.
 - `NumericField::parse()` and, without the `JSON_BIGINT_AS_STRING` flag, `JsonField::parse()` return `null` for whole numbers too large for an integer, like the tracking number `9400111899223197428490`, so that such columns are inferred as strings instead of being converted to floats which lose digits.
-- `DateTimeField::parse()` returns `null` for years with less than 4 digits when the format uses `Y`, so that `31/12/26` is no longer a date in the year 26 and columns of codes like `1.2.3` are no longer inferred as dates.
 
 ### Remove
 
