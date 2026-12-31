@@ -58,6 +58,7 @@ All Notable changes to `Csv` will be documented in this file
 - `Writer::setQuoting()`, `setDelimiter()`, `setEnclosure()`, and `setEscape()` restore the previous setting when an incompatible quoting and CSV control combination throws `InvalidArgument`.
 - `Info::getDelimiterStats()` now restores the reader’s delimiter and header offset even when reading records throws an exception.
 - `StringField::parse()` casts integer and float values, like the ones of a database result, to string instead of returning `null`.
+- `StringField::jwtToken()` only recognizes tokens whose header is a JSON object, so that columns with domain names, version numbers or dates like `31.12.2025` are no longer inferred as JWT tokens.
 
 ### Remove
 
