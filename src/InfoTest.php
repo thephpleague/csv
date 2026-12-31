@@ -15,6 +15,7 @@ namespace League\Csv;
 
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use TypeError;
 
 use function fputcsv;
@@ -84,6 +85,21 @@ final class InfoTest extends TestCase
             ['|' => 12, ';' => 4],
             Info::getDelimiterStats(Reader::from($data), ['|', ';'], 5)
         );
+    }
+
+    public function testDelimiterStatsRestoreReaderSettingsWhenFormattingFails(): void
+    {
+        $csv = Reader::fromString("a;b\n1;2")->setDelimiter(';')->setHeaderOffset(0);
+        $csv->addFormatter(static fn (array $record): array => throw new RuntimeException('Formatting failed'));
+
+        $this->expectException(RuntimeException::class);
+
+        try {
+            Info::getDelimiterStats($csv, [',']);
+        } finally {
+            self::assertSame(';', $csv->getDelimiter());
+            self::assertSame(0, $csv->getHeaderOffset());
+        }
     }
 
     public function testDetectDelimiterKeepOriginalDelimiter(): void
