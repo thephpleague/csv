@@ -35,7 +35,6 @@ final class DateTimeField extends FieldEvaluator implements Field
     public readonly DateTimeZone $timezone;
     /** @var class-string<DateTimeImmutable|DateTime> */
     public readonly string $outputClass;
-    private readonly bool $hasFullYear;
 
     /** @var list<non-empty-string> */
     private const array FORMAT_MACHINES = [
@@ -79,7 +78,6 @@ final class DateTimeField extends FieldEvaluator implements Field
         $this->format = $format;
         $this->timezone = $timezone;
         $this->outputClass = $outputClass;
-        $this->hasFullYear = 1 === preg_match('/^(?:[^Y\\\\]|\\\\.)*Y/s', $format);
     }
 
     /**
@@ -204,13 +202,8 @@ final class DateTimeField extends FieldEvaluator implements Field
         }
 
         try {
-            $date = $this->outputClass::createFromFormat($this->format, $value, $this->timezone);
-            if (false === $date) {
-                return null;
-            }
-
-            // PHP also accepts less than 4 digits for `Y`: `31/12/26` would be a date in the year 26
-            if ($this->hasFullYear && !str_contains($value, $date->format('Y'))) {
+            $value = $this->outputClass::createFromFormat($this->format, $value, $this->timezone);
+            if (false === $value) {
                 return null;
             }
 
@@ -222,7 +215,7 @@ final class DateTimeField extends FieldEvaluator implements Field
                 return null;
             }
 
-            return $date;
+            return $value;
         } catch (Throwable) {
             return null;
         }

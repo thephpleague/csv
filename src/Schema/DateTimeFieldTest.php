@@ -78,21 +78,6 @@ final class DateTimeFieldTest extends TestCase
         self::assertNull($timestamp->parse(true));
     }
 
-    public function testItRequiresFourDigitsForAFullYear(): void
-    {
-        $field = new DateTimeField('!d/m/Y');
-
-        self::assertNull($field->parse('31/12/26'));
-        self::assertNull($field->parse('31/12/226'));
-        self::assertNull((new DateTimeField('!d.m.Y'))->parse('1.2.3'));
-        self::assertNull((new DateTimeField('!Y-m-d'))->parse('12-10-15'));
-        self::assertSame('2026-12-31', $field->parse('31/12/2026')?->format('Y-m-d'));
-        self::assertSame('0026-12-31', $field->parse('31/12/0026')?->format('Y-m-d'));
-
-        self::assertSame('2026-12-31', (new DateTimeField('!d/m/y'))->parse('31/12/26')?->format('Y-m-d'));
-        self::assertSame('2026-12-31', (new DateTimeField('!\\Yd/m/y'))->parse('Y31/12/26')?->format('Y-m-d'));
-    }
-
     public function test_it_can_return_another_implementing_datetime_interface(): void
     {
         $field = new DateTimeField('Y-m-d', outputClass: MyDate::class);

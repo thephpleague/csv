@@ -102,20 +102,6 @@ CSV);
         self::assertSame(['age' => 'numeric'], $schema->types());
     }
 
-    public function testSchemaDoesNotInferDatesFromShortYears(): void
-    {
-        $csv = $this->csv(<<<CSV
-part;ordered;received
-1.2.3;01/12/26;01/12/2026
-2.10.4;31/12/26;31/12/2026
-CSV);
-
-        self::assertSame(
-            ['part' => 'string', 'ordered' => 'string', 'received' => 'datetime(format=!d/m/Y,timezone=UTC)'],
-            $csv->inferSchema(Inspector::default()->appendFields(DateTimeField::common()))->types()
-        );
-    }
-
     public function testSchemaKeepsIdentifiersWithLeadingZerosAsStrings(): void
     {
         $csv = $this->csv(<<<CSV
