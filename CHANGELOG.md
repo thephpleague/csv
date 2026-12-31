@@ -60,6 +60,7 @@ All Notable changes to `Csv` will be documented in this file
 - `Info::getDelimiterStats()` now restores the reader’s delimiter and header offset even when reading records throws an exception.
 - `StringField::parse()` casts integer and float values, like the ones of a database result, to string instead of returning `null`.
 - `StringField::jwtToken()` only recognizes tokens whose header is a JSON object, so that columns with domain names, version numbers or dates like `31.12.2025` are no longer inferred as JWT tokens.
+- `nthInferred()` returns an empty array when the record does not exist, like `nth()`, instead of a record filled with `null`.
 
 ### Remove
 
