@@ -67,6 +67,73 @@ CSV;
     }
 
     #[Test]
+    public function it_does_not_swap_the_delimiter_inside_an_enclosed_field_on_read(): void
+    {
+        $reader = Reader::fromString("name||note\nAnn||\"yes||no\"\n");
+        $reader->setDelimiter("\x02");
+        SwapDelimiter::addTo($reader, '||');
+        $reader->setHeaderOffset(0);
+
+        self::assertSame(['name' => 'Ann', 'note' => 'yes||no'], $reader->first());
+    }
+
+    #[Test]
+    #[DataProvider('provideBoms')]
+    public function it_handles_every_bom_on_read(Bom $bom): void
+    {
+        $reader = Reader::fromString($bom->value."\"yes||no\"||Ann\n");
+        $reader->setDelimiter("\x02");
+        SwapDelimiter::addTo($reader, '||');
+
+        self::assertSame(['yes||no', 'Ann'], $reader->nth(0));
+
+        // the BOM may also be split between chunks
+        $stream = tmpfile();
+        self::assertIsResource($stream);
+        fwrite($stream, $bom->value."\"yes||no\"||Ann\n");
+        rewind($stream);
+        stream_set_chunk_size($stream, 1);
+        $reader = Reader::from($stream);
+        $reader->setDelimiter("\x02");
+        SwapDelimiter::addTo($reader, '||');
+
+        self::assertSame(['yes||no', 'Ann'], $reader->nth(0));
+        fclose($stream);
+    }
+
+    /**
+     * @return iterable<string, array{bom: Bom}>
+     */
+    public static function provideBoms(): iterable
+    {
+        foreach (Bom::cases() as $bom) {
+            yield $bom->name => ['bom' => $bom];
+        }
+    }
+
+    #[Test]
+    public function it_encloses_a_field_containing_the_delimiter_on_write(): void
+    {
+        $writer = Writer::fromString();
+        $writer->setDelimiter("\x02");
+        SwapDelimiter::addTo($writer, '||');
+
+        $writer->insertOne(['Ann', 'yes||no']);
+        self::assertSame('Ann||"yes||no"'."\n", $writer->toString());
+    }
+
+    #[Test]
+    public function it_does_not_swap_the_separator_inside_an_enclosed_field_on_write(): void
+    {
+        $writer = Writer::fromString();
+        $writer->setDelimiter("\x02");
+        SwapDelimiter::addTo($writer, '||');
+
+        $writer->insertOne(['Ann', "yes\x02no"]);
+        self::assertSame('Ann||"yes'."\x02".'no"'."\n", $writer->toString());
+    }
+
+    #[Test]
     #[DataProvider('provideDelimitersWithWhitespace')]
     public function it_keeps_the_whitespace_of_the_delimiters(string $inputDelimiter, string $delimiter): void
     {

@@ -83,5 +83,8 @@ $reader->first();
 which is not present in the CSV itself. Generally a good candidate is a character in the ASCII range from 1
 to 32 included (excluding the end of line character).</p>
 
+The multibyte delimiter may be present inside enclosed fields: it is left untouched when reading,
+and a field containing it is enclosed when writing, so that it remains a single field.
+
 <p class="message-warning">The CSV document content is <strong>never changed or replaced</strong> when
 reading an existing CSV. The conversion is only persisted during writing after all the formatting is done.</p>
