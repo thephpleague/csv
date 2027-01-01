@@ -29,6 +29,7 @@ use ValueError;
 use function class_exists;
 use function extension_loaded;
 use function in_array;
+use function preg_replace;
 use function is_bool;
 use function strtolower;
 use function strtoupper;
@@ -221,7 +222,7 @@ class XMLConverter
         }
 
         if ('' !== $this->offset_attr) {
-            $node->setAttribute($this->offset_attr, (string) $offset);
+            $node->setAttribute($this->offset_attr, self::filterInvalidXmlCharacters((string) $offset));
         }
 
         return $node;
@@ -240,13 +241,29 @@ class XMLConverter
         $node_name = (string) $node_name;
         $item = $document->createElement($this->field_name ?? $node_name);
         false !== $item || throw new DOMException('Unable to create the '.($this->field_name ?? $node_name).' element.');
-        $item->appendChild($document->createTextNode($value));
+        $item->appendChild($document->createTextNode(self::filterInvalidXmlCharacters($value)));
 
         if ('' !== $this->column_attr) {
-            $item->setAttribute($this->column_attr, $node_name);
+            $item->setAttribute($this->column_attr, self::filterInvalidXmlCharacters($node_name));
         }
 
         return $item;
+    }
+
+    /**
+     * Removes characters that are not allowed in an XML 1.0 document.
+     *
+     * CSV data may contain control characters (for instance "\x01", "\x0B" or
+     * "\x0C") or the non-characters U+FFFE and U+FFFF. The DOM API accepts
+     * them in text nodes and attribute values, but the serialized document
+     * can not be parsed back, so they are stripped instead of silently
+     * producing invalid XML.
+     *
+     * @see https://www.w3.org/TR/xml/#charsets
+     */
+    private static function filterInvalidXmlCharacters(string $value): string
+    {
+        return (string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]|\xEF\xBF[\xBE\xBF]/', '', $value);
     }
 
     /**
