@@ -38,7 +38,7 @@ final class CastToIntTest extends TestCase
         ReflectionProperty $property,
         string|float|int|null $input,
         ?int $default,
-        ?int $expected
+        int|float|null $expected
     ): void {
         $cast = new CastToInt($property);
         $cast->setOptions($default);
@@ -52,6 +52,7 @@ final class CastToIntTest extends TestCase
             public ?float $nullableFloat = null;
             public ?int $nullableInt = null;
             public DateTimeInterface|int|null $unionType = null;
+            public int|float|null $number = null;
         };
 
         yield 'positive integer' => [
@@ -129,6 +130,84 @@ final class CastToIntTest extends TestCase
             'input' => -10.0,
             'default' => null,
             'expected' => -10,
+        ];
+
+        yield 'integer string with an int|float type' => [
+            'property' => new ReflectionProperty($class::class, 'number'),
+            'input' => '1',
+            'default' => null,
+            'expected' => 1,
+        ];
+
+        yield 'float string with an int|float type' => [
+            'property' => new ReflectionProperty($class::class, 'number'),
+            'input' => '-1.5',
+            'default' => null,
+            'expected' => -1.5,
+        ];
+
+        yield 'float with an int|float type' => [
+            'property' => new ReflectionProperty($class::class, 'number'),
+            'input' => 1.5,
+            'default' => null,
+            'expected' => 1.5,
+        ];
+
+        yield 'large float with an int|float type' => [
+            'property' => new ReflectionProperty($class::class, 'number'),
+            'input' => 1e25,
+            'default' => null,
+            'expected' => 1e25,
+        ];
+
+        yield 'null value with an int|float type' => [
+            'property' => new ReflectionProperty($class::class, 'number'),
+            'input' => null,
+            'default' => 42,
+            'expected' => 42,
+        ];
+    }
+
+    #[DataProvider('providesFloatsForInt')]
+    public function testItFailsToConvertFloats(string $propertyName): void
+    {
+        $object = new class () {
+            public ?int $nullableInt = null;
+            public ?float $nullableFloat = null;
+        };
+
+        $this->expectException(TypeCastingFailed::class);
+
+        (new CastToInt(new ReflectionProperty($object::class, $propertyName)))->toVariable('1.5');
+    }
+
+    public static function providesFloatsForInt(): iterable
+    {
+        return [
+            'int type' => ['propertyName' => 'nullableInt'],
+            'float type' => ['propertyName' => 'nullableFloat'],
+        ];
+    }
+
+    #[DataProvider('providesInvalidNumbersForIntFloat')]
+    public function testItFailsToConvertInvalidNumbersWithAnIntFloatType(string $value): void
+    {
+        $object = new class () {
+            public int|float $number;
+        };
+
+        $this->expectException(TypeCastingFailed::class);
+
+        (new CastToInt(new ReflectionProperty($object::class, 'number')))->toVariable($value);
+    }
+
+    public static function providesInvalidNumbersForIntFloat(): iterable
+    {
+        return [
+            'not a number' => ['value' => '00foobar'],
+            'leading zeros' => ['value' => '007'],
+            'whole number too large for an integer' => ['value' => '9400111899223197428490'],
+            'signed whole number too large for an integer' => ['value' => ' -9400111899223197428490 '],
         ];
     }
 
