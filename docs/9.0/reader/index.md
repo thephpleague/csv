@@ -104,6 +104,8 @@ echo $reader->toString(); //returns the original $csv value without the formatti
 ```
 
 <p class="message-warning">If a header is selected it won't be affected by the formatting</p>
+<p class="message-info">A formatter may remove, add or reorder fields. Methods which use the selected header, like
+<code>filter</code>, <code>slice</code> or <code>each</code>, find the values by column name and return <code>null</code> for a removed field.</p>
 <p class="message-warning">Formatting does not affect the CSV document content.</p>
 
 ### Controlling the presence of empty records

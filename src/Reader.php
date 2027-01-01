@@ -27,6 +27,7 @@ use ReflectionException;
 use SeekableIterator;
 use SplFileObject;
 
+use function array_fill_keys;
 use function array_filter;
 use function array_keys;
 use function array_unique;
@@ -612,12 +613,14 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
     {
         /** @var array<string> $header */
         $header = $this->prepareHeader($header);
+        $records = $this->combineHeader($this->prepareRecords(), $header);
+        if ([] !== $header && [] !== $this->formatters) {
+            // The denormalizer reads the fields by position.
+            $nullRecord = array_fill_keys($header, null);
+            $records = new MapIterator($records, static fn (array $record): array => RecordValues::inHeaderOrder($record, $nullRecord));
+        }
 
-        return Denormalizer::assignAll(
-            $className,
-            $this->combineHeader($this->prepareRecords(), $header),
-            array_values($header)
-        );
+        return Denormalizer::assignAll($className, $records, array_values($header));
     }
 
     /**
@@ -711,7 +714,9 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
             $header = $this->prepareHeader();
         }
 
-        return new MapIterator($iterator, function (array $record) use ($header, $restoreHeader): array {
+        $nullRecord = array_fill_keys($header, null);
+
+        return new MapIterator($iterator, function (array $record) use ($header, $nullRecord, $restoreHeader): array {
             if ([] !== $header) {
                 $mapped = [];
                 foreach ($header as $offset => $name) {
@@ -725,7 +730,7 @@ class Reader extends AbstractCsv implements TabularDataReader, JsonSerializable
             }
 
             if ($restoreHeader && [] !== $header && [] !== $this->formatters) {
-                $values = array_values($record);
+                $values = RecordValues::inHeaderOrder($record, $nullRecord);
                 foreach ($header as $offset => $name) {
                     $mapped[$name] = $values[$offset] ?? null;
                 }

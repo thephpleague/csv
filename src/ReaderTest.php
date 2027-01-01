@@ -22,10 +22,13 @@ use PHPUnit\Framework\Attributes\Group;
 use SplFileObject;
 
 use function array_keys;
+use function array_reverse;
+use function array_values;
 use function count;
 use function fclose;
 use function fopen;
 use function fputcsv;
+use function in_array;
 use function is_array;
 use function iterator_to_array;
 use function json_encode;
@@ -730,6 +733,82 @@ CSV;
                 'Year' => 2005,
             ],
         ], [...$reader]);
+    }
+
+    /**
+     * @param callable(array): array $formatter
+     * @param array<string, int|string|null> $expected
+     */
+    #[DataProvider('formattersChangingTheFieldsProvider')]
+    public function testFormattedValuesStayInTheirColumn(callable $formatter, array $expected): void
+    {
+        $reader = Reader::fromString("id,email,name\n7,ann@example.com,ann\n8,bob@example.com,bob")
+            ->setHeaderOffset(0)
+            ->addFormatter($formatter);
+
+        $seen = [];
+        $reader->each(function (array $record) use (&$seen): bool {
+            $seen[] = $record;
+
+            return true;
+        });
+
+        self::assertSame($expected, $seen[0]);
+        self::assertSame($expected, $reader->slice(0, 1)->first());
+        self::assertSame($expected, $reader->filter(fn (array $record): bool => in_array('ann', $record, true))->first());
+        self::assertSame($expected, Buffer::from($reader)->first());
+        self::assertSame(['name' => 'ann'], $reader->select('name')->first());
+        self::assertSame([1 => 'ann', 2 => 'bob'], iterator_to_array($reader->fetchColumn('name')));
+    }
+
+    /**
+     * @return iterable<string, array{formatter: callable(array): array, expected: array<string, int|string|null>}>
+     */
+    public static function formattersChangingTheFieldsProvider(): iterable
+    {
+        $unchanged = ['id' => '7', 'email' => 'ann@example.com', 'name' => 'ann'];
+
+        yield 'a field is removed' => [
+            'formatter' => fn (array $record): array => ['id' => $record['id'], 'name' => $record['name']],
+            'expected' => ['id' => '7', 'email' => null, 'name' => 'ann'],
+        ];
+
+        yield 'a field is added at the start' => [
+            'formatter' => fn (array $record): array => ['source' => 'csv', ...$record],
+            'expected' => $unchanged,
+        ];
+
+        yield 'the fields are reordered' => [
+            'formatter' => fn (array $record): array => array_reverse($record),
+            'expected' => $unchanged,
+        ];
+
+        yield 'a field is renamed' => [
+            'formatter' => fn (array $record): array => ['id' => $record['id'], 'mail' => $record['email'], 'name' => $record['name']],
+            'expected' => $unchanged,
+        ];
+
+        yield 'the names are removed' => [
+            'formatter' => fn (array $record): array => array_values($record),
+            'expected' => $unchanged,
+        ];
+    }
+
+    public function testGetRecordsAsObjectUsesTheFieldNamesOfTheFormattedRecord(): void
+    {
+        $reader = Reader::fromString("id,email,name\n7,ann@example.com,ann")
+            ->setHeaderOffset(0)
+            ->addFormatter(fn (array $record): array => ['id' => $record['id'], 'name' => $record['name']]);
+        $person = new class () {
+            public ?string $email;
+            public string $name;
+        };
+
+        $first = [...$reader->getRecordsAsObject($person::class)][0];
+
+        self::assertInstanceOf($person::class, $first);
+        self::assertSame('ann', $first->name);
+        self::assertNull($first->email);
     }
 
     public function testHeaderMapper(): void
