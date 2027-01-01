@@ -62,6 +62,7 @@ All Notable changes to `Csv` will be documented in this file
 - `StringField::jwtToken()` only recognizes tokens whose header is a JSON object, so that columns with domain names, version numbers or dates like `31.12.2025` are no longer inferred as JWT tokens.
 - `nthInferred()` returns an empty array when the record does not exist, like `nth()`, instead of a record filled with `null`.
 - Properties and arguments typed `int|float` can be mapped to values like `1.5` instead of always throwing `TypeCastingFailed` for values which are not integers.
+- Records changed by a `Reader` or `Buffer` formatter keep their values under the right columns when the formatter removes, adds or reorders fields. `filter()`, `slice()`, `select()`, `each()`, `getRecordsAsObject()`, `Statement::process()` and `Buffer::from()` no longer shift them to another column.
 
 ### Remove
 

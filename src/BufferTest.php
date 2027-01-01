@@ -303,6 +303,16 @@ final class BufferTest extends TestCase
     }
 
     #[Test]
+    public function it_keeps_values_under_their_header_when_a_formatter_removes_a_field(): void
+    {
+        $buffer = new Buffer(['id', 'email', 'name']);
+        $buffer->addFormatter(fn (array $row): array => ['id' => $row['id'], 'name' => $row['name']]);
+        $buffer->insert(['7', 'ann@example.com', 'ann']);
+
+        self::assertSame(['id' => '7', 'email' => null, 'name' => 'ann'], $buffer->first());
+    }
+
+    #[Test]
     public function it_can_be_filled_by_inserting_new_record_on_buffer_without_header(): void
     {
         $buffer = new Buffer();

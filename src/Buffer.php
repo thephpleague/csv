@@ -97,17 +97,19 @@ final class Buffer implements TabularData
 
         /** @var Iterator<int, array> $rows */
         $rows = $dataStorage instanceof TabularData ? $dataStorage->getRecords() : RdbmsResult::rows($dataStorage);
-        $instance = new self(array_values(match (true) {
-            self::EXCLUDE_HEADER === $options => [],
+        $header = array_values(match (true) {
             $dataStorage instanceof TabularData => $dataStorage->getHeader(),
+            self::EXCLUDE_HEADER === $options => [],
             default => RdbmsResult::columnNames($dataStorage),
-        }));
+        });
+        $instance = new self(self::EXCLUDE_HEADER === $options ? [] : $header);
+        $nullRecord = array_fill_keys($header, null);
 
         /**
          * @var int $offset
          * @var list<mixed> $row
          */
-        foreach (new MapIterator($rows, fn (array $record): array => array_values($record)) as $offset => $row) {
+        foreach (new MapIterator($rows, fn (array $record): array => RecordValues::inHeaderOrder($record, $nullRecord)) as $offset => $row) {
             $instance->rows[$offset] = $row;
         }
 
@@ -621,16 +623,7 @@ final class Buffer implements TabularData
             true === $validator($record) || throw CannotInsertRecord::triggerOnValidation($name, $record);
         }
 
-        if (array_is_list($record)) {
-            return $record;
-        }
-
-        // Match the fields by name in case a formatter changed their order.
-        if ([] === array_diff_key($this->nullRecord, $record)) {
-            $record = array_replace($this->nullRecord, $record);
-        }
-
-        return array_values($record);
+        return RecordValues::inHeaderOrder($record, $this->nullRecord);
     }
 
     private function filterPredicate(Predicate|Closure|callable $predicate): Predicate

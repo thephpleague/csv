@@ -34,6 +34,7 @@ use SQLite3Result;
 use Throwable;
 
 use function array_diff_key;
+use function array_fill_keys;
 use function array_filter;
 use function array_flip;
 use function array_key_exists;
@@ -373,7 +374,7 @@ class ResultSet implements TabularDataReader, JsonSerializable
         // Subclasses may customize the records returned by getIterator().
         $records = self::class === static::class ? $this->records : $this;
 
-        return new self(self::mapColumns($records, $header), $hasHeader ? $header : []);
+        return new self($this->mapColumns($records, $header), $hasHeader ? $header : []);
     }
 
     public function selectAllExcept(string|int ...$columns): TabularDataReader
@@ -540,17 +541,19 @@ class ResultSet implements TabularDataReader, JsonSerializable
      */
     protected function combineHeader(array $header): Iterator
     {
-        return [] === $header ? $this->records : self::mapColumns($this->records, $header);
+        return [] === $header ? $this->records : $this->mapColumns($this->records, $header);
     }
 
     /**
      * @param array<array-key, string|int> $header
      */
-    private static function mapColumns(Iterator|self $records, array $header): MapIterator
+    private function mapColumns(Iterator|self $records, array $header): MapIterator
     {
-        return new MapIterator($records, static function (array $record) use ($header): array {
+        $nullRecord = array_fill_keys($this->header, null);
+
+        return new MapIterator($records, static function (array $record) use ($header, $nullRecord): array {
             $assocRecord = [];
-            $row = array_values($record);
+            $row = RecordValues::inHeaderOrder($record, $nullRecord);
             foreach ($header as $offset => $headerName) {
                 $assocRecord[$headerName] = $row[$offset] ?? null;
             }
