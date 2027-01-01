@@ -432,6 +432,7 @@ the declared literal when used. A mismatch throws `TypeCastingFailed`.
 
 Converts the array value to an `int` or a `float` depending on the property type information. The class takes one
 optional argument `default` which is the default `int` or `float` value to return if the value is `null`.
+A property typed `int|float` receives an `int` for whole numbers and a `float` for the other ones.
 
 ```php
 use League\Csv\Serializer\CastToInt;
