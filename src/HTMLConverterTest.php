@@ -136,6 +136,18 @@ final class HTMLConverterTest extends TestCase
         self::assertStringNotContainsString('<tfoot><tr data-record-offset="0"></tr></tfoot>', $html);
     }
 
+    public function testTableSectionsAreInHtmlOrder(): void
+    {
+        $converter = new HTMLConverter();
+
+        $html = $converter->convert([['1', '2']], ['a', 'b'], ['x', 'y']);
+        self::assertLessThan(strpos($html, '<tbody>'), strpos($html, '<thead>'));
+        self::assertLessThan(strpos($html, '<tfoot>'), strpos($html, '<tbody>'));
+
+        $html = $converter->convert([['1', '2']], [], ['x', 'y']);
+        self::assertLessThan(strpos($html, '<tfoot>'), strpos($html, '<tbody>'));
+    }
+
     public function testTableTriggersException(): void
     {
         $this->expectException(DOMException::class);
