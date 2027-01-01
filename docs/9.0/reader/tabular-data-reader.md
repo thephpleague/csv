@@ -91,6 +91,7 @@ and the value position.
 
 ```php
 use League\Csv\Reader;
+use League\Csv\Statement;
 
 $csv = <<<CSV
 Abel,14,M,2004
@@ -104,7 +105,7 @@ $resultSet = (new Statement())->process($reader);
 $records = $resultSet->getRecords([3 => 'Year', 0 => 'Firstname', 4 => 'Yolo']);
 var_dump([...$records][0]);
 //returns something like this
-// array:4 [
+// array:3 [
 //     "Year" => "2004",
 //     "Firstname" => "Abel",
 //     "Yolo" => null,
