@@ -563,6 +563,14 @@ abstract class TabularDataReaderTestCase extends TestCase
         self::assertSame(1, $this->tabularDataWithHeader()->valueInferred('degrees', null, $header));
     }
 
+    public function testNthInferredReturnsAnEmptyArrayWhenTheRecordDoesNotExist(): void
+    {
+        self::assertSame([], $this->tabularDataWithHeader()->nth(42));
+        self::assertSame([], $this->tabularDataWithHeader()->nthInferred(42));
+        self::assertSame([], $this->tabularDataWithHeader()->nthInferred(42, null, ['observedOn', 'degrees', 'city']));
+        self::assertSame([], $this->tabularDataWithoutHeader()->nthInferred(42));
+    }
+
     /***************************
      * TabularDataReader::getRecordsAsOject
      ****************************/

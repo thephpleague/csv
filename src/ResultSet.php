@@ -256,7 +256,9 @@ class ResultSet implements TabularDataReader, JsonSerializable
      */
     public function nthInferred(int $nth, ?Inspector $inspector = null, array $header = []): array
     {
-        return $this->inferSchema($inspector, $header)->format($this->nth($nth, $header));
+        $record = $this->nth($nth, $header);
+
+        return [] === $record ? [] : $this->inferSchema($inspector, $header)->format($record);
     }
 
     /**

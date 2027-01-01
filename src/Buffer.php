@@ -265,7 +265,9 @@ final class Buffer implements TabularData
     {
         $header = $this->filterHeader($header);
 
-        return $this->inferSchema($inspector, $header)->format($this->nth($nth, $header));
+        $record = $this->nth($nth, $header);
+
+        return [] === $record ? [] : $this->inferSchema($inspector, $header)->format($record);
     }
 
     /**

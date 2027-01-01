@@ -1012,6 +1012,17 @@ SQL;
     }
 
     #[Test]
+    public function it_returns_an_empty_array_when_inferring_a_record_that_does_not_exist(): void
+    {
+        $buffer = new Buffer(['date', 'temperature', 'place']);
+        $buffer->insert(['2011-01-01', '1', 'Galway']);
+
+        self::assertSame([], $buffer->nth(1));
+        self::assertSame([], $buffer->nthInferred(1));
+        self::assertSame([], $buffer->nthInferred(1, null, ['observedOn', 'degrees', 'city']));
+    }
+
+    #[Test]
     public function it_fails_to_update_a_record_with_no_record(): void
     {
         $buffer = new Buffer();
