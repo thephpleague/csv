@@ -91,12 +91,7 @@ final readonly class TypeCastingInfo
             return self::getColumnName($method);
         }
 
-        $name = $attributes[0]->newInstance()->column;
-        if (null !== $name) {
-            return $name;
-        }
-
-        return self::getColumnName($method);
+        return $attributes[0]->newInstance()->column ?? $method->getParameters()[0]->getName();
     }
 
     private static function getColumnName(ReflectionFunctionAbstract $method): string

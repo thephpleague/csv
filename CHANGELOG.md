@@ -62,6 +62,7 @@ All Notable changes to `Csv` will be documented in this file
 - `StringField::jwtToken()` only recognizes tokens whose header is a JSON object, so that columns with domain names, version numbers or dates like `31.12.2025` are no longer inferred as JWT tokens.
 - `nthInferred()` returns an empty array when the record does not exist, like `nth()`, instead of a record filled with `null`.
 - Properties and arguments typed `int|float` can be mapped to values like `1.5` instead of always throwing `TypeCastingFailed` for values which are not integers.
+- `MapCell` without the `column` argument works with the built-in casts and the callback casts on a method whose name does not start with `set`: the record field is the name of its first argument, as documented, instead of throwing `MappingFailed`.
 
 ### Remove
 
