@@ -179,7 +179,7 @@ final class EscapeFormulaTest extends TestCase
         // the fullwidth equals sign is one character, but three bytes long
         $formatter = new EscapeFormula("'", ['＝']);
         self::assertContains('＝', $formatter->getSpecialCharacters());
-        self::assertSame(["'＝2+5", '＝', 'plain'], $formatter->escapeRecord(['＝2+5', '＝', 'plain']));
+        self::assertSame(["'＝2+5", "'＝", 'plain'], $formatter->escapeRecord(['＝2+5', '＝', 'plain']));
         self::assertSame(['＝2+5', '＝', 'plain'], $formatter->unescapeRecord(["'＝2+5", "'＝", 'plain']));
         self::assertSame(
             ['＝2+5'],
