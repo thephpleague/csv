@@ -14,6 +14,8 @@ All Notable changes to `Csv` will be documented in this file
 
 ### Fixed
 
+- `EscapeFormula` accepts a multibyte single character, like the fullwidth `＝`, as an additional special character instead of throwing because it is several bytes long.
+
 - `Writer` now encloses numeric fields containing the delimiter or enclosure character when using `Quoting::NonNumeric`.
 - Changing the input BOM setting with `includeInputBOM()` or `skipInputBOM()` now refreshes the cached `Reader` header and record count.
 - `Statement::whereNot()`, `Statement::whereNotColumn()` and `Statement::whereNotOffset()` negated every condition chained before them, they now only negate their own condition.

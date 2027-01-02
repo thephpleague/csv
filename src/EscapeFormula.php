@@ -21,6 +21,7 @@ use function array_fill_keys;
 use function array_keys;
 use function array_map;
 use function is_string;
+use function preg_match;
 use function str_starts_with;
 
 /**
@@ -60,7 +61,9 @@ class EscapeFormula
     protected function filterSpecialCharacters(string ...$characters): array
     {
         foreach ($characters as $str) {
-            1 === strlen($str) || throw new InvalidArgumentException('The submitted string '.$str.' must be a single character');
+            // a single character may be several bytes long, e.g. the fullwidth '＝'
+            1 === strlen($str) || 1 === preg_match('/^.$/us', $str)
+                || throw new InvalidArgumentException('The submitted string '.$str.' must be a single character');
         }
 
         return $characters;
@@ -111,7 +114,7 @@ class EscapeFormula
         return match (true) {
             null === $strOrNull,
             '' === $strOrNull,
-            !isset($this->special_chars[$strOrNull[0]]) && !str_starts_with($strOrNull, $this->escape) => $cell,
+            !$this->startsWithSpecialCharacter($strOrNull) && !str_starts_with($strOrNull, $this->escape) => $cell,
             default => $this->escape.$strOrNull,
         };
     }
@@ -127,11 +130,22 @@ class EscapeFormula
         return match (true) {
             null === $strOrNull,
             !str_starts_with($strOrNull, $this->escape),
-            !isset($strOrNull[strlen($this->escape)]),
-            !isset($this->special_chars[$strOrNull[strlen($this->escape)]])
+            '' === substr($strOrNull, strlen($this->escape)),
+            !$this->startsWithSpecialCharacter(substr($strOrNull, strlen($this->escape)))
                 && !str_starts_with($strOrNull, $this->escape.$this->escape) => $cell,
             default => substr($strOrNull, strlen($this->escape)),
         };
+    }
+
+    protected function startsWithSpecialCharacter(string $str): bool
+    {
+        foreach (array_keys($this->special_chars) as $specialCharacter) {
+            if (str_starts_with($str, (string) $specialCharacter)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
