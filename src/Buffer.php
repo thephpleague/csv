@@ -51,6 +51,7 @@ use function array_values;
 use function count;
 use function is_int;
 use function is_string;
+use function ksort;
 
 final class Buffer implements TabularData
 {
@@ -586,7 +587,12 @@ final class Buffer implements TabularData
         [] !== $record || throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
         $offsets = array_keys($record);
         if ([] === $this->header) {
-            return $offsets === array_filter($offsets, is_int(...)) ? $record : throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
+            $offsets === array_filter($offsets, is_int(...)) || throw CannotInsertRecord::triggerOnValidation('@buffer_record_validation_on_update', $record);
+
+            // Missing fields are appended to short rows in the order they are assigned.
+            ksort($record);
+
+            return $record;
         }
 
         if (!array_is_list($record) && [] === array_diff($offsets, $this->header)) {
