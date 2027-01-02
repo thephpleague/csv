@@ -658,6 +658,19 @@ SQL;
     }
 
     #[Test]
+    public function it_preserves_column_order_when_extending_headerless_rows(): void
+    {
+        $buffer = new Buffer();
+        $buffer->insert(['INV-1'], ['INV-2', 'USD', '50']);
+
+        self::assertSame(2, $buffer->update(fn (array $row): bool => true, [2 => '100', 1 => 'EUR']));
+        self::assertSame([
+            ['INV-1', 'EUR', '100'],
+            ['INV-2', 'EUR', '100'],
+        ], [...$buffer->getRecords()]);
+    }
+
+    #[Test]
     public function it_can_update_the_buffer_using_the_field_offsets_on_a_buffer_with_header(): void
     {
         $buffer = new Buffer(['date', 'temperature', 'place']);
