@@ -920,6 +920,56 @@ CSV;
 
         self::assertSame([12, 34, 12, 34, 34, 34], array_column($items, 'total'));
     }
+
+    #[Test]
+    public function it_can_map_a_method_not_starting_with_set_using_map_cell_without_column(): void
+    {
+        $class = new class () {
+            private string $email;
+
+            #[MapCell]
+            public function assignEmail(string $email): void
+            {
+                $this->email = $email;
+            }
+
+            public function getEmail(): string
+            {
+                return $this->email;
+            }
+        };
+
+        $instance = Denormalizer::assign($class::class, ['email' => 'ada@example.com']);
+
+        self::assertInstanceOf($class::class, $instance);
+        self::assertSame('ada@example.com', $instance->getEmail());
+    }
+
+    #[Test]
+    public function it_uses_the_first_argument_name_as_source_when_map_cell_has_no_column(): void
+    {
+        $class = new class () {
+            private int $count;
+
+            #[MapCell]
+            public function setCount(int $total): void
+            {
+                $this->count = $total;
+            }
+
+            public function getCount(): int
+            {
+                return $this->count;
+            }
+        };
+
+        try {
+            Denormalizer::assign($class::class, ['total' => 'foobar']);
+            self::fail('An exception should have been thrown.');
+        } catch (TypeCastingFailed $exception) {
+            self::assertSame('total', $exception->info?->source);
+        }
+    }
 }
 
 enum Place: string
