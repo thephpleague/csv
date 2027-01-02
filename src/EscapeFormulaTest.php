@@ -174,6 +174,25 @@ final class EscapeFormulaTest extends TestCase
         self::assertSame(['xy=2+5', 'xy'], $formatter->unescapeRecord(['xyxy=2+5', 'xyxy']));
     }
 
+    public function testMultibyteSpecialCharacter(): void
+    {
+        // the fullwidth equals sign is one character, but three bytes long
+        $formatter = new EscapeFormula("'", ['＝']);
+        self::assertContains('＝', $formatter->getSpecialCharacters());
+        self::assertSame(["'＝2+5", '＝', 'plain'], $formatter->escapeRecord(['＝2+5', '＝', 'plain']));
+        self::assertSame(['＝2+5', '＝', 'plain'], $formatter->unescapeRecord(["'＝2+5", "'＝", 'plain']));
+        self::assertSame(
+            ['＝2+5'],
+            $formatter->unescapeRecord($formatter->escapeRecord(['＝2+5']))
+        );
+    }
+
+    public function testConstructorThrowsOnTwoMultibyteCharacters(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new EscapeFormula("'", ['＝＝']);
+    }
+
     public function testEscapeRecordLeavesAnEmptyFieldUntouched(): void
     {
         self::assertSame([''], (new EscapeFormula())->escapeRecord(['']));
